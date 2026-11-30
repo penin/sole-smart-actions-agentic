@@ -1,0 +1,45 @@
+{
+  "_about": "Per-million-token list prices used for ESTIMATED cost. Estimated cost = (input - cached input) x input rate + cached input x cached rate + output x output rate (+ other per-call charges). Rates of null mean unknown: the estimate is reported as unavailable, never as zero. These are estimates, not billed amounts.",
+  "models": {
+    "parley/llama-4-maverick-17b": {
+      "currency": "USD",
+      "input_per_million": 0.20,
+      "cached_input_per_million": 0.20,
+      "output_per_million": 0.85,
+      "other_per_call": 0.0,
+      "effective_date": "Fall 2026 (course handout)",
+      "source": "MIT 15.071 Lecture 17 Exercise 2 handout ('about $0.20 per million input tokens and $0.85 per million output tokens'); the Lecture 17 demo notes this is a typical hosted list price with no caching discount, and that Llama 4 Maverick is free to students on Parley",
+      "billed_to_student": "free on Parley (per the course demo); estimates are hypothetical list-price costs"
+    },
+    "parley/claude-sonnet-5": {
+      "currency": "USD",
+      "input_per_million": 2.00,
+      "cached_input_per_million": 0.20,
+      "output_per_million": 10.00,
+      "other_per_call": 0.0,
+      "effective_date": "Fall 2026 (course handout)",
+      "source": "MIT 15.071 Lecture 17 Exercise 2 handout ($2 per million input, $0.20 cached, $10 per million output; thinking billed as output)",
+      "notes": "Cache-write pricing is not given in the handout; cache-write tokens are priced at the normal input rate here."
+    },
+    "openai/UNSET": {
+      "currency": "USD",
+      "input_per_million": null,
+      "cached_input_per_million": null,
+      "output_per_million": null,
+      "other_per_call": 0.0,
+      "effective_date": null,
+      "source": "Not verified. Copy this entry as openai/<model id> and fill rates from https://openai.com/api/pricing with the date checked.",
+      "notes": "Hypothetical-OpenAI scenarios apply these rates to tokens measured on Parley; tokenizers and model behaviour differ, so such numbers are labelled estimates."
+    },
+    "mock/scripted-policy": {
+      "currency": "USD",
+      "input_per_million": 0.0,
+      "cached_input_per_million": 0.0,
+      "output_per_million": 0.0,
+      "other_per_call": 0.0,
+      "effective_date": null,
+      "source": "Mock provider: no paid model is called.",
+      "not_applicable": true
+    }
+  }
+}

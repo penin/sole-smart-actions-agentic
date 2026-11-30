@@ -144,7 +144,70 @@ def main() -> None:
         if shots:
             page.screenshot(path=str(shots / "compare_all_desktop.png"), full_page=True)
 
+        # Assignment 2: multilingual router (English -> TF-IDF, Fijian / mixed -> Goldfish, unclear -> ask)
+        page.locator("#model-select").select_option("__multilingual__")
+        expect(page.get_by_role("heading", name="Language and Classifier")).to_be_visible()
+
+        def ml_sample(tab: str, command: str) -> dict:
+            page.get_by_role("tab", name=tab, exact=True).click()
+            page.get_by_role("button", name=re.compile(re.escape(f"“{command}”"))).click()
+            expect(page.get_by_test_id("ml-result").get_by_text(f"“{command}”", exact=True)).to_be_visible(timeout=90000)
+            return {k: text(page, k) for k in ("classifier", "routing-action", "response-language")}
+
+        en = ml_sample("English", "Send $50 to Jone")
+        assert "TF-IDF" in en["classifier"] and "English" in en["response-language"], en
+        fj = ml_sample("Fijian", "Au via vakauta na ilavo vei Jone")
+        assert "Goldfish" in fj["classifier"] and "Fijian" in fj["response-language"], fj
+        mx = ml_sample("Mixed Fijian-English", "Au via send taka $50 vei Jone")
+        assert "Goldfish" in mx["classifier"], mx
+        print(f"ML English: {en}\nML Fijian:  {fj}\nML Mixed:   {mx}")
+        unclear = ml_sample("Language unclear", "Balance")
+        assert "Language unclear" in unclear["routing-action"], unclear
+        page.get_by_role("button", name="iTaukei (Fijian)").click()
+        expect(page.get_by_test_id("classifier")).to_contain_text("Goldfish", timeout=60000)
+        print("ML 'Balance': asks for the language; choosing iTaukei routes to Goldfish")
+        menu = ml_sample("Unsupported", "Au via download taka na movie ena vula qo")
+        print(f"ML unsupported mixed: {menu}")
+        page.get_by_role("button", name="Compare all models").click()
+        expect(page.get_by_test_id("ml-compare-goldfish_fijian")).to_be_visible(timeout=120000)
+        expect(page.get_by_test_id("ml-evaluation")).to_be_visible()
+        if shots:
+            page.screenshot(path=str(shots / "multilingual_desktop.png"), full_page=True)
+
+        # Assignment 2: agent view (mock provider unless .env configures one) -> draft -> confirm -> simulated PIN -> receipt
+        ag = browser.new_page(viewport={"width": 1440, "height": 1000})
+        ag.goto(args.url.rstrip("/") + "/?view=agent")
+        expect(ag.get_by_test_id("provider-badge")).not_to_contain_text("loading", timeout=30000)
+        ag.get_by_role("button", name="Reset demo data").click()
+        ag.get_by_role("button", name=re.compile(r"^A Send \$50 to Mere")).click()
+        card = ag.get_by_test_id("confirmation-card")
+        expect(card).to_be_visible(timeout=120000)
+        print("AG confirmation:", card.get_by_test_id("confirm-recipient").inner_text(), card.get_by_test_id("confirm-total").inner_text())
+        card.get_by_role("button", name="Confirm Transfer").click()
+        dialog = ag.get_by_role("dialog", name="Simulated PIN authorisation")
+        pin = re.search(r"demo PIN: (\d{4})", dialog.inner_text()).group(1)
+        dialog.get_by_label("Simulated PIN").fill(pin)
+        dialog.get_by_role("button", name="Authorise").click()
+        expect(ag.get_by_test_id("receipt")).to_be_visible(timeout=30000)
+        print("AG receipt:", ag.get_by_test_id("receipt").inner_text().replace("\n", " | "))
+        ag.get_by_label("Execution mode").select_option("HYBRID_SELECTIVE_LLM")
+        ag.get_by_role("button", name=re.compile(r"^M Show my recent transactions")).click()
+        expect(ag.get_by_test_id("transaction-list").last).to_be_visible(timeout=60000)
+        expect(ag.get_by_test_id("tech-llm")).to_contain_text("no · 0 calls")
+        print("AG fast path:", ag.get_by_test_id("tech-path").inner_text().replace("\n", " "))
+        if shots:
+            ag.screenshot(path=str(shots / "agent_desktop.png"), full_page=True)
+
         # Mobile layout: true 390px viewport, no horizontal overflow
+        am = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        am.goto(args.url.rstrip("/") + "/?view=agent")
+        am.get_by_role("button", name=re.compile(r"^B Send \$50 to Jone")).click()
+        expect(am.get_by_label("Choose a contact")).to_be_visible(timeout=120000)
+        overflow = am.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+        assert overflow <= 0, f"horizontal overflow of {overflow}px on mobile agent view"
+        print(f"Mobile 390px agent view: horizontal overflow {overflow}px")
+        if shots:
+            am.screenshot(path=str(shots / "mobile_agent.png"), full_page=True)
         m = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
         m.goto(args.url)
         run_sample(m, "Ambiguous", "Payment")
@@ -162,6 +225,16 @@ def main() -> None:
         print(f"Mobile 390px compare view: horizontal overflow {overflow}px")
         if shots:
             m.screenshot(path=str(shots / "mobile_compare.png"), full_page=True)
+        mm = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        mm.goto(args.url.rstrip("/") + "/?view=multilingual")
+        mm.get_by_role("tab", name="Mixed Fijian-English", exact=True).click()
+        mm.get_by_role("button", name=re.compile("Au via send taka")).click()
+        expect(mm.get_by_test_id("ml-result")).to_be_visible(timeout=90000)
+        overflow = mm.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+        assert overflow <= 0, f"horizontal overflow of {overflow}px on mobile multilingual view"
+        print(f"Mobile 390px multilingual view: horizontal overflow {overflow}px")
+        if shots:
+            mm.screenshot(path=str(shots / "mobile_multilingual.png"), full_page=True)
         t = browser.new_page(viewport={"width": 768, "height": 1024})
         t.goto(args.url)
         run_sample(t, "Transfer Money", "Give Ana 20 dollars")

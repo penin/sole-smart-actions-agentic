@@ -1,0 +1,4 @@
+Language,Best model,Best: test accuracy,"Best: value / 1,000",Deployed: test accuracy,"Deployed: value / 1,000",English only (DistilBERT): test accuracy
+English,Fine-tuned DistilBERT,0.979,$71.7,0.954,$58.0,1.0
+Fijian,Fine-tuned Goldfish Fijian,1.0,$89.7,1.0,$89.7,0.179
+Mixed,Fine-tuned Goldfish Fijian,0.996,$41.7,0.996,$41.7,0.467

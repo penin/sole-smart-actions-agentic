@@ -65,7 +65,10 @@ def client(registry):
         warnings.simplefilter("ignore", DeprecationWarning)
         from fastapi.testclient import TestClient
         from main import create_app
-    with TestClient(create_app(registry)) as c:
+    # Always the MOCK provider in tests: never a paid call, whatever .env says.
+    from sole_smart_actions.agent.settings import Settings
+    from sole_smart_actions.execution import SoleAssistant
+    with TestClient(create_app(registry, assistant=SoleAssistant(Settings(provider="mock")))) as c:
         yield c
 
 

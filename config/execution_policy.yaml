@@ -1,0 +1,39 @@
+# Execution routing policy (deterministic rules; no trained routing model).
+# HYBRID_SELECTIVE_LLM may answer a request WITHOUT the LLM only if every rule below holds. Anything else goes to the
+# agent. Classifier confidence alone is never enough.
+
+default_mode: HYBRID_ALWAYS_LLM
+
+# English-first prototype: when the language of a NEW conversation is uncertain ("Balance", "50"), the agent modes
+# continue in this language and record it in the trace. Manual selection and the conversation language win.
+uncertain_language_default: en
+# Languages the agent replies in. iTaukei is enabled for the multilingual prototype; its templates are a DRAFT
+# pending fluent-speaker review (src/sole_smart_actions/agent/locales/fj.json). Others fall back to English (recorded).
+agent_response_languages: [en, fj]
+# Languages whose financially sensitive / predictable replies (balances, confirmations, insufficient funds, limits,
+# cancellation, affordability, totals, clarification questions) always come from templates filled with backend values,
+# never from model-written text. English keeps the established behaviour (model text, audited).
+deterministic_template_languages: [fj]
+
+fast_path:
+  enabled: true
+  languages: [english]                  # language routes eligible (Fijian templates are not reviewed yet)
+  min_classifier_confidence: 0.80       # on top of the classifier's own gate accepting the intent
+  max_words: 8
+  require_no_active_conversation: true  # no pending question, candidates, amount or draft
+  reject_if_matches:                    # anything that may need entities, dates, amounts or several steps
+    - '\d'                              # amounts, dates
+    - "\\b(and|then|also|but|or|plus|after|before|between|since|from|to|for|with|about)\\b"
+    - "\\b(yesterday|today|tomorrow|week|month|year|monday|tuesday|wednesday|thursday|friday|saturday|sunday|last|ago)\\b"
+    - "'s\\b"                           # someone else's ...
+    - "\\b(spend|spent|spending|electricity|water|bill|bills|sent|send|transfer|pay|paid)\\b"
+  intents:                              # only read-only, single-step enquiries
+    CHECK_BALANCE:
+      handler: balance
+      vocabulary: [how, much, money, do, i, have, what, what's, whats, is, my, balance, check, show, me, the, available,
+                   current, wallet, please, can, you, see, left, account]
+    VIEW_TRANSACTIONS:
+      handler: recent_transactions
+      vocabulary: [show, me, my, recent, latest, transactions, transaction, history, list, see, view, please, can, you,
+                   the, few, i, want]
+      max_results: 10

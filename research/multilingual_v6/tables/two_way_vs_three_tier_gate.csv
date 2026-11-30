@@ -1,0 +1,5 @@
+Gate,Pool,Open threshold,Menu threshold,"Open, correct","Menu, intent offered","Menu, intent missing",Not understood,Wrong workflow,Wrong money workflow,Unsupported: not understood,Unsupported: menu,Unsupported accepted,Unsupported into money workflow,"Value / 1,000",Annual value
+Two-way gate (Section 12),Validation,0.976,0.98,88.5%,0.0%,0.0%,11.5%,0.0%,0.0%,92.0%,0.0%,8.0%,0.2%,$69.4,"$126,723"
+Two-way gate (Section 12),Test,0.976,0.98,84.4%,0.0%,0.0%,15.6%,0.0%,0.0%,92.2%,0.0%,7.8%,0.4%,$63.1,"$115,178"
+Three-tier gate,Validation,0.988,0.36,84.0%,15.3%,0.7%,0.0%,0.0%,0.0%,7.8%,88.9%,3.3%,0.0%,$81.4,"$148,497"
+Three-tier gate,Test,0.988,0.36,81.1%,18.1%,0.6%,0.3%,0.0%,0.0%,4.0%,92.9%,3.1%,0.0%,$80.5,"$146,888"

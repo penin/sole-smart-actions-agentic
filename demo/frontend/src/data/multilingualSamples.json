@@ -1,0 +1,70 @@
+{
+  "note": "Demonstration examples only, not independent evaluation data. 'v6 demo' = the commands in Ricardo's notebook Section 14 (research/multilingual_v6/demo/README.md); 'v6 test' = held-out synthetic test commands from the v6 splits (never used to train Goldfish); 'brief' = examples from the Assignment 2 brief.",
+  "categories": [
+    {
+      "id": "english",
+      "label": "English",
+      "language": "en",
+      "commands": [
+        { "text": "Send 20 to my mum", "source": "v6 demo" },
+        { "text": "how much do I have", "source": "v6 demo" },
+        { "text": "transfer didn't go through", "source": "v6 demo" },
+        { "text": "show what I withdrew last week", "source": "v6 demo" },
+        { "text": "pay fiji water", "source": "v6 demo" },
+        { "text": "Send $50 to Jone", "source": "Assignment 1 demo" }
+      ]
+    },
+    {
+      "id": "fijian",
+      "label": "Fijian",
+      "language": "fj",
+      "commands": [
+        { "text": "E rawa niu raica na lisi ni noqu sausaumi ena siga Vakarauwai?", "source": "v6 demo" },
+        { "text": "Me saumi na bili ni livaliva e va na dola", "source": "v6 demo" },
+        { "text": "Au sa via solia vei Ana e walu na dola", "source": "v6 test" },
+        { "text": "Au gadreva meu kila se vica na ilavo e vo ni oti na noqu volia na kakana", "source": "v6 test" },
+        { "text": "Vukei au meu taura e $200 mai na noqu ilavo ena mataka qo", "source": "v6 test" },
+        { "text": "Au via vakauta na ilavo vei Jone", "source": "brief" }
+      ]
+    },
+    {
+      "id": "mixed",
+      "label": "Mixed Fijian-English",
+      "language": "mixed",
+      "commands": [
+        { "text": "Vukei au meu raica na payment history ena vula o December", "source": "v6 demo" },
+        { "text": "E rawa niu settle taka na internet bill e dua na drau na dollars", "source": "v6 demo" },
+        { "text": "Solia vei Peni e $5 through Sole", "source": "v6 test" },
+        { "text": "Vukei au meu kila na wallet balance ena vula o February", "source": "v6 test" },
+        { "text": "Au kerea meu save na contact details nei Jone", "source": "v6 test" },
+        { "text": "Au via send taka $50 vei Jone", "source": "brief" }
+      ]
+    },
+    {
+      "id": "unsupported",
+      "label": "Unsupported",
+      "language": null,
+      "commands": [
+        { "text": "book me a taxi", "source": "v6 demo" },
+        { "text": "Vakaraitaka na itukutuku ni veiyasai vuravura ena vula o Janueri", "source": "v6 demo (held-out unsupported)" },
+        { "text": "Au via download taka na movie ena vula qo", "source": "v6 demo (held-out unsupported)" },
+        { "text": "O cei e qaqa ena qito ena vula o Epereli?", "source": "v6 held-out unsupported" },
+        { "text": "Send taka na photo vei Mere", "source": "v6 held-out unsupported" },
+        { "text": "What's the weather tomorrow?", "source": "Assignment 1 demo" }
+      ]
+    },
+    {
+      "id": "ambiguous",
+      "label": "Language unclear",
+      "language": null,
+      "commands": [
+        { "text": "Balance", "source": "brief" },
+        { "text": "Jone Ratu", "source": "brief" },
+        { "text": "50", "source": "brief" },
+        { "text": "$100", "source": "brief" },
+        { "text": "EFL", "source": "brief" },
+        { "text": "50 dollars", "source": "brief (short reply in a conversation)" }
+      ]
+    }
+  ]
+}

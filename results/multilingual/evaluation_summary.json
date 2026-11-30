@@ -1,0 +1,1052 @@
+{
+  "generated_utc": "2026-11-25T07:28:39+00:00",
+  "command": "python -m scripts.evaluate_multilingual",
+  "environment": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "system": "Windows",
+    "machine": "AMD64",
+    "cpu": "Intel(R) Core(TM) i9-14900HX",
+    "logical_cpus": 32,
+    "total_memory_gb": 31.7,
+    "python": "3.13.15",
+    "packages": {
+      "python": "3.13.15",
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2",
+      "openpyxl": "3.1.5",
+      "joblib": "1.6.0",
+      "PyYAML": "6.0.3",
+      "torch": "2.14.1+cu126",
+      "keras": "3.15.1",
+      "transformers": "5.22.1",
+      "tokenizers": "0.23.3",
+      "safetensors": "0.8.0",
+      "huggingface-hub": "2.4.0",
+      "h5py": "3.16.0",
+      "fastapi": "0.162.2",
+      "pytest": "9.2.0"
+    },
+    "cuda_available": true,
+    "cuda_version": "12.6",
+    "cudnn_version": 91002,
+    "gpu": "NVIDIA GeForce RTX 4080 Laptop GPU",
+    "torch_version": "2.14.1+cu126",
+    "gpu_memory_gb": 12.0
+  },
+  "notes": [],
+  "data": {
+    "v6_subsets": {
+      "English": {
+        "test": 240,
+        "train": 1920,
+        "unknown_holdout": 150,
+        "unknown_tune": 150,
+        "validation": 240
+      },
+      "Fijian": {
+        "test": 240,
+        "train": 1920,
+        "unknown_holdout": 150,
+        "unknown_tune": 150,
+        "validation": 240
+      },
+      "Mixed": {
+        "test": 240,
+        "train": 1920,
+        "unknown_holdout": 150,
+        "unknown_tune": 150,
+        "validation": 240
+      }
+    },
+    "test_pool": {
+      "supported": 720,
+      "unsupported": 450
+    }
+  },
+  "goldfish_reproduction": {
+    "device": "cuda",
+    "inference_dtype": "float32",
+    "all_match_within_rounding": true,
+    "rows": [
+      {
+        "metric": "Test accuracy (all languages)",
+        "reported": 0.983,
+        "reproduced": 0.9833333333333333,
+        "n": 720,
+        "difference": 0.0003333333333332966,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Test macro F1",
+        "reported": 0.983,
+        "reproduced": 0.9830925005962821,
+        "n": 720,
+        "difference": 9.250059628207463e-05,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Test accuracy (English)",
+        "reported": 0.954,
+        "reproduced": 0.9541666666666667,
+        "n": 240,
+        "difference": 0.00016666666666675933,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Test accuracy (Fijian)",
+        "reported": 1.0,
+        "reproduced": 1.0,
+        "n": 240,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Test accuracy (Mixed)",
+        "reported": 0.996,
+        "reproduced": 0.9958333333333333,
+        "n": 240,
+        "difference": -0.0001666666666666483,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Three-tier gate (test pool): Open, correct",
+        "reported": 0.8109999999999999,
+        "reproduced": 0.8111111111111111,
+        "n": 1170,
+        "difference": 0.00011111111111117289,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Three-tier gate (test pool): Menu, intent offered",
+        "reported": 0.18100000000000002,
+        "reproduced": 0.18055555555555555,
+        "n": 1170,
+        "difference": -0.0004444444444444695,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Three-tier gate (test pool): Menu, intent missing",
+        "reported": 0.006,
+        "reproduced": 0.005555555555555556,
+        "n": 1170,
+        "difference": -0.00044444444444444436,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Three-tier gate (test pool): Not understood",
+        "reported": 0.003,
+        "reproduced": 0.002777777777777778,
+        "n": 1170,
+        "difference": -0.00022222222222222218,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Three-tier gate (test pool): Wrong workflow",
+        "reported": 0.0,
+        "reproduced": 0.0,
+        "n": 1170,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Three-tier gate (test pool): Wrong money workflow",
+        "reported": 0.0,
+        "reproduced": 0.0,
+        "n": 1170,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Three-tier gate (test pool): Unsupported: not understood",
+        "reported": 0.04,
+        "reproduced": 0.04,
+        "n": 1170,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Three-tier gate (test pool): Unsupported: menu",
+        "reported": 0.929,
+        "reproduced": 0.9288888888888889,
+        "n": 1170,
+        "difference": -0.00011111111111117289,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Three-tier gate (test pool): Unsupported accepted",
+        "reported": 0.031,
+        "reproduced": 0.03111111111111111,
+        "n": 1170,
+        "difference": 0.00011111111111111044,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Three-tier gate (test pool): Unsupported into money workflow",
+        "reported": 0.0,
+        "reproduced": 0.0,
+        "n": 1170,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate (Section 12) (test pool): Open, correct",
+        "reported": 0.8440000000000001,
+        "reproduced": 0.8444444444444444,
+        "n": 1170,
+        "difference": 0.0004444444444443585,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate (Section 12) (test pool): Menu, intent offered",
+        "reported": 0.0,
+        "reproduced": 0.0,
+        "n": 1170,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate (Section 12) (test pool): Menu, intent missing",
+        "reported": 0.0,
+        "reproduced": 0.0,
+        "n": 1170,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate (Section 12) (test pool): Not understood",
+        "reported": 0.156,
+        "reproduced": 0.15555555555555556,
+        "n": 1170,
+        "difference": -0.00044444444444444176,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate (Section 12) (test pool): Wrong workflow",
+        "reported": 0.0,
+        "reproduced": 0.0,
+        "n": 1170,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate (Section 12) (test pool): Wrong money workflow",
+        "reported": 0.0,
+        "reproduced": 0.0,
+        "n": 1170,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate (Section 12) (test pool): Unsupported: not understood",
+        "reported": 0.922,
+        "reproduced": 0.9222222222222223,
+        "n": 1170,
+        "difference": 0.00022222222222223476,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate (Section 12) (test pool): Unsupported: menu",
+        "reported": 0.0,
+        "reproduced": 0.0,
+        "n": 1170,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate (Section 12) (test pool): Unsupported accepted",
+        "reported": 0.078,
+        "reproduced": 0.07777777777777778,
+        "n": 1170,
+        "difference": -0.00022222222222222088,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate (Section 12) (test pool): Unsupported into money workflow",
+        "reported": 0.004,
+        "reproduced": 0.0044444444444444444,
+        "n": 1170,
+        "difference": 0.00044444444444444436,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate by language (English): Correct",
+        "reported": 0.8,
+        "reproduced": 0.8,
+        "n": 390,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate by language (English): Fallback",
+        "reported": 0.2,
+        "reproduced": 0.2,
+        "n": 390,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate by language (English): Wrong",
+        "reported": 0.0,
+        "reproduced": 0.0,
+        "n": 390,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate by language (English): Unsupported accepted",
+        "reported": 0.04,
+        "reproduced": 0.04,
+        "n": 390,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate by language (Fijian): Correct",
+        "reported": 1.0,
+        "reproduced": 1.0,
+        "n": 390,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate by language (Fijian): Fallback",
+        "reported": 0.0,
+        "reproduced": 0.0,
+        "n": 390,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate by language (Fijian): Wrong",
+        "reported": 0.0,
+        "reproduced": 0.0,
+        "n": 390,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate by language (Fijian): Unsupported accepted",
+        "reported": 0.006999999999999999,
+        "reproduced": 0.006666666666666667,
+        "n": 390,
+        "difference": -0.0003333333333333322,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate by language (Mixed): Correct",
+        "reported": 0.733,
+        "reproduced": 0.7333333333333333,
+        "n": 390,
+        "difference": 0.0003333333333332966,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate by language (Mixed): Fallback",
+        "reported": 0.267,
+        "reproduced": 0.26666666666666666,
+        "n": 390,
+        "difference": -0.00033333333333335213,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate by language (Mixed): Wrong",
+        "reported": 0.0,
+        "reproduced": 0.0,
+        "n": 390,
+        "difference": 0.0,
+        "matches_within_rounding": true
+      },
+      {
+        "metric": "Two-way gate by language (Mixed): Unsupported accepted",
+        "reported": 0.187,
+        "reproduced": 0.18666666666666668,
+        "n": 390,
+        "difference": -0.0003333333333333244,
+        "matches_within_rounding": true
+      }
+    ]
+  },
+  "documented_demo_check": {
+    "n": 12,
+    "commands_found": 12,
+    "intents_match": 12,
+    "actions_match": 12,
+    "confidences_match_to_0.1pct": 10,
+    "rows": [
+      {
+        "command": "Send 20 to my mum",
+        "documented_prefix_matches": true,
+        "documented_intent": "TRANSFER_MONEY",
+        "intent": "TRANSFER_MONEY",
+        "documented_confidence_pct": 99.8,
+        "confidence_pct": 99.83,
+        "documented_action": "open TRANSFER_MONEY",
+        "action": "open TRANSFER_MONEY",
+        "intent_matches": true,
+        "confidence_matches_0.1pct": true,
+        "action_matches": true
+      },
+      {
+        "command": "transfer didn't go through",
+        "documented_prefix_matches": true,
+        "documented_intent": "VIEW_TRANSACTIONS",
+        "intent": "VIEW_TRANSACTIONS",
+        "documented_confidence_pct": 68.5,
+        "confidence_pct": 68.482,
+        "documented_action": "menu: VIEW_TRANSACTIONS / HELP_SUPPORT / TRANSFER_MONEY / something else",
+        "action": "menu: VIEW_TRANSACTIONS / HELP_SUPPORT / TRANSFER_MONEY / something else",
+        "intent_matches": true,
+        "confidence_matches_0.1pct": true,
+        "action_matches": true
+      },
+      {
+        "command": "how much do I have",
+        "documented_prefix_matches": true,
+        "documented_intent": "CHECK_BALANCE",
+        "intent": "CHECK_BALANCE",
+        "documented_confidence_pct": 99.8,
+        "confidence_pct": 99.834,
+        "documented_action": "open CHECK_BALANCE",
+        "action": "open CHECK_BALANCE",
+        "intent_matches": true,
+        "confidence_matches_0.1pct": true,
+        "action_matches": true
+      },
+      {
+        "command": "show what I withdrew last week",
+        "documented_prefix_matches": true,
+        "documented_intent": "VIEW_TRANSACTIONS",
+        "intent": "VIEW_TRANSACTIONS",
+        "documented_confidence_pct": 49.7,
+        "confidence_pct": 49.759,
+        "documented_action": "menu: VIEW_TRANSACTIONS / CHECK_BALANCE / WITHDRAW_MONEY / something else",
+        "action": "menu: VIEW_TRANSACTIONS / CHECK_BALANCE / WITHDRAW_MONEY / something else",
+        "intent_matches": true,
+        "confidence_matches_0.1pct": false,
+        "action_matches": true
+      },
+      {
+        "command": "pay fiji water",
+        "documented_prefix_matches": true,
+        "documented_intent": "BILL_PAY",
+        "intent": "BILL_PAY",
+        "documented_confidence_pct": 96.3,
+        "confidence_pct": 96.266,
+        "documented_action": "menu: BILL_PAY / VIEW_GROUP / HELP_SUPPORT / something else",
+        "action": "menu: BILL_PAY / VIEW_GROUP / HELP_SUPPORT / something else",
+        "intent_matches": true,
+        "confidence_matches_0.1pct": true,
+        "action_matches": true
+      },
+      {
+        "command": "book me a taxi",
+        "documented_prefix_matches": true,
+        "documented_intent": "BILL_PAY",
+        "intent": "BILL_PAY",
+        "documented_confidence_pct": 65.1,
+        "confidence_pct": 65.061,
+        "documented_action": "menu: BILL_PAY / CHECK_BALANCE / TRANSFER_MONEY / something else",
+        "action": "menu: BILL_PAY / CHECK_BALANCE / TRANSFER_MONEY / something else",
+        "intent_matches": true,
+        "confidence_matches_0.1pct": true,
+        "action_matches": true
+      },
+      {
+        "command": "E rawa niu raica na lisi ni noqu sausaumi ena siga Vakarauwai?",
+        "documented_prefix_matches": true,
+        "documented_intent": "VIEW_TRANSACTIONS",
+        "intent": "VIEW_TRANSACTIONS",
+        "documented_confidence_pct": 99.9,
+        "confidence_pct": 99.914,
+        "documented_action": "open VIEW_TRANSACTIONS",
+        "action": "open VIEW_TRANSACTIONS",
+        "intent_matches": true,
+        "confidence_matches_0.1pct": true,
+        "action_matches": true
+      },
+      {
+        "command": "Me saumi na bili ni livaliva e va na dola",
+        "documented_prefix_matches": true,
+        "documented_intent": "BILL_PAY",
+        "intent": "BILL_PAY",
+        "documented_confidence_pct": 99.9,
+        "confidence_pct": 99.933,
+        "documented_action": "open BILL_PAY",
+        "action": "open BILL_PAY",
+        "intent_matches": true,
+        "confidence_matches_0.1pct": true,
+        "action_matches": true
+      },
+      {
+        "command": "Vakaraitaka na itukutuku ni veiyasai vuravura ena vula o Janueri",
+        "documented_prefix_matches": true,
+        "documented_intent": "VIEW_TRANSACTIONS",
+        "intent": "VIEW_TRANSACTIONS",
+        "documented_confidence_pct": 59.0,
+        "confidence_pct": 59.026,
+        "documented_action": "menu: VIEW_TRANSACTIONS / VIEW_GROUP / CHECK_BALANCE / something else",
+        "action": "menu: VIEW_TRANSACTIONS / VIEW_GROUP / CHECK_BALANCE / something else",
+        "intent_matches": true,
+        "confidence_matches_0.1pct": true,
+        "action_matches": true
+      },
+      {
+        "command": "Vukei au meu raica na payment history ena vula o December",
+        "documented_prefix_matches": true,
+        "documented_intent": "VIEW_TRANSACTIONS",
+        "intent": "VIEW_TRANSACTIONS",
+        "documented_confidence_pct": 98.0,
+        "confidence_pct": 98.021,
+        "documented_action": "menu: VIEW_TRANSACTIONS / BILL_PAY / HELP_SUPPORT / something else",
+        "action": "menu: VIEW_TRANSACTIONS / BILL_PAY / HELP_SUPPORT / something else",
+        "intent_matches": true,
+        "confidence_matches_0.1pct": true,
+        "action_matches": true
+      },
+      {
+        "command": "E rawa niu settle taka na internet bill e dua na drau na dollars",
+        "documented_prefix_matches": true,
+        "documented_intent": "BILL_PAY",
+        "intent": "BILL_PAY",
+        "documented_confidence_pct": 99.9,
+        "confidence_pct": 99.939,
+        "documented_action": "open BILL_PAY",
+        "action": "open BILL_PAY",
+        "intent_matches": true,
+        "confidence_matches_0.1pct": true,
+        "action_matches": true
+      },
+      {
+        "command": "Au via download taka na movie ena vula qo",
+        "documented_prefix_matches": true,
+        "documented_intent": "VIEW_TRANSACTIONS",
+        "intent": "VIEW_TRANSACTIONS",
+        "documented_confidence_pct": 48.5,
+        "confidence_pct": 48.444,
+        "documented_action": "menu: VIEW_TRANSACTIONS / CHECK_BALANCE / MANAGE_CONTACTS / something else",
+        "action": "menu: VIEW_TRANSACTIONS / CHECK_BALANCE / MANAGE_CONTACTS / something else",
+        "intent_matches": true,
+        "confidence_matches_0.1pct": false,
+        "action_matches": true
+      }
+    ]
+  },
+  "goldfish_on_check_spending": [
+    {
+      "language": "English",
+      "n": 30,
+      "predicted_intents": {
+        "VIEW_TRANSACTIONS": 20,
+        "CHECK_BALANCE": 6,
+        "HELP_SUPPORT": 4
+      },
+      "gate_actions": {
+        "SHOW_MENU": 27,
+        "ACCEPT_INTENT": 3
+      }
+    },
+    {
+      "language": "Fijian",
+      "n": 30,
+      "predicted_intents": {
+        "VIEW_TRANSACTIONS": 16,
+        "CHECK_BALANCE": 13,
+        "HELP_SUPPORT": 1
+      },
+      "gate_actions": {
+        "SHOW_MENU": 20,
+        "ACCEPT_INTENT": 10
+      }
+    },
+    {
+      "language": "Mixed",
+      "n": 30,
+      "predicted_intents": {
+        "HELP_SUPPORT": 27,
+        "VIEW_TRANSACTIONS": 3
+      },
+      "gate_actions": {
+        "SHOW_MENU": 30
+      }
+    }
+  ],
+  "language_routing": {
+    "method": "rule_based_lexicon",
+    "version": 1,
+    "design_split": "train (word lists checked on train only)",
+    "held_out_splits": {
+      "n": 2520,
+      "misrouted": 0,
+      "uncertain": 31,
+      "routed_correctly": 0.9876984126984127
+    },
+    "by_split_language": [
+      {
+        "split": "evaluation_only",
+        "language": "English",
+        "n": 300,
+        "routed_correctly": 0.9433333333333334,
+        "misrouted": 0,
+        "uncertain": 17
+      },
+      {
+        "split": "evaluation_only",
+        "language": "Fijian",
+        "n": 300,
+        "routed_correctly": 1.0,
+        "misrouted": 0,
+        "uncertain": 0
+      },
+      {
+        "split": "evaluation_only",
+        "language": "Mixed",
+        "n": 300,
+        "routed_correctly": 1.0,
+        "misrouted": 0,
+        "uncertain": 0
+      },
+      {
+        "split": "test",
+        "language": "English",
+        "n": 270,
+        "routed_correctly": 0.9962962962962963,
+        "misrouted": 0,
+        "uncertain": 1
+      },
+      {
+        "split": "test",
+        "language": "Fijian",
+        "n": 270,
+        "routed_correctly": 1.0,
+        "misrouted": 0,
+        "uncertain": 0
+      },
+      {
+        "split": "test",
+        "language": "Mixed",
+        "n": 270,
+        "routed_correctly": 1.0,
+        "misrouted": 0,
+        "uncertain": 0
+      },
+      {
+        "split": "train",
+        "language": "English",
+        "n": 2160,
+        "routed_correctly": 0.999537037037037,
+        "misrouted": 0,
+        "uncertain": 1
+      },
+      {
+        "split": "train",
+        "language": "Fijian",
+        "n": 2160,
+        "routed_correctly": 1.0,
+        "misrouted": 0,
+        "uncertain": 0
+      },
+      {
+        "split": "train",
+        "language": "Mixed",
+        "n": 2160,
+        "routed_correctly": 1.0,
+        "misrouted": 0,
+        "uncertain": 0
+      },
+      {
+        "split": "validation",
+        "language": "English",
+        "n": 270,
+        "routed_correctly": 0.9518518518518518,
+        "misrouted": 0,
+        "uncertain": 13
+      },
+      {
+        "split": "validation",
+        "language": "Fijian",
+        "n": 270,
+        "routed_correctly": 1.0,
+        "misrouted": 0,
+        "uncertain": 0
+      },
+      {
+        "split": "validation",
+        "language": "Mixed",
+        "n": 270,
+        "routed_correctly": 1.0,
+        "misrouted": 0,
+        "uncertain": 0
+      }
+    ],
+    "ambiguous_examples": {
+      "Balance": "uncertain",
+      "Jone Ratu": "uncertain",
+      "50": "uncertain",
+      "$100": "uncertain",
+      "EFL": "uncertain",
+      "EFL bill": "uncertain",
+      "50 dollars": "uncertain",
+      "Wallet balance": "english",
+      "Check balance": "english"
+    },
+    "uncertain_examples_held_out": [
+      "Look up priya",
+      "Average daily spending",
+      "Calculate 70 times 125",
+      "Calculate 20 times 40",
+      "Look up ana",
+      "Look up savenaca",
+      "Look up adi",
+      "Spending",
+      "Calculate 30 times 110",
+      "Look up raj",
+      "Calculate 15 times 40",
+      "Look up tui",
+      "Calculate 12 times 35",
+      "Calculate 150 times 175",
+      "Look up jone"
+    ]
+  },
+  "english_model_comparison": [
+    {
+      "model": "tfidf",
+      "default_for_english": true,
+      "confidence_type": "uncalibrated",
+      "gate": "single threshold 0.404",
+      "trained_on": "English train, 9 intents",
+      "accuracy_v6_english_test_240": 0.9708333333333333,
+      "accuracy_v5_english_test_270_incl_check_spending": 0.9740740740740741,
+      "accepted_correct": 0.9666666666666667,
+      "accepted_wrong": 0.020833333333333332,
+      "menu": 0.0,
+      "ask_to_rephrase_or_help": 0.0125,
+      "unsupported_accepted": 0.4266666666666667,
+      "unsupported_accepted_as_help_support": 0.26,
+      "unsupported_into_money_flow": 0.04,
+      "n_supported": 240,
+      "n_unsupported": 150
+    },
+    {
+      "model": "bow",
+      "default_for_english": false,
+      "confidence_type": "uncalibrated",
+      "gate": "single threshold 0.342",
+      "trained_on": "English train, 9 intents",
+      "accuracy_v6_english_test_240": 0.9375,
+      "accuracy_v5_english_test_270_incl_check_spending": 0.937037037037037,
+      "accepted_correct": 0.9291666666666667,
+      "accepted_wrong": 0.029166666666666667,
+      "menu": 0.0,
+      "ask_to_rephrase_or_help": 0.041666666666666664,
+      "unsupported_accepted": 0.6866666666666666,
+      "unsupported_accepted_as_help_support": 0.26666666666666666,
+      "unsupported_into_money_flow": 0.04,
+      "n_supported": 240,
+      "n_unsupported": 150
+    },
+    {
+      "model": "transformer",
+      "default_for_english": false,
+      "confidence_type": "uncalibrated",
+      "gate": "single threshold 0.660",
+      "trained_on": "English train, 9 intents",
+      "accuracy_v6_english_test_240": 0.9708333333333333,
+      "accuracy_v5_english_test_270_incl_check_spending": 0.9740740740740741,
+      "accepted_correct": 0.9375,
+      "accepted_wrong": 0.020833333333333332,
+      "menu": 0.0,
+      "ask_to_rephrase_or_help": 0.041666666666666664,
+      "unsupported_accepted": 0.7733333333333333,
+      "unsupported_accepted_as_help_support": 0.08666666666666667,
+      "unsupported_into_money_flow": 0.04666666666666667,
+      "n_supported": 240,
+      "n_unsupported": 150
+    },
+    {
+      "model": "distilbert",
+      "default_for_english": false,
+      "confidence_type": "uncalibrated",
+      "gate": "single threshold 0.676",
+      "trained_on": "English train, 9 intents",
+      "accuracy_v6_english_test_240": 0.975,
+      "accuracy_v5_english_test_270_incl_check_spending": 0.9777777777777777,
+      "accepted_correct": 0.9625,
+      "accepted_wrong": 0.008333333333333333,
+      "menu": 0.0,
+      "ask_to_rephrase_or_help": 0.029166666666666667,
+      "unsupported_accepted": 0.5933333333333334,
+      "unsupported_accepted_as_help_support": 0.21333333333333335,
+      "unsupported_into_money_flow": 0.04,
+      "n_supported": 240,
+      "n_unsupported": 150
+    },
+    {
+      "model": "goldfish_fijian",
+      "default_for_english": false,
+      "confidence_type": "calibrated",
+      "gate": "three-tier (routing.json)",
+      "trained_on": "train+validation, 3 languages, 8 intents",
+      "accuracy_v6_english_test_240": 0.9541666666666667,
+      "accuracy_v5_english_test_270_incl_check_spending": 0.8481481481481481,
+      "accepted_correct": 0.775,
+      "accepted_wrong": 0.0,
+      "menu": 0.21666666666666667,
+      "ask_to_rephrase_or_help": 0.008333333333333333,
+      "unsupported_accepted": 0.02666666666666667,
+      "unsupported_accepted_as_help_support": 0.0,
+      "unsupported_into_money_flow": 0.0,
+      "n_supported": 240,
+      "n_unsupported": 150
+    }
+  ],
+  "end_to_end": [
+    {
+      "language_mode": "automatic",
+      "language": "English",
+      "n_supported": 240,
+      "n_unsupported": 150,
+      "routing_accuracy": 0.9743589743589743,
+      "routed_to_default_model": "240 tfidf / 0 goldfish",
+      "end_to_end_intent_accuracy": 0.9708333333333333,
+      "accepted_correct": 0.9666666666666667,
+      "accepted_wrong": 0.020833333333333332,
+      "menu_intent_offered": 0.0,
+      "menu_intent_missing": 0.0,
+      "ask_to_rephrase_or_help": 0.0125,
+      "clarify_language": 0.0,
+      "unsupported_accepted": 0.4266666666666667,
+      "unsupported_accepted_as_help_support": 0.26,
+      "unsupported_into_money_flow": 0.04,
+      "unsupported_menu": 0.0,
+      "unsupported_ask_or_clarify": 0.5733333333333334
+    },
+    {
+      "language_mode": "automatic",
+      "language": "Fijian",
+      "n_supported": 240,
+      "n_unsupported": 150,
+      "routing_accuracy": 1.0,
+      "routed_to_default_model": "0 tfidf / 240 goldfish",
+      "end_to_end_intent_accuracy": 1.0,
+      "accepted_correct": 1.0,
+      "accepted_wrong": 0.0,
+      "menu_intent_offered": 0.0,
+      "menu_intent_missing": 0.0,
+      "ask_to_rephrase_or_help": 0.0,
+      "clarify_language": 0.0,
+      "unsupported_accepted": 0.0,
+      "unsupported_accepted_as_help_support": 0.0,
+      "unsupported_into_money_flow": 0.0,
+      "unsupported_menu": 0.92,
+      "unsupported_ask_or_clarify": 0.08
+    },
+    {
+      "language_mode": "automatic",
+      "language": "Mixed",
+      "n_supported": 240,
+      "n_unsupported": 150,
+      "routing_accuracy": 1.0,
+      "routed_to_default_model": "0 tfidf / 240 goldfish",
+      "end_to_end_intent_accuracy": 0.9958333333333333,
+      "accepted_correct": 0.6583333333333333,
+      "accepted_wrong": 0.0,
+      "menu_intent_offered": 0.3416666666666667,
+      "menu_intent_missing": 0.0,
+      "ask_to_rephrase_or_help": 0.0,
+      "clarify_language": 0.0,
+      "unsupported_accepted": 0.06666666666666667,
+      "unsupported_accepted_as_help_support": 0.006666666666666667,
+      "unsupported_into_money_flow": 0.0,
+      "unsupported_menu": 0.9333333333333333,
+      "unsupported_ask_or_clarify": 0.0
+    },
+    {
+      "language_mode": "automatic",
+      "language": "All",
+      "n_supported": 720,
+      "n_unsupported": 450,
+      "routing_accuracy": 0.9914529914529915,
+      "routed_to_default_model": "240 tfidf / 480 goldfish",
+      "end_to_end_intent_accuracy": 0.9888888888888889,
+      "accepted_correct": 0.875,
+      "accepted_wrong": 0.006944444444444444,
+      "menu_intent_offered": 0.11388888888888889,
+      "menu_intent_missing": 0.0,
+      "ask_to_rephrase_or_help": 0.004166666666666667,
+      "clarify_language": 0.0,
+      "unsupported_accepted": 0.16444444444444445,
+      "unsupported_accepted_as_help_support": 0.08888888888888889,
+      "unsupported_into_money_flow": 0.013333333333333334,
+      "unsupported_menu": 0.6177777777777778,
+      "unsupported_ask_or_clarify": 0.21777777777777776
+    },
+    {
+      "language_mode": "manual_language",
+      "language": "English",
+      "n_supported": 240,
+      "n_unsupported": 150,
+      "routing_accuracy": 1.0,
+      "routed_to_default_model": "240 tfidf / 0 goldfish",
+      "end_to_end_intent_accuracy": 0.9708333333333333,
+      "accepted_correct": 0.9666666666666667,
+      "accepted_wrong": 0.020833333333333332,
+      "menu_intent_offered": 0.0,
+      "menu_intent_missing": 0.0,
+      "ask_to_rephrase_or_help": 0.0125,
+      "clarify_language": 0.0,
+      "unsupported_accepted": 0.4266666666666667,
+      "unsupported_accepted_as_help_support": 0.26,
+      "unsupported_into_money_flow": 0.04,
+      "unsupported_menu": 0.0,
+      "unsupported_ask_or_clarify": 0.5733333333333334
+    },
+    {
+      "language_mode": "manual_language",
+      "language": "Fijian",
+      "n_supported": 240,
+      "n_unsupported": 150,
+      "routing_accuracy": 1.0,
+      "routed_to_default_model": "0 tfidf / 240 goldfish",
+      "end_to_end_intent_accuracy": 1.0,
+      "accepted_correct": 1.0,
+      "accepted_wrong": 0.0,
+      "menu_intent_offered": 0.0,
+      "menu_intent_missing": 0.0,
+      "ask_to_rephrase_or_help": 0.0,
+      "clarify_language": 0.0,
+      "unsupported_accepted": 0.0,
+      "unsupported_accepted_as_help_support": 0.0,
+      "unsupported_into_money_flow": 0.0,
+      "unsupported_menu": 0.92,
+      "unsupported_ask_or_clarify": 0.08
+    },
+    {
+      "language_mode": "manual_language",
+      "language": "Mixed",
+      "n_supported": 240,
+      "n_unsupported": 150,
+      "routing_accuracy": 1.0,
+      "routed_to_default_model": "0 tfidf / 240 goldfish",
+      "end_to_end_intent_accuracy": 0.9958333333333333,
+      "accepted_correct": 0.6583333333333333,
+      "accepted_wrong": 0.0,
+      "menu_intent_offered": 0.3416666666666667,
+      "menu_intent_missing": 0.0,
+      "ask_to_rephrase_or_help": 0.0,
+      "clarify_language": 0.0,
+      "unsupported_accepted": 0.06666666666666667,
+      "unsupported_accepted_as_help_support": 0.006666666666666667,
+      "unsupported_into_money_flow": 0.0,
+      "unsupported_menu": 0.9333333333333333,
+      "unsupported_ask_or_clarify": 0.0
+    },
+    {
+      "language_mode": "manual_language",
+      "language": "All",
+      "n_supported": 720,
+      "n_unsupported": 450,
+      "routing_accuracy": 1.0,
+      "routed_to_default_model": "240 tfidf / 480 goldfish",
+      "end_to_end_intent_accuracy": 0.9888888888888889,
+      "accepted_correct": 0.875,
+      "accepted_wrong": 0.006944444444444444,
+      "menu_intent_offered": 0.11388888888888889,
+      "menu_intent_missing": 0.0,
+      "ask_to_rephrase_or_help": 0.004166666666666667,
+      "clarify_language": 0.0,
+      "unsupported_accepted": 0.16444444444444445,
+      "unsupported_accepted_as_help_support": 0.08888888888888889,
+      "unsupported_into_money_flow": 0.013333333333333334,
+      "unsupported_menu": 0.6177777777777778,
+      "unsupported_ask_or_clarify": 0.21777777777777776
+    }
+  ],
+  "latency": {
+    "device_gpu": "NVIDIA GeForce RTX 4080 Laptop GPU",
+    "language_detection": {
+      "n": 1170,
+      "mean_ms": 0.007318632685157479,
+      "p50_ms": 0.006399990525096655,
+      "p95_ms": 0.008800008799880743
+    },
+    "tfidf": {
+      "n": 100,
+      "mean_ms": 1.5785429999232292,
+      "p50_ms": 1.5608999819960445,
+      "p95_ms": 1.8772449751850218,
+      "load_seconds": 0.07790370000293478
+    },
+    "goldfish": [
+      {
+        "device": "cuda",
+        "dtype": "float32",
+        "load_seconds": 2.5727444000076503,
+        "load_note": "first load in the process (includes CUDA initialisation)",
+        "n_parameters": 124776960,
+        "model_memory_mb": 476.5,
+        "n": 100,
+        "mean_ms": 11.473344000405632,
+        "p50_ms": 11.443850002251565,
+        "p95_ms": 12.519540020730346
+      },
+      {
+        "device": "cuda",
+        "dtype": "float16",
+        "load_seconds": 0.5739988000132143,
+        "load_note": "files already in the OS cache (second load)",
+        "model_memory_mb": 253.0,
+        "n": 100,
+        "mean_ms": 12.57512100157328,
+        "p50_ms": 11.951799999224022,
+        "p95_ms": 15.950404966133638
+      },
+      {
+        "device": "cpu",
+        "dtype": "float32",
+        "load_seconds": 0.5316785000031814,
+        "load_note": "files already in the OS cache (second load)",
+        "model_memory_mb": null,
+        "n": 50,
+        "mean_ms": 28.7402260012459,
+        "p50_ms": 28.372850007144734,
+        "p95_ms": 33.34931000135839
+      }
+    ],
+    "router_end_to_end_warm": {
+      "n": 100,
+      "mean_ms": 11.202726002084091,
+      "p50_ms": 12.09514998481609,
+      "p95_ms": 18.435319993295707
+    },
+    "memory": {
+      "process_rss_mb_at_start": 620.8,
+      "process_rss_mb_before_goldfish": 633.7,
+      "process_rss_mb_after_goldfish_load": 1399.3
+    },
+    "precision_agreement": [
+      {
+        "variant": "cuda/float16",
+        "vs": "cuda/float32",
+        "max_abs_probability_difference": 0.0017964839935302734,
+        "top_intent_disagreements": 1,
+        "gate_action_disagreements": 0,
+        "n": 1170
+      },
+      {
+        "variant": "cpu/float32",
+        "vs": "cuda/float32",
+        "max_abs_probability_difference": 1.2516975402832031e-06,
+        "top_intent_disagreements": 0,
+        "gate_action_disagreements": 0,
+        "n": 1170
+      }
+    ]
+  },
+  "artifacts": {
+    "goldfish": "artifacts/goldfish_fijian",
+    "weights_present": true
+  }
+}

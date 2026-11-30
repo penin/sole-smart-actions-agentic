@@ -1,0 +1,8 @@
+Cost of a wrong money action,Deployed model,Threshold,Correct,Fallback,Wrong,Wrong money flow,Unsupported accepted,Annual value
+$0.50,Fine-tuned Goldfish Fijian,0.958,87.5%,12.4%,0.1%,0.0%,10.2%,"$123,099"
+$1.00,Fine-tuned Goldfish Fijian,0.958,87.5%,12.4%,0.1%,0.0%,10.2%,"$122,693"
+$2.00,Fine-tuned Goldfish Fijian,0.976,84.4%,15.6%,0.0%,0.0%,7.8%,"$117,611"
+$5.00,Fine-tuned Goldfish Fijian,0.976,84.4%,15.6%,0.0%,0.0%,7.8%,"$115,178"
+$10.00,Fine-tuned Goldfish Fijian,0.983,82.1%,17.9%,0.0%,0.0%,5.8%,"$107,130"
+$20.00,Fine-tuned Goldfish Fijian,0.983,82.1%,17.9%,0.0%,0.0%,5.8%,"$99,019"
+$50.00,Fine-tuned Goldfish Fijian,0.983,82.1%,17.9%,0.0%,0.0%,5.8%,"$74,686"

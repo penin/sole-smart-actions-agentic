@@ -1,6 +1,8 @@
 import type { ModelSummary } from "../types";
 
 export const COMPARE_ALL = "__compare__";
+export const MULTILINGUAL = "__multilingual__";
+export const AGENT = "__agent__";
 
 interface Props {
   models: ModelSummary[];
@@ -18,7 +20,11 @@ export function Header({ models, selectedModel, onSelectModel }: Props) {
   const status =
     selectedModel === COMPARE_ALL
       ? `Comparing ${primary.filter((m) => m.available).length} live models side by side`
-      : current?.available
+      : selectedModel === MULTILINGUAL
+        ? "English → TF-IDF · Fijian and mixed → Goldfish Fijian (automatic language routing)"
+        : selectedModel === AGENT
+          ? "Agentic assistant: tools, clarification and secure confirmation (mock Sole backend)"
+        : current?.available
         ? `Live model: ${current.name}`
         : current
           ? current.error ?? "Model not available"
@@ -40,7 +46,7 @@ export function Header({ models, selectedModel, onSelectModel }: Props) {
           </div>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Sole Smart Actions</h1>
-            <p className="text-sm text-slate-300">Natural-language intent classification · four models</p>
+            <p className="text-sm text-slate-300">Intent classification in English, Fijian and mixed Fijian-English</p>
           </div>
         </div>
 
@@ -66,6 +72,10 @@ export function Header({ models, selectedModel, onSelectModel }: Props) {
                   <option value={COMPARE_ALL}>Compare All Models</option>
                 </optgroup>
               )}
+              <optgroup label="Assignment 2">
+                <option value={MULTILINGUAL}>Multilingual Router: English → TF-IDF · Fijian/mixed → Goldfish</option>
+                <option value={AGENT}>Sole Assistant (agentic, multilingual)</option>
+              </optgroup>
             </select>
             <svg aria-hidden viewBox="0 0 20 20" className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-slate-400">
               <path d="M5 7l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" />

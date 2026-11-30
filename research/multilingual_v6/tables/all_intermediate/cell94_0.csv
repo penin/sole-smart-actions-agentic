@@ -1,0 +1,7 @@
+Model,Temperature,Val log loss (raw),Val log loss (calibrated),Val ECE (raw),Val ECE (calibrated),"Mean confidence, supported (raw)","Mean confidence, supported (calibrated)","Mean confidence, unsupported (raw)","Mean confidence, unsupported (calibrated)"
+Bag of words + LogReg,0.717,0.14,0.128,0.033,0.029,0.935,0.957,0.504,0.606
+TF-IDF + LogReg,0.274,0.573,0.134,0.366,0.032,0.606,0.96,0.33,0.75
+Transformer (from scratch),1.574,0.073,0.059,0.018,0.017,0.994,0.986,0.882,0.808
+Fine-tuned DistilBERT,1.097,0.078,0.078,0.009,0.011,0.978,0.975,0.841,0.823
+Fine-tuned XLM-RoBERTa,0.267,0.004,0.001,0.004,0.001,0.996,0.999,0.894,0.977
+Fine-tuned Goldfish Fijian,1.46,0.102,0.09,0.02,0.016,0.985,0.973,0.783,0.693

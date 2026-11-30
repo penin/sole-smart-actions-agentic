@@ -89,6 +89,29 @@ class CompareEntry(BaseModel):
     prediction: PredictResponse | None = None
 
 
+class RouteRequest(BaseModel):
+    """Multilingual routing (Assignment 2). Thresholds are per request only; omit them to use each model's default."""
+
+    text: str = Field(..., max_length=MAX_TEXT_LENGTH)
+    language: Literal["auto", "en", "fj", "mixed"] = "auto"
+    model: str | None = Field(None, description="Manual model override for benchmarking; omit for the default")
+    preferred_language: Literal["en", "fj"] | None = Field(None, description="Customer / conversation language")
+    english_threshold: float | None = Field(None, ge=0.0, le=1.0)
+    open_threshold: float | None = Field(None, ge=0.0, le=1.0)
+    menu_threshold: float | None = Field(None, ge=0.0, le=1.0)
+
+    @field_validator("text")
+    @classmethod
+    def not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("text must not be empty")
+        return v
+
+
+class RouteCompareRequest(RouteRequest):
+    models: list[str] | None = None
+
+
 class ModelSummary(BaseModel):
     id: str
     name: str

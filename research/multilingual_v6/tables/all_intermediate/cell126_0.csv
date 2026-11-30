@@ -1,0 +1,11 @@
+Unnamed: 0_level_0,English only,Fijian + English,Fijian + English,Fijian + English,Fijian + English,English only,Fijian + English
+Model,Test accuracy (English),Test accuracy (English),Test accuracy (Fijian),Test accuracy (Mixed),Test accuracy (all),Annual value,Annual value
+DistilBERT trained on English only (deployed today),0.992,1.0,0.179,0.467,0.549,—,—
+Always predict 'TRANSFER_MONEY',0.125,0.125,0.125,0.125,0.125,"$-8,077,906","$-8,077,906"
+Keyword rule,0.733,0.7,0.704,0.912,0.772,"$-806,574","$-102,568"
+Bag of words + LogReg,0.904,0.9,1.0,0.938,0.946,"$86,231","$83,811"
+TF-IDF + LogReg,0.900,0.9,1.0,0.979,0.96,"$96,307","$90,616"
+Transformer (from scratch),0.963,0.958,1.0,0.887,0.949,"$131,856","$102,656"
+Fine-tuned DistilBERT,0.992,0.979,1.0,0.938,0.972,"$138,928","$105,901"
+Fine-tuned XLM-RoBERTa,—,0.967,1.0,0.992,0.986,—,"$36,323"
+Fine-tuned Goldfish Fijian,—,0.954,1.0,0.996,0.983,—,"$115,178"

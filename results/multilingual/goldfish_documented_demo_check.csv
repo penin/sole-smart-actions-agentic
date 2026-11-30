@@ -1,0 +1,13 @@
+command,documented_prefix_matches,documented_intent,intent,documented_confidence_pct,confidence_pct,documented_action,action,intent_matches,confidence_matches_0.1pct,action_matches
+Send 20 to my mum,True,TRANSFER_MONEY,TRANSFER_MONEY,99.8,99.83,open TRANSFER_MONEY,open TRANSFER_MONEY,True,True,True
+transfer didn't go through,True,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,68.5,68.482,menu: VIEW_TRANSACTIONS / HELP_SUPPORT / TRANSFER_MONEY / something else,menu: VIEW_TRANSACTIONS / HELP_SUPPORT / TRANSFER_MONEY / something else,True,True,True
+how much do I have,True,CHECK_BALANCE,CHECK_BALANCE,99.8,99.834,open CHECK_BALANCE,open CHECK_BALANCE,True,True,True
+show what I withdrew last week,True,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,49.7,49.759,menu: VIEW_TRANSACTIONS / CHECK_BALANCE / WITHDRAW_MONEY / something else,menu: VIEW_TRANSACTIONS / CHECK_BALANCE / WITHDRAW_MONEY / something else,True,False,True
+pay fiji water,True,BILL_PAY,BILL_PAY,96.3,96.266,menu: BILL_PAY / VIEW_GROUP / HELP_SUPPORT / something else,menu: BILL_PAY / VIEW_GROUP / HELP_SUPPORT / something else,True,True,True
+book me a taxi,True,BILL_PAY,BILL_PAY,65.1,65.061,menu: BILL_PAY / CHECK_BALANCE / TRANSFER_MONEY / something else,menu: BILL_PAY / CHECK_BALANCE / TRANSFER_MONEY / something else,True,True,True
+E rawa niu raica na lisi ni noqu sausaumi ena siga Vakarauwai?,True,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,99.9,99.914,open VIEW_TRANSACTIONS,open VIEW_TRANSACTIONS,True,True,True
+Me saumi na bili ni livaliva e va na dola,True,BILL_PAY,BILL_PAY,99.9,99.933,open BILL_PAY,open BILL_PAY,True,True,True
+Vakaraitaka na itukutuku ni veiyasai vuravura ena vula o Janueri,True,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,59.0,59.026,menu: VIEW_TRANSACTIONS / VIEW_GROUP / CHECK_BALANCE / something else,menu: VIEW_TRANSACTIONS / VIEW_GROUP / CHECK_BALANCE / something else,True,True,True
+Vukei au meu raica na payment history ena vula o December,True,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,98.0,98.021,menu: VIEW_TRANSACTIONS / BILL_PAY / HELP_SUPPORT / something else,menu: VIEW_TRANSACTIONS / BILL_PAY / HELP_SUPPORT / something else,True,True,True
+E rawa niu settle taka na internet bill e dua na drau na dollars,True,BILL_PAY,BILL_PAY,99.9,99.939,open BILL_PAY,open BILL_PAY,True,True,True
+Au via download taka na movie ena vula qo,True,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,48.5,48.444,menu: VIEW_TRANSACTIONS / CHECK_BALANCE / MANAGE_CONTACTS / something else,menu: VIEW_TRANSACTIONS / CHECK_BALANCE / MANAGE_CONTACTS / something else,True,False,True

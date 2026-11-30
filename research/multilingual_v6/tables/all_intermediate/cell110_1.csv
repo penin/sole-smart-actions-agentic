@@ -1,0 +1,9 @@
+Unnamed: 0,Keyword rule,Bag of words + LogReg,TF-IDF + LogReg,Transformer (from scratch),Fine-tuned DistilBERT,Fine-tuned XLM-RoBERTa,Fine-tuned Goldfish Fijian
+TRANSFER_MONEY $,90%,98%,99%,89%,87%,98%,100%
+CHECK_BALANCE,91%,99%,98%,97%,100%,97%,99%
+VIEW_TRANSACTIONS,100%,100%,98%,100%,98%,98%,97%
+WITHDRAW_MONEY $,97%,99%,99%,100%,100%,99%,96%
+BILL_PAY $,100%,100%,100%,100%,100%,100%,98%
+HELP_SUPPORT,100%,93%,92%,83%,96%,99%,99%
+MANAGE_CONTACTS,100%,75%,85%,97%,100%,100%,100%
+VIEW_GROUP,100%,99%,100%,95%,99%,99%,99%

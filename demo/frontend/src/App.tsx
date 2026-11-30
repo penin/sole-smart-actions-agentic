@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CommandInput } from "./components/CommandInput";
 import { ConfidenceChart } from "./components/ConfidenceChart";
 import { CompareView } from "./components/CompareView";
-import { COMPARE_ALL, Header } from "./components/Header";
+import { AgentView } from "./components/AgentView";
+import { AGENT, COMPARE_ALL, Header, MULTILINGUAL } from "./components/Header";
 import { Interpretation } from "./components/Interpretation";
 import { ModelInfoPanel } from "./components/ModelInfoPanel";
+import { MultilingualView } from "./components/MultilingualView";
 import { RecentPredictions } from "./components/RecentPredictions";
 import { ResultsPanel } from "./components/ResultsPanel";
 import { SampleCommands } from "./components/SampleCommands";
@@ -16,9 +18,19 @@ import type { Decision, HistoryEntry, ModelInfo, ModelSummary, Prediction } from
 const DEFAULT_MODEL = "bow";
 const HISTORY_LIMIT = 10;
 
+/** ?view=multilingual opens the Assignment 2 router directly (e.g. for presentations). */
+function initialView(): string {
+  try {
+    const view = new URLSearchParams(window.location.search).get("view");
+    return view === "multilingual" ? MULTILINGUAL : view === "agent" ? AGENT : DEFAULT_MODEL;
+  } catch {
+    return DEFAULT_MODEL;
+  }
+}
+
 export default function App() {
   const [models, setModels] = useState<ModelSummary[]>([]);
-  const [modelId, setModelId] = useState(DEFAULT_MODEL);
+  const [modelId, setModelId] = useState(initialView);
   const [info, setInfo] = useState<ModelInfo | null>(null);
   const [infoError, setInfoError] = useState<string | null>(null);
 
@@ -42,7 +54,7 @@ export default function App() {
     let cancelled = false;
     setInfo(null);
     setInfoError(null);
-    if (modelId === COMPARE_ALL) return;
+    if (modelId === COMPARE_ALL || modelId === MULTILINGUAL || modelId === AGENT) return;
     api
       .modelInfo(modelId)
       .then((i) => {
@@ -161,6 +173,8 @@ export default function App() {
 
   const modelReady = info !== null;
   const comparing = modelId === COMPARE_ALL;
+  const multilingual = modelId === MULTILINGUAL;
+  const agent = modelId === AGENT;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -168,7 +182,19 @@ export default function App() {
 
       <div className="border-b border-slate-200 bg-white">
         <p className="mx-auto max-w-7xl px-4 py-2.5 text-xs text-slate-600 sm:px-6 lg:px-8">
-          {comparing ? (
+          {agent ? (
+            <>
+              <span className="font-semibold text-navy-900">Sole Assistant (Assignment 2, multilingual prototype: English, iTaukei, mixed)</span> · Classifier
+              hints + an LLM agent with Sole tools · Synthetic data, mock Sole backend · The assistant prepares drafts only;
+              you confirm and authorise with a simulated PIN
+            </>
+          ) : multilingual ? (
+            <>
+              <span className="font-semibold text-navy-900">Multilingual Router (Assignment 2)</span> · English commands keep the
+              Assignment 1 TF-IDF model; Fijian and mixed commands use Ricardo's fine-tuned Goldfish Fijian · Synthetic Fijian
+              and mixed training data · Classification only: no money ever moves
+            </>
+          ) : comparing ? (
             <>
               <span className="font-semibold text-navy-900">Compare All Models</span> · Bag of Words, TF-IDF, Custom Transformer
               and DistilBERT, all trained on the same synthetic Dataset V5 split · Classification and simulated navigation only:
@@ -186,7 +212,11 @@ export default function App() {
       </div>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-        {comparing ? (
+        {agent ? (
+          <AgentView />
+        ) : multilingual ? (
+          <MultilingualView />
+        ) : comparing ? (
           <CompareView models={models} input={input} onInput={setInput} />
         ) : (
         <>
@@ -253,7 +283,7 @@ export default function App() {
       </main>
 
       <footer className="mt-8 bg-navy-900 py-5 text-center text-xs text-slate-300">
-        MIT AI Edge | Sole Smart Actions | Bag of Words · TF-IDF · Custom Transformer · DistilBERT | Simulation only — no transactions are executed
+        MIT AI Edge | Sole Smart Actions | Bag of Words · TF-IDF · Custom Transformer · DistilBERT · Goldfish Fijian | Simulation only — no transactions are executed
       </footer>
     </div>
   );

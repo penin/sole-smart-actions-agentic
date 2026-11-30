@@ -1,0 +1,38 @@
+metric,reported,reproduced,n,difference,matches_within_rounding
+Test accuracy (all languages),0.983,0.9833333333333333,720,0.0003333333333332966,True
+Test macro F1,0.983,0.9830925005962821,720,9.250059628207463e-05,True
+Test accuracy (English),0.954,0.9541666666666667,240,0.00016666666666675933,True
+Test accuracy (Fijian),1.0,1.0,240,0.0,True
+Test accuracy (Mixed),0.996,0.9958333333333333,240,-0.0001666666666666483,True
+"Three-tier gate (test pool): Open, correct",0.8109999999999999,0.8111111111111111,1170,0.00011111111111117289,True
+"Three-tier gate (test pool): Menu, intent offered",0.18100000000000002,0.18055555555555555,1170,-0.0004444444444444695,True
+"Three-tier gate (test pool): Menu, intent missing",0.006,0.005555555555555556,1170,-0.00044444444444444436,True
+Three-tier gate (test pool): Not understood,0.003,0.002777777777777778,1170,-0.00022222222222222218,True
+Three-tier gate (test pool): Wrong workflow,0.0,0.0,1170,0.0,True
+Three-tier gate (test pool): Wrong money workflow,0.0,0.0,1170,0.0,True
+Three-tier gate (test pool): Unsupported: not understood,0.04,0.04,1170,0.0,True
+Three-tier gate (test pool): Unsupported: menu,0.929,0.9288888888888889,1170,-0.00011111111111117289,True
+Three-tier gate (test pool): Unsupported accepted,0.031,0.03111111111111111,1170,0.00011111111111111044,True
+Three-tier gate (test pool): Unsupported into money workflow,0.0,0.0,1170,0.0,True
+"Two-way gate (Section 12) (test pool): Open, correct",0.8440000000000001,0.8444444444444444,1170,0.0004444444444443585,True
+"Two-way gate (Section 12) (test pool): Menu, intent offered",0.0,0.0,1170,0.0,True
+"Two-way gate (Section 12) (test pool): Menu, intent missing",0.0,0.0,1170,0.0,True
+Two-way gate (Section 12) (test pool): Not understood,0.156,0.15555555555555556,1170,-0.00044444444444444176,True
+Two-way gate (Section 12) (test pool): Wrong workflow,0.0,0.0,1170,0.0,True
+Two-way gate (Section 12) (test pool): Wrong money workflow,0.0,0.0,1170,0.0,True
+Two-way gate (Section 12) (test pool): Unsupported: not understood,0.922,0.9222222222222223,1170,0.00022222222222223476,True
+Two-way gate (Section 12) (test pool): Unsupported: menu,0.0,0.0,1170,0.0,True
+Two-way gate (Section 12) (test pool): Unsupported accepted,0.078,0.07777777777777778,1170,-0.00022222222222222088,True
+Two-way gate (Section 12) (test pool): Unsupported into money workflow,0.004,0.0044444444444444444,1170,0.00044444444444444436,True
+Two-way gate by language (English): Correct,0.8,0.8,390,0.0,True
+Two-way gate by language (English): Fallback,0.2,0.2,390,0.0,True
+Two-way gate by language (English): Wrong,0.0,0.0,390,0.0,True
+Two-way gate by language (English): Unsupported accepted,0.04,0.04,390,0.0,True
+Two-way gate by language (Fijian): Correct,1.0,1.0,390,0.0,True
+Two-way gate by language (Fijian): Fallback,0.0,0.0,390,0.0,True
+Two-way gate by language (Fijian): Wrong,0.0,0.0,390,0.0,True
+Two-way gate by language (Fijian): Unsupported accepted,0.006999999999999999,0.006666666666666667,390,-0.0003333333333333322,True
+Two-way gate by language (Mixed): Correct,0.733,0.7333333333333333,390,0.0003333333333332966,True
+Two-way gate by language (Mixed): Fallback,0.267,0.26666666666666666,390,-0.00033333333333335213,True
+Two-way gate by language (Mixed): Wrong,0.0,0.0,390,0.0,True
+Two-way gate by language (Mixed): Unsupported accepted,0.187,0.18666666666666668,390,-0.0003333333333333244,True

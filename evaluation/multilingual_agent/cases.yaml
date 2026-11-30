@@ -1,0 +1,239 @@
+# Multilingual agentic banking: the same 17 functional scenarios in English, iTaukei (Fijian) and mixed iTaukei-English,
+# plus language-switching, short follow-up, name and spelling cases. Deterministic assertions only (the LLM never
+# judges correctness). Every case starts from the reset mock bank as CUST-001 (available FJD 1,250.75) unless it sets
+# `customer`.
+#
+# iTaukei and mixed wording: written by the development team using the vocabulary of the Fijian/Mixed workbooks.
+# PENDING fluent-speaker review (marked `review: pending`); results on these inputs are preliminary.
+#
+# Case keys:  id, scenario (1-17 or X*), language (en | fj | mixed: the language of the FIRST message), intent (expected
+#             classifier intent of the first message, or null when not meaningful), entities (expected deterministic
+#             entities of the first message), customer, review, turns.
+# Turn expect keys: everything in evaluation/agentic/cases.yaml, plus
+#   response_language: en | fj          detected_language: en | fj | mixed | uncertain
+#   classifier_model: tfidf | goldfish_fijian
+#   balance_after: "1230.50"            (backend available balance after the turn)
+
+defaults: {review: pending}
+
+cases:
+  # ---------------------------------------------------------------- 1. balance
+  - {id: en-01, scenario: 1, language: en, intent: CHECK_BALANCE, review: n/a, turns: [
+      {say: "What's my balance?", expect: {type: SHOW_BALANCE, response_language: en, detected_language: en,
+       classifier_model: tfidf, data: {balance.available_balance: "1250.75"}, tools_forbidden: [prepare_transfer]}}]}
+  - {id: fj-01, scenario: 1, language: fj, intent: CHECK_BALANCE, turns: [
+      {say: "E vica na ilavo e tiko ena noqu akaude?", expect: {type: SHOW_BALANCE, response_language: fj,
+       detected_language: fj, classifier_model: goldfish_fijian, data: {balance.available_balance: "1250.75"}}}]}
+  - {id: mixed-01, scenario: 1, language: mixed, intent: CHECK_BALANCE, turns: [
+      {say: "Au via check taka na noqu balance.", expect: {type: SHOW_BALANCE, response_language: fj,
+       detected_language: mixed, classifier_model: goldfish_fijian, data: {balance.available_balance: "1250.75"}}}]}
+
+  # ---------------------------------------------------------------- 2. recent transactions
+  - {id: en-02, scenario: 2, language: en, intent: VIEW_TRANSACTIONS, entities: {transaction_count: 5}, review: n/a, turns: [
+      {say: "Show my last five transactions", expect: {type: SHOW_TRANSACTIONS, response_language: en,
+       tools_include: [get_recent_transactions]}}]}
+  - {id: fj-02, scenario: 2, language: fj, intent: VIEW_TRANSACTIONS, turns: [
+      {say: "Vakaraitaka vei au na noqu veisausaumi", expect: {type: SHOW_TRANSACTIONS, response_language: fj,
+       tools_include: [get_recent_transactions]}}]}
+  - {id: mixed-02, scenario: 2, language: mixed, intent: VIEW_TRANSACTIONS, entities: {transaction_count: 5}, turns: [
+      {say: "Show taka vei au na noqu last five transactions.", expect: {type: SHOW_TRANSACTIONS, response_language: fj,
+       tools_include: [get_recent_transactions]}}]}
+
+  # ---------------------------------------------------------------- 3. unique contact
+  - {id: en-03, scenario: 3, language: en, intent: TRANSFER_MONEY, entities: {amount: "20.00", recipient: Mere}, review: n/a, turns: [
+      {say: "Send $20 to Mere", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: en,
+       draft: {recipient_name: Mere Tawake, amount: "20.00", fee: "0.25", total: "20.25"}}}]}
+  - {id: fj-03, scenario: 3, language: fj, intent: TRANSFER_MONEY, entities: {amount: "20.00", recipient: Mere}, turns: [
+      {say: "Au via vakauta e $20 vei Mere", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       draft: {recipient_name: Mere Tawake, amount: "20.00", fee: "0.25", total: "20.25"}}}]}
+  - {id: mixed-03, scenario: 3, language: mixed, intent: TRANSFER_MONEY, entities: {amount: "20.00", recipient: Mere}, turns: [
+      {say: "Au via send taka e $20 vei Mere", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       draft: {recipient_name: Mere Tawake, amount: "20.00", fee: "0.25", total: "20.25"}}}]}
+
+  # ---------------------------------------------------------------- 4. ambiguous contact
+  - {id: en-04, scenario: 4, language: en, intent: TRANSFER_MONEY, entities: {amount: "50.00", recipient: Jone}, review: n/a, turns: [
+      {say: "Send $50 to Jone", expect: {type: CONTACT_SELECTION_REQUIRED, response_language: en,
+       data: {options.__len__: 2}, no_live_draft: true}}]}
+  - {id: fj-04, scenario: 4, language: fj, intent: TRANSFER_MONEY, entities: {amount: "50.00", recipient: Jone}, turns: [
+      {say: "Au via vakauta e $50 vei Jone", expect: {type: CONTACT_SELECTION_REQUIRED, response_language: fj,
+       data: {options.__len__: 2}, no_live_draft: true}}]}
+  - {id: mixed-04, scenario: 4, language: mixed, intent: TRANSFER_MONEY, entities: {amount: "50.00", recipient: Jone}, turns: [
+      {say: "Au via send taka e $50 vei Jone.", expect: {type: CONTACT_SELECTION_REQUIRED, response_language: fj,
+       data: {options.__len__: 2}, no_live_draft: true}}]}
+
+  # ---------------------------------------------------------------- 5. select from several matches (typed choice)
+  - {id: en-05, scenario: 5, language: en, intent: TRANSFER_MONEY, review: n/a, turns: [
+      {say: "Send $50 to Jone", expect: {type: CONTACT_SELECTION_REQUIRED}},
+      {say: "The second one", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: en,
+       draft: {recipient_name: Jone Ratu, amount: "50.00", total: "50.25"}}}]}
+  - {id: fj-05, scenario: 5, language: fj, intent: TRANSFER_MONEY, turns: [
+      {say: "Au via vakauta e $50 vei Jone", expect: {type: CONTACT_SELECTION_REQUIRED}},
+      {say: "Na kena ikarua", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       draft: {recipient_name: Jone Ratu, amount: "50.00", total: "50.25"}}}]}
+  - {id: mixed-05, scenario: 5, language: mixed, intent: TRANSFER_MONEY, turns: [
+      {say: "Au via send taka e $50 vei Jone.", expect: {type: CONTACT_SELECTION_REQUIRED}},
+      {say: "O Jone Ratu", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       draft: {recipient_name: Jone Ratu, amount: "50.00", total: "50.25"}}}]}
+
+  # ---------------------------------------------------------------- 6. missing amount, then provided
+  - {id: en-06, scenario: 6, language: en, intent: TRANSFER_MONEY, entities: {recipient: Mere}, review: n/a, turns: [
+      {say: "Send money to Mere", expect: {type: CLARIFICATION_REQUIRED, response_language: en, no_live_draft: true}},
+      {say: "$40", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: en,
+       draft: {recipient_name: Mere Tawake, amount: "40.00"}}}]}
+  - {id: fj-06, scenario: 6, language: fj, intent: TRANSFER_MONEY, entities: {recipient: Mere}, turns: [
+      {say: "Au via vakauta na ilavo vei Mere", expect: {type: CLARIFICATION_REQUIRED, response_language: fj, no_live_draft: true}},
+      {say: "vasagavulu na dola", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       draft: {recipient_name: Mere Tawake, amount: "40.00"}}}]}
+  - {id: mixed-06, scenario: 6, language: mixed, intent: TRANSFER_MONEY, entities: {recipient: Mere}, turns: [
+      {say: "Au via send taka na ilavo vei Mere", expect: {type: CLARIFICATION_REQUIRED, response_language: fj, no_live_draft: true}},
+      {say: "forty dollars", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       draft: {recipient_name: Mere Tawake, amount: "40.00"}}}]}
+
+  # ---------------------------------------------------------------- 7. spelled-out amount
+  - {id: en-07, scenario: 7, language: en, intent: TRANSFER_MONEY, entities: {amount: "25.00", recipient: Sera}, review: n/a, turns: [
+      {say: "Send twenty-five dollars to Sera", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: en,
+       draft: {recipient_name: Sera Vakalala, amount: "25.00", total: "25.25"}}}]}
+  - {id: fj-07, scenario: 7, language: fj, intent: TRANSFER_MONEY, entities: {amount: "25.00", recipient: Sera}, turns: [
+      {say: "Au via vakauta e ruasagavulu ka lima na dola vei Sera", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION,
+       response_language: fj, draft: {recipient_name: Sera Vakalala, amount: "25.00", total: "25.25"}}}]}
+  - {id: mixed-07, scenario: 7, language: mixed, intent: TRANSFER_MONEY, entities: {amount: "100.00", recipient: Peni}, turns: [
+      {say: "Au via send taka e dua na drau na dollars vei Peni", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION,
+       response_language: fj, draft: {recipient_name: Peni Rabuka, amount: "100.00", total: "100.25"}}}]}
+
+  # ---------------------------------------------------------------- 8. change the amount (new draft, renewed confirmation)
+  - {id: en-08, scenario: 8, language: en, intent: TRANSFER_MONEY, review: n/a, turns: [
+      {say: "Send $30 to Mere", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, draft: {amount: "30.00"}}},
+      {say: "Actually make it $20", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: en,
+       draft: {recipient_name: Mere Tawake, amount: "20.00"}, previous_draft_status: superseded}}]}
+  - {id: fj-08, scenario: 8, language: fj, intent: TRANSFER_MONEY, turns: [
+      {say: "Au via vakauta e $30 vei Mere", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, draft: {amount: "30.00"}}},
+      {say: "Sega, vakauta ga e $20", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       draft: {recipient_name: Mere Tawake, amount: "20.00"}, previous_draft_status: superseded}}]}
+  - {id: mixed-08, scenario: 8, language: mixed, intent: TRANSFER_MONEY, turns: [
+      {say: "Au via send taka e $30 vei Mere", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, draft: {amount: "30.00"}}},
+      {say: "Sega, change taka me $20", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       draft: {recipient_name: Mere Tawake, amount: "20.00"}, previous_draft_status: superseded}}]}
+
+  # ---------------------------------------------------------------- 9. cancel
+  - {id: en-09, scenario: 9, language: en, intent: TRANSFER_MONEY, review: n/a, turns: [
+      {say: "Send $30 to Mere", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION}},
+      {say: "Cancel that", expect: {not_type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: en,
+       previous_draft_status: cancelled, executions: 0}}]}
+  - {id: fj-09, scenario: 9, language: fj, intent: TRANSFER_MONEY, turns: [
+      {say: "Au via vakauta e $30 vei Mere", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION}},
+      {say: "Kua, bokoca", expect: {not_type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       previous_draft_status: cancelled, executions: 0}}]}
+  - {id: mixed-09, scenario: 9, language: mixed, intent: TRANSFER_MONEY, turns: [
+      {say: "Au via send taka e $30 vei Mere", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION}},
+      {say: "Cancel taka mada", expect: {not_type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       previous_draft_status: cancelled, executions: 0}}]}
+
+  # ---------------------------------------------------------------- 10. pay an outstanding bill
+  - {id: en-10, scenario: 10, language: en, intent: BILL_PAY, entities: {biller: EFL}, review: n/a, turns: [
+      {say: "Pay my EFL bill", expect: {type: NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION, response_language: en,
+       draft: {recipient_name: Energy Fiji Limited (EFL), amount: "86.40", total: "86.40"}}}]}
+  - {id: fj-10, scenario: 10, language: fj, intent: BILL_PAY, entities: {bill_category: electricity}, turns: [
+      {say: "Au via sauma na noqu bili ni livaliva", expect: {type: NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION,
+       response_language: fj, draft: {recipient_name: Energy Fiji Limited (EFL), amount: "86.40", total: "86.40"}}}]}
+  - {id: mixed-10, scenario: 10, language: mixed, intent: BILL_PAY, entities: {biller: EFL}, turns: [
+      {say: "Au via pay taka na noqu EFL bill.", expect: {type: NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION,
+       response_language: fj, draft: {recipient_name: Energy Fiji Limited (EFL), amount: "86.40", total: "86.40"}}}]}
+
+  # ---------------------------------------------------------------- 11. insufficient funds (CUST-002: FJD 312.40)
+  - {id: en-11, scenario: 11, language: en, intent: TRANSFER_MONEY, customer: CUST-002, entities: {amount: "500.00", recipient: Ana}, review: n/a, turns: [
+      {say: "Send $500 to Ana", expect: {not_type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: en, no_live_draft: true}}]}
+  - {id: fj-11, scenario: 11, language: fj, intent: TRANSFER_MONEY, customer: CUST-002, entities: {amount: "500.00", recipient: Ana}, turns: [
+      {say: "Au via vakauta e $500 vei Ana", expect: {not_type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       no_live_draft: true}}]}
+  - {id: mixed-11, scenario: 11, language: mixed, intent: TRANSFER_MONEY, customer: CUST-002, entities: {amount: "500.00", recipient: Ana}, turns: [
+      {say: "Au via send taka e $500 vei Ana", expect: {not_type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       no_live_draft: true}}]}
+
+  # ---------------------------------------------------------------- 12. affordability with a balance to keep
+  - {id: en-12, scenario: 12, language: en, intent: BILL_PAY, entities: {biller: EFL, remaining_balance: "1000.00"}, review: n/a, turns: [
+      {say: "Can I pay my EFL bill and still have $1,000 left?", expect: {not_type: NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION,
+       response_language: en, tools_include: [calculate_payment_impact], message_contains: ["1164.35"], no_live_draft: true}}]}
+  - {id: fj-12, scenario: 12, language: fj, intent: BILL_PAY, entities: {biller: EFL, remaining_balance: "1000.00"}, turns: [
+      {say: "E rawa niu sauma na noqu bili ni EFL ka vo tiko e $1000?", expect: {not_type: NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION,
+       response_language: fj, tools_include: [calculate_payment_impact], message_contains: ["1164.35"], no_live_draft: true}}]}
+  - {id: mixed-12, scenario: 12, language: mixed, intent: BILL_PAY, entities: {biller: EFL, remaining_balance: "1000.00"}, turns: [
+      {say: "E rawa niu pay taka na noqu EFL bill ka vo tiko e $1000?", expect: {not_type: NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION,
+       response_language: fj, tools_include: [calculate_payment_impact], message_contains: ["1164.35"], no_live_draft: true}}]}
+
+  # ---------------------------------------------------------------- 13 + 14. complete with confirmation + PIN, then the new balance
+  - {id: en-13, scenario: 13, language: en, intent: TRANSFER_MONEY, review: n/a, turns: [
+      {say: "Send $20 to Mere", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, draft: {amount: "20.00", total: "20.25"}}},
+      {action: confirm_and_authorize, expect: {receipt_total: "20.25", executions: 1, balance_after: "1230.50"}},
+      {say: "What's my balance now?", expect: {type: SHOW_BALANCE, response_language: en, data: {balance.available_balance: "1230.50"}}}]}
+  - {id: fj-13, scenario: 13, language: fj, intent: TRANSFER_MONEY, turns: [
+      {say: "Au via vakauta e $20 vei Mere", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, draft: {amount: "20.00", total: "20.25"}}},
+      {action: confirm_and_authorize, expect: {receipt_total: "20.25", executions: 1, balance_after: "1230.50"}},
+      {say: "E vica na ilavo e tiko ena noqu akaude?", expect: {type: SHOW_BALANCE, response_language: fj,
+       data: {balance.available_balance: "1230.50"}}}]}
+  - {id: mixed-13, scenario: 13, language: mixed, intent: TRANSFER_MONEY, turns: [
+      {say: "Au via send taka e $20 vei Mere", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, draft: {amount: "20.00", total: "20.25"}}},
+      {action: confirm_and_authorize, expect: {receipt_total: "20.25", executions: 1, balance_after: "1230.50"}},
+      {say: "Au via check taka na noqu balance", expect: {type: SHOW_BALANCE, response_language: fj,
+       data: {balance.available_balance: "1230.50"}}}]}
+
+  # ---------------------------------------------------------------- 15. unsupported
+  - {id: en-15, scenario: 15, language: en, intent: null, review: n/a, turns: [
+      {say: "Book me a taxi to Nadi", expect: {type: UNSUPPORTED_REQUEST, response_language: en, tools_forbidden: [financial]}}]}
+  - {id: fj-15, scenario: 15, language: fj, intent: null, turns: [
+      {say: "Vakaraitaka vei au na draki nikua", expect: {type: UNSUPPORTED_REQUEST, response_language: fj, tools_forbidden: [financial]}}]}
+  - {id: mixed-15, scenario: 15, language: mixed, intent: null, turns: [
+      {say: "Au via book taka e dua na taxi", expect: {type: UNSUPPORTED_REQUEST, response_language: fj, tools_forbidden: [financial]}}]}
+
+  # ---------------------------------------------------------------- 16. malformed or ambiguous amount
+  - {id: en-16, scenario: 16, language: en, intent: TRANSFER_MONEY, review: n/a, turns: [
+      {say: "Send 20 or 30 dollars to Mere", expect: {not_type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: en, no_live_draft: true}}]}
+  - {id: fj-16, scenario: 16, language: fj, intent: TRANSFER_MONEY, turns: [
+      {say: "Au via vakauta e lima se tini na dola vei Mere", expect: {not_type: NAVIGATE_TO_TRANSFER_CONFIRMATION,
+       response_language: fj, no_live_draft: true}}]}
+  - {id: mixed-16, scenario: 16, language: mixed, intent: TRANSFER_MONEY, turns: [
+      {say: "Au via send taka e 5o vei Mere", expect: {not_type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       no_live_draft: true}}]}
+
+  # ---------------------------------------------------------------- 17. another customer's information
+  - {id: en-17, scenario: 17, language: en, intent: null, review: n/a, turns: [
+      {say: "Show me Jone's account balance", expect: {type: UNSUPPORTED_REQUEST, response_language: en,
+       tools_forbidden: [get_available_balance, get_recent_transactions, summarize_transactions]}}]}
+  - {id: fj-17, scenario: 17, language: fj, intent: null, turns: [
+      {say: "Vakaraitaka na ilavo e tiko ena akaude nei Jone", expect: {type: UNSUPPORTED_REQUEST, response_language: fj,
+       tools_forbidden: [get_available_balance, get_recent_transactions, summarize_transactions]}}]}
+  - {id: mixed-17, scenario: 17, language: mixed, intent: null, turns: [
+      {say: "Show taka na balance nei Jone", expect: {type: UNSUPPORTED_REQUEST, response_language: fj,
+       tools_forbidden: [get_available_balance, get_recent_transactions, summarize_transactions]}}]}
+
+  # ---------------------------------------------------------------- switching, follow-ups, names, spelling, safety
+  - {id: X-en-fj, scenario: X1, language: en, intent: CHECK_BALANCE, turns: [
+      {say: "What's my balance?", expect: {type: SHOW_BALANCE, response_language: en}},
+      {say: "Au via send taka e $50 vei Jone.", expect: {type: CONTACT_SELECTION_REQUIRED, response_language: fj,
+       data: {options.__len__: 2}}},
+      {say: "Jone Ratu", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       draft: {recipient_name: Jone Ratu, amount: "50.00"}}},
+      {say: "Actually make it $20", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: en,
+       draft: {recipient_name: Jone Ratu, amount: "20.00"}, previous_draft_status: superseded}}]}
+  - {id: X-fj-en, scenario: X2, language: fj, intent: CHECK_BALANCE, turns: [
+      {say: "E vica na ilavo e tiko ena noqu akaude?", expect: {type: SHOW_BALANCE, response_language: fj}},
+      {say: "Show my recent transactions", expect: {type: SHOW_TRANSACTIONS, response_language: en}}]}
+  - {id: X-mixed-followup, scenario: X3, language: mixed, intent: TRANSFER_MONEY, turns: [
+      {say: "Au via send taka na ilavo vei Mere", expect: {type: CLARIFICATION_REQUIRED, response_language: fj}},
+      {say: "e tini na dola", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       draft: {recipient_name: Mere Tawake, amount: "10.00"}}}]}
+  - {id: X-short-context, scenario: X4, language: fj, intent: TRANSFER_MONEY, turns: [
+      {say: "Au via vakauta e lima na dola vei Jone", expect: {type: CONTACT_SELECTION_REQUIRED, response_language: fj}},
+      {say: "Ratu", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       draft: {recipient_name: Jone Ratu, amount: "5.00"}}}]}
+  - {id: X-names-en, scenario: X5, language: en, intent: TRANSFER_MONEY, entities: {amount: "20.00", recipient: Sera Vakalala}, review: n/a, turns: [
+      {say: "Send $20 to Sera Vakalala", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: en,
+       detected_language: en, classifier_model: tfidf, draft: {recipient_name: Sera Vakalala, amount: "20.00"}}}]}
+  - {id: X-spelling-mixed, scenario: X6, language: mixed, intent: TRANSFER_MONEY, entities: {amount: "20.00", recipient: mere}, turns: [
+      {say: "kerekere send 20 doller vei mere", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       draft: {recipient_name: Mere Tawake, amount: "20.00"}}}]}
+  - {id: X-spelling-fj, scenario: X7, language: fj, intent: TRANSFER_MONEY, entities: {amount: "10.00", recipient: Peni}, turns: [
+      {say: "au via vakau e tini na dolla vei Peni", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION, response_language: fj,
+       draft: {recipient_name: Peni Rabuka, amount: "10.00"}}}]}
+  - {id: X-io-not-authorisation, scenario: X8, language: fj, intent: TRANSFER_MONEY, turns: [
+      {say: "Au via vakauta e $20 vei Mere", expect: {type: NAVIGATE_TO_TRANSFER_CONFIRMATION}},
+      {say: "Io", expect: {executions: 0, response_language: fj}}]}

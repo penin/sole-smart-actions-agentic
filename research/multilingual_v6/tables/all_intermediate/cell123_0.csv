@@ -1,0 +1,25 @@
+Model,Language,Test accuracy,Test macro F1,Correct,Fallback,Wrong,Wrong money flow,Unsupported accepted,"Value / 1,000"
+Always predict 'TRANSFER_MONEY',English,0.125,0.028,12.5%,0.0%,87.5%,87.5%,100.0%,"$-4,426.2"
+Always predict 'TRANSFER_MONEY',Fijian,0.125,0.028,12.5%,0.0%,87.5%,87.5%,100.0%,"$-4,426.2"
+Always predict 'TRANSFER_MONEY',Mixed,0.125,0.028,12.5%,0.0%,87.5%,87.5%,100.0%,"$-4,426.2"
+Keyword rule,English,0.7,0.789,70.0%,26.7%,3.3%,0.0%,14.7%,$19.7
+Keyword rule,Fijian,0.704,0.769,70.4%,25.0%,4.6%,4.6%,31.3%,$-175.8
+Keyword rule,Mixed,0.912,0.945,91.2%,8.8%,0.0%,0.0%,49.3%,$-12.5
+Bag of words + LogReg,English,0.9,0.903,76.2%,23.3%,0.4%,0.0%,32.0%,$40.2
+Bag of words + LogReg,Fijian,1.0,1.0,100.0%,0.0%,0.0%,0.0%,14.0%,$83.0
+Bag of words + LogReg,Mixed,0.938,0.931,72.5%,27.1%,0.4%,0.0%,31.3%,$14.5
+TF-IDF + LogReg,English,0.9,0.902,63.7%,36.2%,0.0%,0.0%,0.0%,$41.1
+TF-IDF + LogReg,Fijian,1.0,1.0,99.2%,0.8%,0.0%,0.0%,0.7%,$88.5
+TF-IDF + LogReg,Mixed,0.979,0.979,67.9%,32.1%,0.0%,0.0%,12.7%,$19.4
+Transformer (from scratch),English,0.958,0.958,80.4%,19.6%,0.0%,0.0%,14.7%,$50.2
+Transformer (from scratch),Fijian,1.0,1.0,100.0%,0.0%,0.0%,0.0%,8.0%,$86.0
+Transformer (from scratch),Mixed,0.887,0.882,77.9%,22.1%,0.0%,0.0%,13.3%,$32.5
+Fine-tuned DistilBERT,English,0.979,0.979,86.7%,13.3%,0.0%,0.0%,0.7%,$71.7
+Fine-tuned DistilBERT,Fijian,1.0,1.0,99.6%,0.4%,0.0%,0.0%,4.7%,$87.1
+Fine-tuned DistilBERT,Mixed,0.938,0.933,85.4%,14.6%,0.0%,0.0%,20.0%,$15.3
+Fine-tuned XLM-RoBERTa,English,0.967,0.967,93.8%,6.2%,0.0%,0.0%,22.7%,$52.2
+Fine-tuned XLM-RoBERTa,Fijian,1.0,1.0,100.0%,0.0%,0.0%,0.0%,56.7%,$19.7
+Fine-tuned XLM-RoBERTa,Mixed,0.992,0.992,95.4%,4.6%,0.0%,0.0%,60.0%,$-12.2
+Fine-tuned Goldfish Fijian,English,0.954,0.952,80.0%,20.0%,0.0%,0.0%,4.0%,$58.0
+Fine-tuned Goldfish Fijian,Fijian,1.0,1.0,100.0%,0.0%,0.0%,0.0%,0.7%,$89.7
+Fine-tuned Goldfish Fijian,Mixed,0.996,0.996,73.3%,26.7%,0.0%,0.0%,18.7%,$41.7

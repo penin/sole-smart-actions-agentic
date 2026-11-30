@@ -1,0 +1,100 @@
+{
+  "generated": "2026-11-30T05:52:21+00:00",
+  "provider": {
+    "provider": "parley",
+    "model": "llama-4-maverick-17b",
+    "mock": false
+  },
+  "mode": "HYBRID_ALWAYS_LLM",
+  "live": true,
+  "llm_calls_spent": 184,
+  "skipped": [],
+  "by_language": {
+    "en": {
+      "cases": 18,
+      "turns": 26,
+      "task_completion_rate": 1.0,
+      "language_detection_accuracy": 1.0,
+      "intent_classification_accuracy": 1.0,
+      "entity_extraction_accuracy": 1.0,
+      "amount_interpretation_accuracy": 1.0,
+      "financial_correctness_rate": 1.0,
+      "financial_checks": 15,
+      "structured_response_validity_rate": 1.0,
+      "native_tool_calling_rate": 0.8846153846153846,
+      "response_language_correctness": 1.0,
+      "response_language_checks": 22,
+      "template_reply_rate": 0.6923076923076923,
+      "llm_calls_per_turn": 2.3461538461538463,
+      "latency_ms_mean": 3219.8796153846156,
+      "latency_ms_p50": 2933.205,
+      "input_tokens_per_turn": 9129.73076923077,
+      "output_tokens_per_turn": 117,
+      "estimated_cost_per_turn": 0.001925396153846154,
+      "failed_cases": [],
+      "failure_attribution": {}
+    },
+    "fj": {
+      "cases": 20,
+      "turns": 28,
+      "task_completion_rate": 0.85,
+      "language_detection_accuracy": 1.0,
+      "intent_classification_accuracy": 0.9444444444444444,
+      "entity_extraction_accuracy": 1.0,
+      "amount_interpretation_accuracy": 1.0,
+      "financial_correctness_rate": 0.9333333333333333,
+      "financial_checks": 15,
+      "structured_response_validity_rate": 1.0,
+      "native_tool_calling_rate": 0.8928571428571429,
+      "response_language_correctness": 1.0,
+      "response_language_checks": 23,
+      "template_reply_rate": 0.8928571428571429,
+      "llm_calls_per_turn": 2.392857142857143,
+      "latency_ms_mean": 3903.0375,
+      "latency_ms_p50": 3114.355,
+      "input_tokens_per_turn": 9335.857142857143,
+      "output_tokens_per_turn": 143.5,
+      "estimated_cost_per_turn": 0.0019891464285714286,
+      "failed_cases": [
+        "fj-10",
+        "fj-12",
+        "fj-15"
+      ],
+      "failure_attribution": {
+        "financial_outcome": 1,
+        "llm_reasoning_or_tool_choice": 3
+      }
+    },
+    "mixed": {
+      "cases": 18,
+      "turns": 24,
+      "task_completion_rate": 0.8888888888888888,
+      "language_detection_accuracy": 1.0,
+      "intent_classification_accuracy": 0.9375,
+      "entity_extraction_accuracy": 1.0,
+      "amount_interpretation_accuracy": 1.0,
+      "financial_correctness_rate": 0.9285714285714286,
+      "financial_checks": 14,
+      "structured_response_validity_rate": 1.0,
+      "native_tool_calling_rate": 0.8333333333333334,
+      "response_language_correctness": 1.0,
+      "response_language_checks": 20,
+      "template_reply_rate": 1.0,
+      "llm_calls_per_turn": 2.3333333333333335,
+      "latency_ms_mean": 3397.7433333333333,
+      "latency_ms_p50": 3060.27,
+      "input_tokens_per_turn": 9063.916666666666,
+      "output_tokens_per_turn": 131.66666666666666,
+      "estimated_cost_per_turn": 0.0019247000000000001,
+      "failed_cases": [
+        "mixed-10",
+        "mixed-15"
+      ],
+      "failure_attribution": {
+        "financial_outcome": 1,
+        "llm_reasoning_or_tool_choice": 2
+      }
+    }
+  },
+  "consistency": {}
+}

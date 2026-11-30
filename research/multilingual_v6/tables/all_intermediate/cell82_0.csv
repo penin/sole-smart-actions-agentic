@@ -1,0 +1,8 @@
+Model,Type,Validation accuracy,Test accuracy,Test accuracy (unseen),Test macro F1,Test accuracy (English),Test accuracy (Fijian),Test accuracy (Mixed),Parameters,Latency (ms),Fit time (s)
+Always predict 'TRANSFER_MONEY',Benchmark,0.125,0.125,0.125,0.028,0.125,0.125,0.125,0,0.0,—
+Keyword rule,Benchmark,0.735,0.772,0.772,0.846,0.7,0.704,0.912,160,0.02,—
+Bag of words + LogReg,Model,0.954,0.946,0.946,0.946,0.9,1.0,0.938,22704,7.93,0.4
+TF-IDF + LogReg,Model,0.972,0.96,0.96,0.96,0.9,1.0,0.979,34272,8.15,0.5
+Transformer (from scratch),Model,0.979,0.949,0.949,0.948,0.958,1.0,0.887,251096,48.67,33.3
+Fine-tuned DistilBERT,Model,0.976,0.972,0.972,0.972,0.979,1.0,0.938,66959624,5.79,68.6
+Fine-tuned XLM-RoBERTa,Model,0.999,0.986,0.986,0.986,0.967,1.0,0.992,278049800,11.71,475.1

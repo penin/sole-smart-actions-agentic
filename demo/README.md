@@ -35,6 +35,34 @@ later requests take milliseconds. DistilBERT uses the GPU when one is available 
 | Explanation | Bag of Words: exact per-word contributions to the score. Other models: their own tokenization (TF-IDF words, Transformer vocabulary / `[UNK]`, DistilBERT WordPiece) without invented attributions. |
 | Compare All | The same command through every model side by side, using each model's own default threshold or one shared threshold. |
 | Dashboard | Raw test accuracy, macro F1, unknown-intent handling, latency, model size and typo robustness, read from `results/comparison/model_comparison.json`. |
+| **Multilingual Router** (Assignment 2) | Choose it in the Classifier menu, or open `http://127.0.0.1:8000/?view=multilingual`. English commands go to TF-IDF; Fijian and mixed commands go to Ricardo's Goldfish Fijian. See the next section. |
+
+## Multilingual Router view (Assignment 2)
+
+- **Input language:** auto-detect (English vs Fijian present), or manual English / Fijian / Mixed. You can also set
+  the customer's preferred language, which stands in for the conversation language.
+- **Classifier:** the default for the language, or any model for benchmarking (TF-IDF, Goldfish, Bag of Words,
+  Transformer, DistilBERT).
+- **Samples:** English, Fijian, mixed, unsupported and "language unclear" commands, each labelled with its source.
+  Sources are Ricardo's notebook demo ("v6 demo"), held-out synthetic test commands ("v6 test") and the project brief.
+  They are demonstration examples, not an evaluation set.
+- **Result:**
+  - input language and how it was decided, the language route, and the matched evidence words;
+  - the classifier, intent, confidence and its type (Goldfish: calibrated, with the uncalibrated value next to it;
+    TF-IDF: uncalibrated), and the top 3 intents;
+  - the gate outcome: open / menu with top 3 + "something else" / ask to rephrase / ask for the language;
+  - the response language, latency, and the unified JSON passed to the future agent.
+- **Thresholds:** Goldfish open and menu thresholds (defaults from `routing.json`: 0.988 / 0.36) and the TF-IDF
+  threshold (0.404), each applied only to its own model. Moving them re-decides instantly without re-running the
+  model (`frontend/src/lib/gate.ts`, checked against the Python gates).
+- **Benchmark:** "Compare all models" runs the command through every model, each with its own gate. Confidence types
+  are labelled; they are never compared to pick a model.
+- **Evaluation panel:** reported vs reproduced Goldfish accuracy, routing and end-to-end results, read from
+  `results/multilingual/evaluation_summary.json`.
+- **Missing weights:** if `artifacts/goldfish_fijian/model.safetensors` is absent, the view says so and English still
+  works.
+- **Not implemented here:** no reply text is generated in either language. The response language is metadata for the
+  agentic phase.
 
 ## Safety rules in the simulated workflow (`backend/workflow.py`, mirrored in `frontend/src/lib/workflow.ts`)
 
@@ -59,6 +87,9 @@ later requests take milliseconds. DistilBERT uses the GPU when one is available 
 | `POST /api/compare` `{text, threshold?}` | the same command through every primary model |
 | `POST /api/decide` `{probabilities, threshold, model_id}` | re-apply the threshold without inference |
 | `GET /api/comparison` | dashboard data (`results/comparison/model_comparison.json`) |
+| `GET /api/multilingual/config` | multilingual models, defaults, thresholds, language options, evaluation summary |
+| `POST /api/route` `{text, language?, model?, preferred_language?, english_threshold?, open_threshold?, menu_threshold?}` | unified prediction: language route, classifier, intent, confidence (type), top 3, routing action, response language, latency |
+| `POST /api/route/compare` `{text, language?, preferred_language?, models?}` | the same command through every benchmark model, each with its own gate |
 
 Models are loaded from `artifacts/<model>/` through the project's common interface
 (`sole_smart_actions.training.load_trained`). Thresholds and metrics come from `results/<model>/experiment_metadata.json`.
@@ -74,7 +105,8 @@ Nothing is hard-coded, and the demo never writes to `artifacts/` or `results/` (
   fallback rules, all API responses including untrained-model errors, the workflow safety rules, and that no artifact
   is modified.
 - **Frontend:** checks the UI behaviour and the TypeScript threshold and workflow logic against fixtures generated from
-  the Python implementation (`python demo/backend/generate_threshold_cases.py`).
+  the Python implementation (`python demo/backend/generate_threshold_cases.py`). The multilingual gates use
+  `python demo/backend/generate_gate_cases.py`, which needs the Goldfish weights.
 
 ## Limitations
 

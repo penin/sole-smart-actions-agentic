@@ -1,0 +1,13 @@
+split,language,n,routed_correctly,misrouted,uncertain
+evaluation_only,English,300,0.9433333333333334,0,17
+evaluation_only,Fijian,300,1.0,0,0
+evaluation_only,Mixed,300,1.0,0,0
+test,English,270,0.9962962962962963,0,1
+test,Fijian,270,1.0,0,0
+test,Mixed,270,1.0,0,0
+train,English,2160,0.999537037037037,0,1
+train,Fijian,2160,1.0,0,0
+train,Mixed,2160,1.0,0,0
+validation,English,270,0.9518518518518518,0,13
+validation,Fijian,270,1.0,0,0
+validation,Mixed,270,1.0,0,0

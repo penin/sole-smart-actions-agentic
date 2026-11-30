@@ -1,4 +1,7 @@
-"""Sole Smart Actions demo API: four intent classifiers (Bag of Words, TF-IDF, Custom Transformer, DistilBERT).
+"""Sole Smart Actions demo API.
+
+* Assignment 1: four English intent classifiers (Bag of Words, TF-IDF, Custom Transformer, DistilBERT).
+* Assignment 2: multilingual routing (``/api/route``): English -> TF-IDF, Fijian / mixed -> Goldfish Fijian.
 
     python demo/backend/main.py            # http://127.0.0.1:8000 (serves the built frontend if present)
 
@@ -25,19 +28,31 @@ import paths  # noqa: E402
 from decision import apply_threshold  # noqa: E402
 from model_service import ModelRegistry, ModelUnavailableError, build_registry  # noqa: E402
 from schemas import (CompareEntry, CompareRequest, Decision, DecideRequest, ModelSummary,  # noqa: E402
-                     PredictRequest, PredictResponse, RankedProbability)
+                     PredictRequest, PredictResponse, RankedProbability, RouteCompareRequest, RouteRequest)
 from workflow import build_workflow  # noqa: E402
 
 
-def create_app(registry: ModelRegistry | None = None) -> FastAPI:
+def create_app(registry: ModelRegistry | None = None, router=None, assistant=None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.registry = registry or build_registry()
+        if router is not None:
+            app.state.router = router
+        else:  # cheap: models load on first use
+            from sole_smart_actions.multilingual.router import MultilingualRouter
+            app.state.router = MultilingualRouter()
+        if assistant is not None:
+            app.state.assistant = assistant
+        else:  # Assignment 2 agent: provider from .env / environment (mock if nothing is configured)
+            from sole_smart_actions.execution import SoleAssistant
+            app.state.assistant = SoleAssistant(ml_router=app.state.router)
         yield
 
     app = FastAPI(title="Sole Smart Actions demo API", version="2.0.0", lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["GET", "POST"], allow_headers=["*"])
+    from agent_api import router as agent_router
+    app.include_router(agent_router)
 
     def get_model(request: Request, model_id: str | None):
         try:
@@ -133,6 +148,55 @@ def create_app(registry: ModelRegistry | None = None) -> FastAPI:
             return apply_threshold(body.probabilities, body.threshold, model.class_order)
         except ValueError as exc:
             raise HTTPException(422, str(exc))
+
+    # ------------------------------------------------------------ Assignment 2: multilingual routing
+    def run_route(fn):
+        try:
+            return fn()
+        except FileNotFoundError as exc:          # model files missing (e.g. Goldfish weights not placed yet)
+            raise HTTPException(503, str(exc))
+        except KeyError as exc:
+            raise HTTPException(404, str(exc).strip("'\""))
+        except ValueError as exc:
+            raise HTTPException(422, str(exc))
+
+    @app.get("/api/multilingual/config")
+    def multilingual_config(request: Request):
+        """Models, defaults and language options for the multilingual view, plus the generated evaluation summary."""
+        r = request.app.state.router
+        import json
+        summary_path = paths.RESULTS_DIR / "multilingual" / "evaluation_summary.json"
+        evaluation = None
+        if summary_path.exists():
+            s = json.loads(summary_path.read_text(encoding="utf-8"))
+            evaluation = {k: s.get(k) for k in ("generated_utc", "goldfish_reproduction", "documented_demo_check",
+                                                "language_routing", "end_to_end", "english_model_comparison",
+                                                "latency", "goldfish_on_check_spending")}
+            evaluation["source"] = "results/multilingual/evaluation_summary.json"
+        return {"models": r.describe_models(), "english_default": r.english_default,
+                "fijian_default": r.fijian_default, "languages": ["auto", "en", "fj", "mixed"],
+                "response_languages": {"english": "en", "fijian_present": "fj"},
+                "language_detection": {"method": r.detector.method, "version": r.detector.version,
+                                       "uncertain_policy": r.cfg["language_detection"].get("uncertain_policy")},
+                "evaluation": evaluation}
+
+    @app.post("/api/route")
+    def route(body: RouteRequest, request: Request):
+        """One command through language routing and the selected classifier (unified prediction interface)."""
+        r = request.app.state.router
+        return run_route(lambda: r.predict(
+            body.text, language=body.language, model=body.model, preferred_language=body.preferred_language,
+            english_threshold=body.english_threshold, open_threshold=body.open_threshold,
+            menu_threshold=body.menu_threshold).to_dict())
+
+    @app.post("/api/route/compare")
+    def route_compare(body: RouteCompareRequest, request: Request):
+        """The same command through every benchmark model, each with its own gate and confidence type."""
+        r = request.app.state.router
+        return run_route(lambda: r.compare(
+            body.text, language=body.language, preferred_language=body.preferred_language, models=body.models,
+            english_threshold=body.english_threshold, open_threshold=body.open_threshold,
+            menu_threshold=body.menu_threshold))
 
     # Presentation mode: serve the built frontend from the same process.
     if paths.FRONTEND_DIST.exists():

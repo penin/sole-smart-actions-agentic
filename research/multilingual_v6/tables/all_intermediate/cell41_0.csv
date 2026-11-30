@@ -1,0 +1,11 @@
+N-grams,Min. frequency,lambda,Features,Train accuracy,Validation accuracy,Validation log loss
+words + pairs,2,0.25,2690,1.0,0.954,0.14
+words + pairs,2,0.5,2690,1.0,0.954,0.152
+words + pairs,2,1.0,2690,1.0,0.954,0.169
+words + pairs,1,0.25,4042,1.0,0.953,0.14
+words + pairs,2,0.0625,2690,1.0,0.953,0.142
+words + pairs,1,0.5,4042,1.0,0.953,0.151
+words + pairs,1,1.0,4042,1.0,0.953,0.169
+words,1,2.0,555,0.999,0.953,0.182
+words,2,2.0,540,0.999,0.953,0.184
+words + pairs,1,2.0,4042,1.0,0.953,0.192

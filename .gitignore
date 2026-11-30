@@ -86,6 +86,9 @@ temp/
 data/external/*
 !data/external/CHECKSUMS.json
 !data/external/README.md
+# Goldfish Fijian weights (250 MB): kept out of Git until the distribution strategy is agreed.
+# Place the file as described in artifacts/goldfish_fijian/README.md (SHA-256 in model_card.json).
+artifacts/goldfish_fijian/*.safetensors
 # Local reproduction runs (python -m scripts.reproduce_all) and interrupted writes
 reproduction/
 *.staging/

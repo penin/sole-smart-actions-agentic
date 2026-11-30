@@ -1,0 +1,6 @@
+Keywords per intent,Train accuracy,Validation accuracy,Validation log loss,Abstains on validation,Abstains on unsupported (tuning)
+3,0.357,0.243,1.57,76%,97%
+5,0.485,0.396,1.31,60%,94%
+10,0.688,0.626,1.11,35%,84%
+15,0.789,0.718,1.09,25%,71%
+20,0.819,0.735,1.14,22%,62%

@@ -147,15 +147,17 @@ async function runSample(user: ReturnType<typeof userEvent.setup>, category: str
 }
 
 describe("layout and model selection", () => {
-  it("shows title, subtitle, footer and all four models plus Compare All in the dropdown", async () => {
+  it("shows title, subtitle, footer and all four models plus Compare All and the multilingual router", async () => {
     await renderReady();
     expect(screen.getByRole("heading", { name: "Sole Smart Actions" })).toBeInTheDocument();
-    expect(screen.getByText(/four models/)).toBeInTheDocument();
+    expect(screen.getByText(/English, Fijian and mixed Fijian-English/)).toBeInTheDocument();
     expect(screen.getByText(/MIT AI Edge \| Sole Smart Actions/)).toBeInTheDocument();
     const select = screen.getByLabelText("Classifier");
-    await waitFor(() => expect(within(select).getAllByRole("option")).toHaveLength(5));
+    await waitFor(() => expect(within(select).getAllByRole("option")).toHaveLength(7));
     const options = within(select).getAllByRole("option") as HTMLOptionElement[];
-    expect(options.map((o) => o.value)).toEqual(["bow", "tfidf", "transformer", "distilbert", "__compare__"]);
+    expect(options.map((o) => o.value)).toEqual(["bow", "tfidf", "transformer", "distilbert", "__compare__", "__multilingual__", "__agent__"]);
+    expect(options[6]).toHaveTextContent("Sole Assistant (agentic, multilingual)");
+    expect(options[5]).toHaveTextContent("English → TF-IDF · Fijian/mixed → Goldfish");
     expect(options[0]).toHaveTextContent("Bag of Words + Logistic Regression — Available");
     expect(options[3].disabled).toBe(true); // an unavailable model is shown, not hidden
     expect(options[3]).toHaveTextContent("Not available");

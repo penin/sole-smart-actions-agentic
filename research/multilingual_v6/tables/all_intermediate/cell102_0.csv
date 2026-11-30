@@ -1,0 +1,9 @@
+Model,Final configuration,Why
+Always predict 'TRANSFER_MONEY',always the most common intent (TRANSFER_MONEY),the floor any model must beat
+Keyword rule,20 highest-lift words per intent; abstains when no keyword matches or intents tie,highest validation accuracy (0.735) among 5 configurations
+Bag of words + LogReg,"word counts (words + pairs, min. frequency 2, 2,837 features), lambda = 0.25","highest validation accuracy (0.954) among 40 configurations; 3 configurations tied, and this one has the lowest validation log loss (0.140); 16 configurations are within one validation command of the best, so the differences among them are within noise"
+TF-IDF + LogReg,"TF-IDF (raw term frequency, words + pairs, min. frequency 1, 4,283 features), lambda = 4","highest validation accuracy (0.972) among 80 configurations; 2 configurations tied, and this one has the lowest validation log loss (0.573)"
+Transformer (from scratch),"C: 2 blocks, 4 heads, learning rate 0.0003, dropout 0.1, 8 epochs (early stopping)","highest validation accuracy (0.979) among 18 configurations; 2 configurations are within one validation command of the best, so the differences among them are within noise"
+Fine-tuned DistilBERT,"top 2 blocks, learning rate 5e-05, 5 epochs (14,772,488 of 66,959,624 parameters trained)",highest validation accuracy (0.976) among 9 configurations
+Fine-tuned XLM-RoBERTa,"full model, learning rate 3e-05, 6 epochs (278,049,800 of 278,049,800 parameters trained)","highest validation accuracy (0.999) among 9 configurations; 2 configurations are within one validation command of the best, so the differences among them are within noise"
+Fine-tuned Goldfish Fijian,"full model, learning rate 2e-05, 3 epochs (124,776,960 of 124,776,960 parameters trained)",highest validation accuracy (0.967) among 9 configurations

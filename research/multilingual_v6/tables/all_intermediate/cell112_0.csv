@@ -1,0 +1,148 @@
+Command,Wanted,Predicted,App action,Confidence
+What time is the game in sole,UNSUPPORTED,CHECK_BALANCE,CHECK_BALANCE,0.999
+Play taka mada na song nei Sakiusa,UNSUPPORTED,MANAGE_CONTACTS,MANAGE_CONTACTS,0.999
+Play taka mada na song nei Jone,UNSUPPORTED,MANAGE_CONTACTS,MANAGE_CONTACTS,0.998
+Play taka mada na song nei Isoa,UNSUPPORTED,MANAGE_CONTACTS,MANAGE_CONTACTS,0.998
+Play taka mada na song nei Mere,UNSUPPORTED,MANAGE_CONTACTS,MANAGE_CONTACTS,0.998
+Play taka mada na song nei Peni,UNSUPPORTED,MANAGE_CONTACTS,MANAGE_CONTACTS,0.998
+Play taka mada na song nei Salote,UNSUPPORTED,MANAGE_CONTACTS,MANAGE_CONTACTS,0.998
+Play taka mada na song nei Ana,UNSUPPORTED,MANAGE_CONTACTS,MANAGE_CONTACTS,0.998
+Play taka mada na song nei Tevita,UNSUPPORTED,MANAGE_CONTACTS,MANAGE_CONTACTS,0.998
+Play taka mada na song nei Sera,UNSUPPORTED,MANAGE_CONTACTS,MANAGE_CONTACTS,0.997
+Find a movie about dinosaurs,UNSUPPORTED,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,0.995
+Show me videos of parrot,UNSUPPORTED,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,0.99
+Find a cinema on the app,UNSUPPORTED,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,0.989
+E tiko e vei na bus stop ena vula o Tiseba,UNSUPPORTED,HELP_SUPPORT,HELP_SUPPORT,0.988
+E tiko e vei na bus stop ena vula o Noveba,UNSUPPORTED,HELP_SUPPORT,HELP_SUPPORT,0.987
+E vica na score ni game ena vula o May,UNSUPPORTED,CHECK_BALANCE,CHECK_BALANCE,0.987
+E tiko e vei na bus stop ena vula o January,UNSUPPORTED,HELP_SUPPORT,HELP_SUPPORT,0.987
+E tiko e vei na bus stop ena vula o June,UNSUPPORTED,HELP_SUPPORT,HELP_SUPPORT,0.986
+E tiko e vei na bus stop ena vula o September,UNSUPPORTED,HELP_SUPPORT,HELP_SUPPORT,0.985
+E tiko e vei na bus stop ena vula o October,UNSUPPORTED,HELP_SUPPORT,HELP_SUPPORT,0.985
+E tiko e vei na bus stop ena macawa sa oti,UNSUPPORTED,HELP_SUPPORT,HELP_SUPPORT,0.985
+E tiko e vei na bus stop ena siga Vakarauwai,UNSUPPORTED,HELP_SUPPORT,HELP_SUPPORT,0.985
+Kerekere translate taka na word bills,UNSUPPORTED,BILL_PAY,BILL_PAY,0.985
+E tiko e vei na bus stop ena mataka qo,UNSUPPORTED,HELP_SUPPORT,HELP_SUPPORT,0.984
+Buy me a phone now,UNSUPPORTED,BILL_PAY,BILL_PAY,0.983
+E vica na score ni game ena vula o December,UNSUPPORTED,CHECK_BALANCE,CHECK_BALANCE,0.983
+E tiko e vei na bus stop ena vula o Jiulai,UNSUPPORTED,HELP_SUPPORT,HELP_SUPPORT,0.983
+E tiko e vei na bus stop ena yabaki qo,UNSUPPORTED,HELP_SUPPORT,HELP_SUPPORT,0.983
+E vica na score ni game ena vula o January,UNSUPPORTED,CHECK_BALANCE,CHECK_BALANCE,0.983
+E tiko e vei na bus stop ena vula qo,UNSUPPORTED,HELP_SUPPORT,HELP_SUPPORT,0.982
+Au via sarava na iyaloyalo ena rua na macawa sa oti,UNSUPPORTED,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,0.982
+E vica na score ni game ena vula o Noveba,UNSUPPORTED,CHECK_BALANCE,CHECK_BALANCE,0.981
+E vica na score ni game ena vula o September,UNSUPPORTED,CHECK_BALANCE,CHECK_BALANCE,0.981
+What's on tv this time,UNSUPPORTED,CHECK_BALANCE,CHECK_BALANCE,0.978
+E vica na score ni game ena vula qo,UNSUPPORTED,CHECK_BALANCE,CHECK_BALANCE,0.978
+Find Mere in my recipient list,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.976
+Vukei au meu raica na payment history ena mataka qo,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,FALLBACK,0.975
+I owe mere 50,TRANSFER_MONEY,TRANSFER_MONEY,FALLBACK,0.975
+Vukei au meu raica na payment history ena loma ni tolu na vula,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,FALLBACK,0.975
+Vukei au meu kila na wallet balance ena loma ni tolu na siga,CHECK_BALANCE,CHECK_BALANCE,FALLBACK,0.974
+I owe mika 5,TRANSFER_MONEY,TRANSFER_MONEY,FALLBACK,0.974
+Au gadreva meu sauma na electricity bill online ena vula o August,BILL_PAY,BILL_PAY,FALLBACK,0.973
+Vukei au meu raica na payment history ena loma ni tolu na siga,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,FALLBACK,0.973
+Vukei au meu open na travel group,VIEW_GROUP,VIEW_GROUP,FALLBACK,0.972
+Au gadreva e lima na dollars cash mai Sole,WITHDRAW_MONEY,WITHDRAW_MONEY,FALLBACK,0.972
+Au gadreva meu sauma na bili ni broadband online ena vula o Noveba,BILL_PAY,BILL_PAY,FALLBACK,0.971
+Vukei au meu kila na wallet balance ena loma ni rua na macawa,CHECK_BALANCE,CHECK_BALANCE,FALLBACK,0.971
+Edit kumar's details,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.97
+Au gadreva meu sauma na bili ni broadband online ena vula o Okotova,BILL_PAY,BILL_PAY,FALLBACK,0.97
+Vukei au meu open na family group,VIEW_GROUP,VIEW_GROUP,FALLBACK,0.968
+Au gadreva e dua na drau na dola cash mai Sole,WITHDRAW_MONEY,WITHDRAW_MONEY,FALLBACK,0.967
+Au gadreva meu sauma na electricity bill online ena vula o Okotova,BILL_PAY,BILL_PAY,FALLBACK,0.966
+E rawa niu vosa vei customer service me baleta na login,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.966
+Withdraw at an agent this time,WITHDRAW_MONEY,WITHDRAW_MONEY,FALLBACK,0.965
+Au gadreva e tolu na dollars cash mai Sole,WITHDRAW_MONEY,WITHDRAW_MONEY,FALLBACK,0.965
+Vukei au meu open na school group,VIEW_GROUP,VIEW_GROUP,FALLBACK,0.962
+Vukei au meu kila na wallet balance ena vula o November,CHECK_BALANCE,CHECK_BALANCE,FALLBACK,0.962
+Show beneficiaries quickly,MANAGE_CONTACTS,VIEW_TRANSACTIONS,FALLBACK,0.961
+Au gadreva meu sauma na bili ni livaliva online ena vula o September,BILL_PAY,BILL_PAY,FALLBACK,0.958
+"Na transaction e leqa tiko, need help ena vula o Noveba",HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.957
+"Na transaction e leqa tiko, need help ena vula o December",HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.957
+"Na balance e leqa tiko, need help ena vula o October",HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.957
+Vukei au meu kila na wallet balance ena vula o May,CHECK_BALANCE,CHECK_BALANCE,FALLBACK,0.956
+E rawa niu vosa vei customer service me baleta na registration,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.955
+Vukei au meu kila na wallet balance ena vula o March,CHECK_BALANCE,CHECK_BALANCE,FALLBACK,0.955
+Vukei au meu open na mataqali group,VIEW_GROUP,VIEW_GROUP,FALLBACK,0.955
+Edit jone's details,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.955
+E rawa niu vosa vei customer service me baleta na notification,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.952
+I owe mary $50,TRANSFER_MONEY,TRANSFER_MONEY,FALLBACK,0.949
+Au gadreva e dua na drau na dollars cash mai Sole,WITHDRAW_MONEY,WITHDRAW_MONEY,FALLBACK,0.948
+E rawa niu vosa vei customer service me baleta na transfer,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.947
+Vukei au meu open na village group,VIEW_GROUP,VIEW_GROUP,FALLBACK,0.947
+Edit joeli's details,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.945
+Manage my contacts,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.945
+I owe mary 15,TRANSFER_MONEY,TRANSFER_MONEY,FALLBACK,0.943
+Au gadreva meu sauma na bili ni wai online ena vula o September,BILL_PAY,BILL_PAY,FALLBACK,0.943
+Vukei au meu open na rugby group,VIEW_GROUP,VIEW_GROUP,FALLBACK,0.942
+Vukei au meu open na savings group,VIEW_GROUP,VIEW_GROUP,FALLBACK,0.939
+I have a complaint at the moment,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.937
+Vukei au meu kila na wallet balance ena vula o June,CHECK_BALANCE,CHECK_BALANCE,FALLBACK,0.936
+E rawa niu vosa vei customer service me baleta na update,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.936
+Show beneficiaries,MANAGE_CONTACTS,VIEW_TRANSACTIONS,FALLBACK,0.935
+Vukei au meu kila na wallet balance ena vula o Noveba,CHECK_BALANCE,CHECK_BALANCE,FALLBACK,0.934
+Au gadreva meu sauma na phone bill online ena vula o February,BILL_PAY,BILL_PAY,FALLBACK,0.933
+Vukei au meu open na women’s group,VIEW_GROUP,VIEW_GROUP,FALLBACK,0.932
+Vukei au meu open na Christmas group,VIEW_GROUP,VIEW_GROUP,FALLBACK,0.929
+Vukei au meu kila na wallet balance ena siga Vakarauwai,CHECK_BALANCE,CHECK_BALANCE,FALLBACK,0.926
+Need customer service please now,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.921
+E rawa niu vosa vei customer service me baleta na receipt,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.921
+E rawa niu vosa vei customer service me baleta na PIN,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.919
+E rawa niu vosa vei customer service me baleta na profile,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.919
+Vukei au meu kila na wallet balance ena vula o Jiulai,CHECK_BALANCE,CHECK_BALANCE,FALLBACK,0.918
+Edit roshni's details,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.916
+Edit savenaca's details,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.913
+Vukei au meu kila na wallet balance ena vula o February,CHECK_BALANCE,CHECK_BALANCE,FALLBACK,0.911
+E rawa niu vosa vei customer service me baleta na cash out,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.909
+Vukei au meu kila na wallet balance ena macawa sa oti,CHECK_BALANCE,CHECK_BALANCE,FALLBACK,0.905
+Vukei au meu kila na wallet balance ena vula sa oti,CHECK_BALANCE,CHECK_BALANCE,FALLBACK,0.903
+Edit mika's details,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.9
+Vukei au meu open na business group,VIEW_GROUP,VIEW_GROUP,FALLBACK,0.894
+Vukei au meu kila na wallet balance ena vula o July,CHECK_BALANCE,CHECK_BALANCE,FALLBACK,0.891
+E rawa niu vosa vei customer service me baleta na wallet,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.889
+E rawa niu vosa vei customer service me baleta na error,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.887
+Vukei au meu kila na wallet balance nanoa,CHECK_BALANCE,CHECK_BALANCE,FALLBACK,0.875
+Vukei au meu open na youth group,VIEW_GROUP,VIEW_GROUP,FALLBACK,0.872
+E rawa niu vosa vei customer service me baleta na phone number,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.871
+Vukei au meu kila na wallet balance ena vula qo,CHECK_BALANCE,CHECK_BALANCE,FALLBACK,0.865
+Vukei au meu raica na payment history nanoa,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,FALLBACK,0.863
+Edit mere's details,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.857
+Vukei au meu raica na payment history nikua,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,FALLBACK,0.854
+Need customer service please,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.848
+How do i cash out,WITHDRAW_MONEY,WITHDRAW_MONEY,FALLBACK,0.844
+E rawa niu vosa vei customer service me baleta na statement,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.841
+Edit adi's details,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.83
+Vukei au meu open na church group,VIEW_GROUP,VIEW_GROUP,FALLBACK,0.825
+Edit john's details,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.821
+E rawa niu vosa vei customer service me baleta na OTP,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.796
+Need customer service please on sole,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.782
+Vukei au meu open na Koro group,VIEW_GROUP,VIEW_GROUP,FALLBACK,0.776
+Help me send money to roshni,TRANSFER_MONEY,TRANSFER_MONEY,FALLBACK,0.775
+Help with my sole app,HELP_SUPPORT,WITHDRAW_MONEY,FALLBACK,0.766
+Help me send money to john,TRANSFER_MONEY,TRANSFER_MONEY,FALLBACK,0.764
+Where is my statement this time,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,FALLBACK,0.757
+Vukei au meu open na lotu group,VIEW_GROUP,VIEW_GROUP,FALLBACK,0.744
+Edit litia's details?,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.742
+Edit adi's details quickly,MANAGE_CONTACTS,HELP_SUPPORT,FALLBACK,0.739
+Where is my statement on my account,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,FALLBACK,0.733
+Prepare a withdrawal,WITHDRAW_MONEY,WITHDRAW_MONEY,FALLBACK,0.731
+Edit sera's details,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.73
+Need customer service,HELP_SUPPORT,BILL_PAY,FALLBACK,0.716
+Edit tui's details,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.704
+E rawa niu vosa vei customer service me baleta na group,HELP_SUPPORT,VIEW_GROUP,FALLBACK,0.696
+Help,HELP_SUPPORT,BILL_PAY,FALLBACK,0.674
+Help with my sole app at the moment,HELP_SUPPORT,WITHDRAW_MONEY,FALLBACK,0.67
+Help me send money to mika,TRANSFER_MONEY,TRANSFER_MONEY,FALLBACK,0.657
+Where is my statement,VIEW_TRANSACTIONS,VIEW_TRANSACTIONS,FALLBACK,0.644
+Help with my sole app on my account,HELP_SUPPORT,WITHDRAW_MONEY,FALLBACK,0.627
+Edit ravi's details,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.615
+Edit ana's details,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.614
+I have a complaint,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.52
+Help me send money to sera,TRANSFER_MONEY,TRANSFER_MONEY,FALLBACK,0.509
+Vukei au meu open na soli group,VIEW_GROUP,VIEW_GROUP,FALLBACK,0.502
+Help on the app,HELP_SUPPORT,VIEW_TRANSACTIONS,FALLBACK,0.471
+Edit priya's details,MANAGE_CONTACTS,MANAGE_CONTACTS,FALLBACK,0.437
+Help in sole,HELP_SUPPORT,CHECK_BALANCE,FALLBACK,0.4
+Help with my sole app please,HELP_SUPPORT,WITHDRAW_MONEY,FALLBACK,0.344
+Help at the moment,HELP_SUPPORT,HELP_SUPPORT,FALLBACK,0.327

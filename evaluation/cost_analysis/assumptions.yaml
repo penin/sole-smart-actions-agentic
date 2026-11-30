@@ -1,0 +1,30 @@
+# Cost projection inputs. MEASURED values come from an evaluation run (usage_source); everything else here is an
+# ASSUMPTION for planning, to be replaced with Sole's real figures. Nothing here is a verified production number.
+
+usage_source: results/agentic/mock/summary_by_mode.json   # replace with a live run, e.g. results/agentic/parley_<model>/
+days_per_month: 30
+volumes_per_day: [100, 500, 1000, 2500, 5000, 10000, 50000]
+modes: [PREDICTIVE_ONLY, LLM_ONLY, HYBRID_ALWAYS_LLM, HYBRID_SELECTIVE_LLM]
+pricing_scenarios:                      # keys of config/model_pricing.json
+  - parley/llama-4-maverick-17b         # course handout list price (free to students on Parley)
+  - parley/claude-sonnet-5              # course handout list price
+  - openai/UNSET                        # fill a verified entry first; until then reported as unavailable
+
+traffic_mix:                            # ASSUMPTIONS about real request mix (the evaluation cases are not a traffic sample)
+  simple_read_only_share: 0.35          # share of requests that are simple balance / recent-history enquiries
+  fee_bearing_transfer_share: 0.20      # share of requests that end in a completed, fee-bearing transfer
+
+business:                               # ILLUSTRATIVE planning inputs (not live, verified counts or universal fees)
+  registered_customers: 40000
+  active_customers: 10000
+  assistant_adoption_share: 0.30        # share of active customers who use the assistant
+  requests_per_adopter_per_day: 0.5
+  transfer_fee_fjd: "0.25"
+  usd_to_fjd: null                      # set a verified exchange rate to see API cost in FJD next to fee revenue
+
+other_costs_not_quantified:             # real operating costs outside LLM API spend
+  - Application hosting and API gateway
+  - Classifier inference hosting (TF-IDF on CPU; Goldfish ~125M parameters needs a GPU or a slower CPU tier)
+  - Database, logging and monitoring
+  - Security reviews, fraud monitoring and customer support
+  - Speech (if voice input is added)

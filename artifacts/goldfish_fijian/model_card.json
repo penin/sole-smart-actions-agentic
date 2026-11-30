@@ -1,0 +1,74 @@
+{
+  "model": "goldfish_fijian",
+  "display_name": "Fine-tuned Goldfish Fijian",
+  "original_author": "Ricardo (ricardomanjarresr)",
+  "source": "notebook v6 (research/multilingual_v6), Sections 11-14",
+  "copied_from": "Ricardo's v6 project folder 'Fijian_English/model/' (read-only copy, byte-identical), 2026-11-25",
+  "base_model": {
+    "name": "goldfish-models/fij_latn_full",
+    "license": "apache-2.0",
+    "architecture": "GPT2ForSequenceClassification"
+  },
+  "fine_tuning": {
+    "strategy": "full model, learning rate 2e-05, 3 epochs (selected on validation)",
+    "final_fit": "refit on train + validation of English V5, Fijian V1 and Mixed V1",
+    "classes": [
+      "TRANSFER_MONEY",
+      "CHECK_BALANCE",
+      "VIEW_TRANSACTIONS",
+      "WITHDRAW_MONEY",
+      "BILL_PAY",
+      "HELP_SUPPORT",
+      "MANAGE_CONTACTS",
+      "VIEW_GROUP"
+    ],
+    "excluded_intents": [
+      "CHECK_SPENDING"
+    ],
+    "seed": 1234,
+    "n_parameters": 124776960,
+    "stored_dtype": "float16",
+    "transformers_version": "5.22.1"
+  },
+  "routing": {
+    "temperature": 1.460451550747566,
+    "open_threshold": 0.988,
+    "menu_threshold": 0.36,
+    "menu_size": 3,
+    "max_tokens": 40,
+    "money_moving": [
+      "TRANSFER_MONEY",
+      "WITHDRAW_MONEY",
+      "BILL_PAY"
+    ]
+  },
+  "evaluation": "results/multilingual/ (python -m scripts.evaluate_multilingual): reproduction of the reported test results",
+  "files": {
+    "config.json": {
+      "sha256": "54c8a9997fd2b985c342cd7cb61bdeb23d7a66e7a09fe3d663382ed51e091f95",
+      "bytes": 1366,
+      "in_git": true
+    },
+    "model.safetensors": {
+      "sha256": "ddfb921e206749b673d25e1cc53e3fd2e08be7dc06a79a499d0d3072485e37a2",
+      "bytes": 249568888,
+      "in_git": false
+    },
+    "routing.json": {
+      "sha256": "9d3d5982e2d0c1527e74b09c48b2948263d0d12c7b6f2eb330ce936372624383",
+      "bytes": 552,
+      "in_git": true
+    },
+    "tokenizer.json": {
+      "sha256": "dca138673805f4a209fff95c3d077f637e4cc4d2bbcf77137f6ba9db374850a7",
+      "bytes": 3776029,
+      "in_git": true
+    },
+    "tokenizer_config.json": {
+      "sha256": "0e9c0bb7aa910ea2df645bccae636c66ace05edc495a3dd254ace4b6c372e995",
+      "bytes": 271,
+      "in_git": true
+    }
+  },
+  "large_files_policy": "model.safetensors is excluded from Git (.gitignore) until a distribution strategy is agreed"
+}

@@ -1,0 +1,9 @@
+Unnamed: 0_level_0,$0.5,$1,$2,$5,$10,$20,$50
+Model,Unnamed: 1_level_1,Unnamed: 2_level_1,Unnamed: 3_level_1,Unnamed: 4_level_1,Unnamed: 5_level_1,Unnamed: 6_level_1,Unnamed: 7_level_1
+Keyword rule,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+Bag of words + LogReg,0.959,0.959,0.981,0.981,0.981,0.981,0.981
+TF-IDF + LogReg,0.975,0.978,0.989,0.989,0.989,0.989,1.0
+Transformer (from scratch),0.974,0.974,0.974,0.974,0.974,0.99,0.997
+Fine-tuned DistilBERT,0.995,0.995,0.995,0.995,0.998,0.998,0.998
+Fine-tuned XLM-RoBERTa,1.0,1.0,1.0,1.0,1.0,1.0,1.0
+Fine-tuned Goldfish Fijian,0.958,0.958,0.976,0.976,0.983,0.983,0.983

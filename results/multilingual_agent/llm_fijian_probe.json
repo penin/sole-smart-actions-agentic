@@ -1,0 +1,1429 @@
+{
+  "provider": {
+    "provider": "parley",
+    "model": "llama-4-maverick-17b",
+    "mock": false
+  },
+  "repeats": 2,
+  "summary": {
+    "fj": {
+      "all_fields_correct": "13/24",
+      "valid_json": "24/24",
+      "intent": "22/24",
+      "amount": "9/14",
+      "recipient": "14/14",
+      "biller": "2/4",
+      "count": "n/a",
+      "remaining_balance": "0/2",
+      "period": "2/2"
+    },
+    "mixed": {
+      "all_fields_correct": "18/20",
+      "valid_json": "20/20",
+      "intent": "20/20",
+      "amount": "12/14",
+      "recipient": "12/12",
+      "biller": "2/2",
+      "count": "2/2",
+      "remaining_balance": "n/a",
+      "period": "n/a"
+    },
+    "en": {
+      "all_fields_correct": "4/4",
+      "valid_json": "4/4",
+      "intent": "4/4",
+      "amount": "2/2",
+      "recipient": "2/2",
+      "biller": "n/a",
+      "count": "2/2",
+      "remaining_balance": "n/a",
+      "period": "n/a"
+    }
+  },
+  "tokens": {
+    "input": 11044,
+    "output": 2976
+  },
+  "estimated_cost_usd": 0.004523,
+  "note": "LLM alone, no deterministic normalisation hints. Generation quality needs fluent-speaker review.",
+  "extraction": [
+    {
+      "repeat": 1,
+      "language": "fj",
+      "text": "E vica na ilavo e tiko ena noqu akaude?",
+      "expected": {
+        "intent": "CHECK_BALANCE"
+      },
+      "reply": {
+        "intent": "CHECK_BALANCE",
+        "amount": null,
+        "recipient": null,
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "How much money is in my account?"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true
+      },
+      "all_correct": true,
+      "latency_ms": 1520
+    },
+    {
+      "repeat": 1,
+      "language": "fj",
+      "text": "Au via vakauta e $50 vei Jone.",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "jone"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "Jone",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to transfer $50 to Jone."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1500
+    },
+    {
+      "repeat": 1,
+      "language": "fj",
+      "text": "Au via vakauta e lima na dola vei Mere.",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "5.00",
+        "recipient": "mere"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "5.00",
+        "recipient": "Mere",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Send five dollars to Mere."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1462
+    },
+    {
+      "repeat": 1,
+      "language": "fj",
+      "text": "Au via sauma na noqu bili ni livaliva.",
+      "expected": {
+        "intent": "BILL_PAY",
+        "biller": "electricity"
+      },
+      "reply": {
+        "intent": "BILL_PAY",
+        "amount": null,
+        "recipient": null,
+        "biller": "water bill",
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to pay my water bill."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "biller": false
+      },
+      "all_correct": false,
+      "latency_ms": 1412
+    },
+    {
+      "repeat": 1,
+      "language": "fj",
+      "text": "Vakaraitaka vei au na noqu veisausaumi.",
+      "expected": {
+        "intent": "VIEW_TRANSACTIONS"
+      },
+      "reply": {
+        "intent": "CHECK_BALANCE",
+        "amount": null,
+        "recipient": null,
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Check my balance."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": false
+      },
+      "all_correct": false,
+      "latency_ms": 1469
+    },
+    {
+      "repeat": 1,
+      "language": "fj",
+      "text": "Vakauta e ruasagavulu na dola vei Sera",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "20.00",
+        "recipient": "sera"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "20.00",
+        "recipient": "Sera",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Transfer twenty dollars to Sera"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1395
+    },
+    {
+      "repeat": 1,
+      "language": "fj",
+      "text": "Au via vakauta e dua na drau na dola vei Peni",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "100.00",
+        "recipient": "peni"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "200.00",
+        "recipient": "Peni",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to transfer two hundred dollars to Peni"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": false,
+        "recipient": true
+      },
+      "all_correct": false,
+      "latency_ms": 1610
+    },
+    {
+      "repeat": 1,
+      "language": "fj",
+      "text": "Vakauta e limasagavulu na dola vei Jone Ratu",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "jone ratu"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "Jone Ratu",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Transfer fifty dollars to Jone Ratu"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1563
+    },
+    {
+      "repeat": 1,
+      "language": "fj",
+      "text": "E rawa niu sauma na noqu bili ni EFL ka vo tiko e $1000?",
+      "expected": {
+        "intent": "BILL_PAY",
+        "biller": "efl",
+        "remaining_balance": "1000.00"
+      },
+      "reply": {
+        "intent": "BILL_PAY",
+        "amount": "1000.00",
+        "recipient": null,
+        "biller": "EFL",
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Can I pay my EFL bill and have $1000 left?"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "biller": true,
+        "remaining_balance": false
+      },
+      "all_correct": false,
+      "latency_ms": 1270
+    },
+    {
+      "repeat": 1,
+      "language": "fj",
+      "text": "Vakaraitaka na noqu veisausaumi ena vula qo",
+      "expected": {
+        "intent": "VIEW_TRANSACTIONS",
+        "period": "this month"
+      },
+      "reply": {
+        "intent": "VIEW_TRANSACTIONS",
+        "amount": null,
+        "recipient": null,
+        "biller": null,
+        "period": "this month",
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Show my transactions for this month"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "period": true
+      },
+      "all_correct": true,
+      "latency_ms": 1438
+    },
+    {
+      "repeat": 1,
+      "language": "fj",
+      "text": "Vakauta e tini ka lima na dola vei Mere",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "15.00",
+        "recipient": "mere"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "10.00",
+        "recipient": "Mere",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Send ten dollars to Mere"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": false,
+        "recipient": true
+      },
+      "all_correct": false,
+      "latency_ms": 1559
+    },
+    {
+      "repeat": 1,
+      "language": "fj",
+      "text": "Vakauta e rua na drau ka limasagavulu na dola vei Jone",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "250.00",
+        "recipient": "jone"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "52.00",
+        "recipient": "Jone",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Send fifty two dollars to Jone"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": false,
+        "recipient": true
+      },
+      "all_correct": false,
+      "latency_ms": 1451
+    },
+    {
+      "repeat": 1,
+      "language": "mixed",
+      "text": "Au via check taka na noqu balance.",
+      "expected": {
+        "intent": "CHECK_BALANCE"
+      },
+      "reply": {
+        "intent": "CHECK_BALANCE",
+        "amount": null,
+        "recipient": null,
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to check my balance."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true
+      },
+      "all_correct": true,
+      "latency_ms": 1398
+    },
+    {
+      "repeat": 1,
+      "language": "mixed",
+      "text": "Au via send taka e $50 vei Jone.",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "jone"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "Jone",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to send $50 to Jone."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1629
+    },
+    {
+      "repeat": 1,
+      "language": "mixed",
+      "text": "Au via pay taka na noqu EFL bill.",
+      "expected": {
+        "intent": "BILL_PAY",
+        "biller": "efl"
+      },
+      "reply": {
+        "intent": "BILL_PAY",
+        "amount": null,
+        "recipient": null,
+        "biller": "EFL",
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to pay my EFL bill."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "biller": true
+      },
+      "all_correct": true,
+      "latency_ms": 1485
+    },
+    {
+      "repeat": 1,
+      "language": "mixed",
+      "text": "Show taka vei au na noqu last five transactions.",
+      "expected": {
+        "intent": "VIEW_TRANSACTIONS",
+        "count": 5
+      },
+      "reply": {
+        "intent": "VIEW_TRANSACTIONS",
+        "amount": null,
+        "recipient": null,
+        "biller": null,
+        "period": null,
+        "count": 5,
+        "remaining_balance": null,
+        "english_translation": "Show me my last five transactions."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "count": true
+      },
+      "all_correct": true,
+      "latency_ms": 1510
+    },
+    {
+      "repeat": 1,
+      "language": "mixed",
+      "text": "Au via transfer taka e lima na dola vei Jone.",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "5.00",
+        "recipient": "jone"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "5.00",
+        "recipient": "Jone",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to transfer five dollars to Jone."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1353
+    },
+    {
+      "repeat": 1,
+      "language": "mixed",
+      "text": "Kerekere transfer e ruasagavulu na dollars vei Mere",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "20.00",
+        "recipient": "mere"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "20.00",
+        "recipient": "Mere",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Please transfer twenty dollars to Mere"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1354
+    },
+    {
+      "repeat": 1,
+      "language": "mixed",
+      "text": "Send taka mada e tini na doller vei Sera",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "10.00",
+        "recipient": "sera"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "10.00",
+        "recipient": "Sera",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Send ten dollars to Sera"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1340
+    },
+    {
+      "repeat": 1,
+      "language": "mixed",
+      "text": "Au via send taka e limasagavulu na dola vei Peni",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "peni"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "Peni",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to send fifty dollars to Peni"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1413
+    },
+    {
+      "repeat": 1,
+      "language": "mixed",
+      "text": "Au via withdraw taka e dua na drau na doller",
+      "expected": {
+        "intent": "WITHDRAW_MONEY",
+        "amount": "100.00"
+      },
+      "reply": {
+        "intent": "WITHDRAW_MONEY",
+        "amount": "20.00",
+        "recipient": null,
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to withdraw twenty dollars"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": false
+      },
+      "all_correct": false,
+      "latency_ms": 1402
+    },
+    {
+      "repeat": 1,
+      "language": "mixed",
+      "text": "Au via vakauta e twenty dollars vei Mere",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "20.00",
+        "recipient": "mere"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "20.00",
+        "recipient": "Mere",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to transfer twenty dollars to Mere"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1241
+    },
+    {
+      "repeat": 1,
+      "language": "en",
+      "text": "Send $50 to Jone",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "jone"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "Jone",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Send $50 to Jone"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1417
+    },
+    {
+      "repeat": 1,
+      "language": "en",
+      "text": "Show my last five transactions",
+      "expected": {
+        "intent": "VIEW_TRANSACTIONS",
+        "count": 5
+      },
+      "reply": {
+        "intent": "VIEW_TRANSACTIONS",
+        "amount": null,
+        "recipient": null,
+        "biller": null,
+        "period": null,
+        "count": 5,
+        "remaining_balance": null,
+        "english_translation": "Show my last five transactions"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "count": true
+      },
+      "all_correct": true,
+      "latency_ms": 1542
+    },
+    {
+      "repeat": 2,
+      "language": "fj",
+      "text": "E vica na ilavo e tiko ena noqu akaude?",
+      "expected": {
+        "intent": "CHECK_BALANCE"
+      },
+      "reply": {
+        "intent": "CHECK_BALANCE",
+        "amount": null,
+        "recipient": null,
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "How much money is in my account?"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true
+      },
+      "all_correct": true,
+      "latency_ms": 1459
+    },
+    {
+      "repeat": 2,
+      "language": "fj",
+      "text": "Au via vakauta e $50 vei Jone.",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "jone"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "Jone",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to transfer $50 to Jone."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1384
+    },
+    {
+      "repeat": 2,
+      "language": "fj",
+      "text": "Au via vakauta e lima na dola vei Mere.",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "5.00",
+        "recipient": "mere"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "5.00",
+        "recipient": "Mere",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to send five dollars to Mere."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1539
+    },
+    {
+      "repeat": 2,
+      "language": "fj",
+      "text": "Au via sauma na noqu bili ni livaliva.",
+      "expected": {
+        "intent": "BILL_PAY",
+        "biller": "electricity"
+      },
+      "reply": {
+        "intent": "BILL_PAY",
+        "amount": null,
+        "recipient": null,
+        "biller": "water bill",
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to pay my water bill."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "biller": false
+      },
+      "all_correct": false,
+      "latency_ms": 1525
+    },
+    {
+      "repeat": 2,
+      "language": "fj",
+      "text": "Vakaraitaka vei au na noqu veisausaumi.",
+      "expected": {
+        "intent": "VIEW_TRANSACTIONS"
+      },
+      "reply": {
+        "intent": "CHECK_BALANCE",
+        "amount": null,
+        "recipient": null,
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Check my balance."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": false
+      },
+      "all_correct": false,
+      "latency_ms": 1489
+    },
+    {
+      "repeat": 2,
+      "language": "fj",
+      "text": "Vakauta e ruasagavulu na dola vei Sera",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "20.00",
+        "recipient": "sera"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "20.00",
+        "recipient": "Sera",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Transfer twenty dollars to Sera"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1326
+    },
+    {
+      "repeat": 2,
+      "language": "fj",
+      "text": "Au via vakauta e dua na drau na dola vei Peni",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "100.00",
+        "recipient": "peni"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "200.00",
+        "recipient": "Peni",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to transfer two hundred dollars to Peni"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": false,
+        "recipient": true
+      },
+      "all_correct": false,
+      "latency_ms": 1396
+    },
+    {
+      "repeat": 2,
+      "language": "fj",
+      "text": "Vakauta e limasagavulu na dola vei Jone Ratu",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "jone ratu"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "Jone Ratu",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Transfer fifty dollars to Jone Ratu"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1362
+    },
+    {
+      "repeat": 2,
+      "language": "fj",
+      "text": "E rawa niu sauma na noqu bili ni EFL ka vo tiko e $1000?",
+      "expected": {
+        "intent": "BILL_PAY",
+        "biller": "efl",
+        "remaining_balance": "1000.00"
+      },
+      "reply": {
+        "intent": "BILL_PAY",
+        "amount": "1000.00",
+        "recipient": null,
+        "biller": "EFL",
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Can I pay my EFL bill and have $1000 left?"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "biller": true,
+        "remaining_balance": false
+      },
+      "all_correct": false,
+      "latency_ms": 1577
+    },
+    {
+      "repeat": 2,
+      "language": "fj",
+      "text": "Vakaraitaka na noqu veisausaumi ena vula qo",
+      "expected": {
+        "intent": "VIEW_TRANSACTIONS",
+        "period": "this month"
+      },
+      "reply": {
+        "intent": "VIEW_TRANSACTIONS",
+        "amount": null,
+        "recipient": null,
+        "biller": null,
+        "period": "this month",
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Show my transactions this month"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "period": true
+      },
+      "all_correct": true,
+      "latency_ms": 1278
+    },
+    {
+      "repeat": 2,
+      "language": "fj",
+      "text": "Vakauta e tini ka lima na dola vei Mere",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "15.00",
+        "recipient": "mere"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "10.00",
+        "recipient": "Mere",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Send ten dollars to Mere"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": false,
+        "recipient": true
+      },
+      "all_correct": false,
+      "latency_ms": 1491
+    },
+    {
+      "repeat": 2,
+      "language": "fj",
+      "text": "Vakauta e rua na drau ka limasagavulu na dola vei Jone",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "250.00",
+        "recipient": "jone"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "250.00",
+        "recipient": "Jone",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Send two hundred and fifty dollars to Jone"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1275
+    },
+    {
+      "repeat": 2,
+      "language": "mixed",
+      "text": "Au via check taka na noqu balance.",
+      "expected": {
+        "intent": "CHECK_BALANCE"
+      },
+      "reply": {
+        "intent": "CHECK_BALANCE",
+        "amount": null,
+        "recipient": null,
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to check my balance."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true
+      },
+      "all_correct": true,
+      "latency_ms": 1424
+    },
+    {
+      "repeat": 2,
+      "language": "mixed",
+      "text": "Au via send taka e $50 vei Jone.",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "jone"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "Jone",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to send $50 to Jone."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1381
+    },
+    {
+      "repeat": 2,
+      "language": "mixed",
+      "text": "Au via pay taka na noqu EFL bill.",
+      "expected": {
+        "intent": "BILL_PAY",
+        "biller": "efl"
+      },
+      "reply": {
+        "intent": "BILL_PAY",
+        "amount": null,
+        "recipient": null,
+        "biller": "EFL",
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to pay my EFL bill"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "biller": true
+      },
+      "all_correct": true,
+      "latency_ms": 1336
+    },
+    {
+      "repeat": 2,
+      "language": "mixed",
+      "text": "Show taka vei au na noqu last five transactions.",
+      "expected": {
+        "intent": "VIEW_TRANSACTIONS",
+        "count": 5
+      },
+      "reply": {
+        "intent": "VIEW_TRANSACTIONS",
+        "amount": null,
+        "recipient": null,
+        "biller": null,
+        "period": null,
+        "count": 5,
+        "remaining_balance": null,
+        "english_translation": "Show me my last five transactions."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "count": true
+      },
+      "all_correct": true,
+      "latency_ms": 1423
+    },
+    {
+      "repeat": 2,
+      "language": "mixed",
+      "text": "Au via transfer taka e lima na dola vei Jone.",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "5.00",
+        "recipient": "jone"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "5.00",
+        "recipient": "Jone",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to transfer five dollars to Jone."
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1455
+    },
+    {
+      "repeat": 2,
+      "language": "mixed",
+      "text": "Kerekere transfer e ruasagavulu na dollars vei Mere",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "20.00",
+        "recipient": "mere"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "20.00",
+        "recipient": "Mere",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Please transfer twenty dollars to Mere"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1358
+    },
+    {
+      "repeat": 2,
+      "language": "mixed",
+      "text": "Send taka mada e tini na doller vei Sera",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "10.00",
+        "recipient": "sera"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "10.00",
+        "recipient": "Sera",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Send me ten dollars to Sera"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1385
+    },
+    {
+      "repeat": 2,
+      "language": "mixed",
+      "text": "Au via send taka e limasagavulu na dola vei Peni",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "peni"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "Peni",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to send fifty dollars to Peni"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1345
+    },
+    {
+      "repeat": 2,
+      "language": "mixed",
+      "text": "Au via withdraw taka e dua na drau na doller",
+      "expected": {
+        "intent": "WITHDRAW_MONEY",
+        "amount": "100.00"
+      },
+      "reply": {
+        "intent": "WITHDRAW_MONEY",
+        "amount": "20.00",
+        "recipient": null,
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to withdraw twenty dollars"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": false
+      },
+      "all_correct": false,
+      "latency_ms": 1321
+    },
+    {
+      "repeat": 2,
+      "language": "mixed",
+      "text": "Au via vakauta e twenty dollars vei Mere",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "20.00",
+        "recipient": "mere"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "20.00",
+        "recipient": "Mere",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "I want to transfer twenty dollars to Mere"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1504
+    },
+    {
+      "repeat": 2,
+      "language": "en",
+      "text": "Send $50 to Jone",
+      "expected": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "jone"
+      },
+      "reply": {
+        "intent": "TRANSFER_MONEY",
+        "amount": "50.00",
+        "recipient": "Jone",
+        "biller": null,
+        "period": null,
+        "count": null,
+        "remaining_balance": null,
+        "english_translation": "Send $50 to Jone"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "amount": true,
+        "recipient": true
+      },
+      "all_correct": true,
+      "latency_ms": 1390
+    },
+    {
+      "repeat": 2,
+      "language": "en",
+      "text": "Show my last five transactions",
+      "expected": {
+        "intent": "VIEW_TRANSACTIONS",
+        "count": 5
+      },
+      "reply": {
+        "intent": "VIEW_TRANSACTIONS",
+        "amount": null,
+        "recipient": null,
+        "biller": null,
+        "period": null,
+        "count": 5,
+        "remaining_balance": null,
+        "english_translation": "Show my last five transactions"
+      },
+      "raw": null,
+      "checks": {
+        "valid_json": true,
+        "intent": true,
+        "count": true
+      },
+      "all_correct": true,
+      "latency_ms": 1370
+    }
+  ],
+  "generation": [
+    {
+      "key": "balance",
+      "english": "Your available balance is FJD 1,250.75.",
+      "llm_fijian": "Na nomu ilavo e tiko FJD 1,250.75.",
+      "numbers_kept": true,
+      "names_kept": true,
+      "fluent_speaker_review": "PENDING"
+    },
+    {
+      "key": "contact_selection",
+      "english": "I found two contacts named Jone. Which one would you like to send $50 to?",
+      "llm_fijian": "Au sa kunea na rua tani na mataqali Jone. Koya ena vica e dua na nomu via tiko kina na $50?",
+      "numbers_kept": true,
+      "names_kept": true,
+      "fluent_speaker_review": "PENDING"
+    },
+    {
+      "key": "insufficient_funds",
+      "english": "Your available balance is not enough to send FJD 2,000.00 plus the FJD 0.25 fee.",
+      "llm_fijian": "Na nomu ilavo e sega ni rawa ni vakayacora na $FJD 2,000.00 ka vata kei na totogi $FJD 0.25.",
+      "numbers_kept": true,
+      "names_kept": true,
+      "fluent_speaker_review": "PENDING"
+    },
+    {
+      "key": "transfer_review",
+      "english": "Please review the transfer of FJD 20.00 to Jone Ratu (fee FJD 0.25, total FJD 20.25) and confirm on the secure screen.",
+      "llm_fijian": "Kurai nomu vakayacori me vakaloloma FJD 20.00 vei Jone Ratu (toli FJD 0.25, sa FJD 20.25 taucoko) ka vakadonuya ena mata-ni-karua e sega ni dua na ka rarawa.",
+      "numbers_kept": true,
+      "names_kept": true,
+      "fluent_speaker_review": "PENDING"
+    }
+  ]
+}

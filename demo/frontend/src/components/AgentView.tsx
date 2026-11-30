@@ -1,0 +1,513 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import samples from "../data/agentSamples.json";
+import { api, ApiError } from "../lib/api";
+import { localiseError, UI, uiLang, type UiLang } from "../lib/i18n";
+import type { AgentConfig, AgentMode, AgentResponse, AgentTrace, AgentTurnResult, Draft, Receipt } from "../types";
+import { TechnicalPanel } from "./TechnicalPanel";
+
+const MODE_LABEL: Record<AgentMode, string> = {
+  PREDICTIVE_ONLY: "Predictive only (no LLM)",
+  LLM_ONLY: "LLM only (no classifier hints)",
+  HYBRID_ALWAYS_LLM: "Hybrid: classifier + LLM always",
+  HYBRID_SELECTIVE_LLM: "Hybrid: selective LLM (fast path)",
+};
+
+type SampleGroup = { id: string; label: string; review: string; commands: { id: string; topic: string; text: string }[] };
+export const AGENT_SAMPLE_GROUPS: SampleGroup[] = samples.groups;
+export const AGENT_SAMPLES = AGENT_SAMPLE_GROUPS[0].commands;
+
+type Entry =
+  | { kind: "user"; text: string }
+  | { kind: "assistant"; result: AgentTurnResult }
+  | { kind: "receipt"; receipt: Receipt; lang: UiLang }
+  | { kind: "notice"; text: string };
+
+function Money({ v, c = "FJD" }: { v: string; c?: string }) {
+  return (
+    <span className="tabular-nums">
+      {c} {Number(v).toLocaleString("en-FJ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+    </span>
+  );
+}
+
+function ConfirmationCard({
+  draft,
+  live,
+  lang,
+  onConfirm,
+  onCancel,
+}: {
+  draft: Draft;
+  live: boolean;
+  lang: UiLang;
+  onConfirm: (d: Draft) => void;
+  onCancel: (d: Draft) => void;
+}) {
+  const t = UI[lang];
+  const transfer = draft.type === "transfer";
+  // Customer-facing: names and amounts only (no draft, contact or bill identifiers); account number masked.
+  const masked = draft.account_ref ? `${t.accountEnding} ${draft.account_ref.slice(-4)}` : null;
+  return (
+    <div className="mt-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm" data-testid="confirmation-card" lang={lang === "fj" ? "fj" : "en"}>
+      <h3 className="text-base font-semibold text-navy-900">{transfer ? t.confirmTransfer : t.confirmBill}</h3>
+      <p className="mt-2 text-xs text-slate-500">{transfer ? t.sendingTo : t.paying}</p>
+      <p className="text-base font-semibold text-navy-900" data-testid="confirm-recipient">
+        {draft.recipient_name}
+      </p>
+      {masked && <p className="text-[11px] text-slate-500">{masked}</p>}
+      <dl className="mt-3 space-y-1 text-sm">
+        <div className="flex justify-between gap-3">
+          <dt className="text-slate-500">{transfer ? t.transferAmount : t.paymentAmount}</dt>
+          <dd data-testid="confirm-amount">
+            <Money v={draft.amount} c={draft.currency} />
+          </dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt className="text-slate-500">{t.fee}</dt>
+          <dd data-testid="confirm-fee">
+            <Money v={draft.fee} c={draft.currency} />
+          </dd>
+        </div>
+        <div className="flex justify-between gap-3 border-t border-slate-100 pt-1 font-semibold">
+          <dt>{t.total}</dt>
+          <dd data-testid="confirm-total">
+            <Money v={draft.total} c={draft.currency} />
+          </dd>
+        </div>
+      </dl>
+      {live ? (
+        <div className="mt-3 flex gap-2">
+          <button type="button" onClick={() => onConfirm(draft)} className="flex-1 rounded-lg bg-navy-900 px-3 py-2 text-sm font-semibold text-white">
+            {transfer ? t.confirmTransferButton : t.confirmPaymentButton}
+          </button>
+          <button type="button" onClick={() => onCancel(draft)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700">
+            {t.cancel}
+          </button>
+        </div>
+      ) : (
+        <p className="mt-2 text-[11px] text-slate-500">{t.inactive}</p>
+      )}
+      <p className="mt-2 text-[11px] text-slate-500">{t.nothingSent}</p>
+    </div>
+  );
+}
+
+// Last line of defence: the backend already validates and cleans every message; this never shows machine output.
+const MACHINE_TEXT = /[{[]\s*"|response_type|\b[a-z]+_[a-z_]+\s*\(|\b(CON|DRF|BILL|CUST|CONV)-[A-Z0-9-]+\b|Traceback \(most recent/;
+const MACHINE_FALLBACK: Record<UiLang, string> = {
+  en: "Sorry, I couldn't complete that request. Please try again.",
+  fj: "Vosota, e sega ni rawa niu vakacavara na nomu kerekere. Kerekere tovolea tale.",
+};
+export function customerText(message: string, lang: UiLang = "en"): string {
+  return MACHINE_TEXT.test(message) ? MACHINE_FALLBACK[lang] : message;
+}
+
+function PinDialog({ demoPin, lang, onSubmit, onClose, error }: { demoPin: string; lang: UiLang; onSubmit: (pin: string) => void; onClose: () => void; error: string | null }) {
+  const [pin, setPin] = useState("");
+  const t = UI[lang];
+  return (
+    <div role="dialog" aria-modal="true" aria-labelledby="pin-title" className="fixed inset-0 z-50 grid place-items-center bg-navy-900/60 p-4">
+      <form
+        className="w-full max-w-xs rounded-2xl bg-white p-5 shadow-xl"
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit(pin);
+        }}
+      >
+        <h2 id="pin-title" className="text-base font-semibold text-navy-900">
+          {t.pinTitle}
+        </h2>
+        <p className="mt-1 text-xs text-amber-800">
+          {t.pinNote} <span className="font-mono font-semibold">{demoPin}</span>
+        </p>
+        <label htmlFor="sim-pin" className="mt-3 block text-xs font-medium text-slate-600">
+          {t.pinLabel}
+        </label>
+        <input
+          id="sim-pin"
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={4}
+          value={pin}
+          onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-center font-mono text-lg tracking-[0.5em]"
+        />
+        {error && (
+          <p role="alert" className="mt-2 text-xs text-red-700">
+            {error}
+          </p>
+        )}
+        <div className="mt-4 flex gap-2">
+          <button type="submit" disabled={pin.length !== 4} className="flex-1 rounded-lg bg-navy-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            {t.authorise}
+          </button>
+          <button type="button" onClick={onClose} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            {t.close}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function AssistantBubble({
+  r,
+  liveDraftId,
+  onPick,
+  onChoose,
+  onConfirm,
+  onCancel,
+}: {
+  r: AgentResponse;
+  liveDraftId: string | null;
+  onPick: (id: string, name: string) => void;
+  onChoose: (label: string) => void;
+  onConfirm: (d: Draft) => void;
+  onCancel: (d: Draft) => void;
+}) {
+  const lang = uiLang(r.language);
+  const t = UI[lang];
+  const tone =
+    r.type === "ERROR" ? "bg-red-50 text-red-900" : r.type === "UNSUPPORTED_REQUEST" ? "bg-amber-50 text-amber-900" : "bg-slate-100 text-navy-900";
+  return (
+    <div className="max-w-[85%] self-start" data-testid="assistant-message" data-type={r.type} data-language={r.language}>
+      <div className={`rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm ${tone}`} data-testid="assistant-text" lang={lang}>
+        {customerText(r.message, lang)}
+      </div>
+      {r.data.options && r.type === "CONTACT_SELECTION_REQUIRED" && (
+        <ol className="mt-2 flex flex-col gap-1.5" aria-label={t.chooseContact}>
+          {r.data.options.map((o, i) => (
+            <li key={o.contact_id}>
+              <button type="button" onClick={() => onPick(o.contact_id, o.name)} className="w-full rounded-xl border border-teal-600 bg-white px-3 py-2 text-left text-sm text-teal-900 hover:bg-teal-50">
+                <span aria-hidden className="mr-2 font-semibold text-teal-700">{o.position ?? i + 1}.</span>
+                {o.name}
+                {o.secondary && <span className="ml-1 text-xs text-slate-500">({o.secondary})</span>}
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+      {r.data.choices && (
+        <div className="mt-2 flex flex-wrap gap-2" aria-label={t.chooseOption}>
+          {r.data.choices.map((c) => (
+            <button key={c.label} type="button" onClick={() => onChoose(c.label)} className="rounded-full border border-teal-600 bg-white px-3 py-1 text-sm text-teal-800 hover:bg-teal-50">
+              {c.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {r.data.draft && (r.type === "NAVIGATE_TO_TRANSFER_CONFIRMATION" || r.type === "NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION") && (
+        <ConfirmationCard draft={r.data.draft} live={r.data.draft.draft_id === liveDraftId} lang={lang} onConfirm={onConfirm} onCancel={onCancel} />
+      )}
+      {r.data.balance && (
+        <div className="mt-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3" data-testid="balance-card">
+          <p className="eyebrow">{t.availableBalance}</p>
+          <p className="text-2xl font-semibold text-navy-900">
+            <Money v={r.data.balance.available_balance} c={r.data.balance.currency} />
+          </p>
+          <p className="text-[11px] text-slate-500">
+            {t.wallet} {r.data.balance.wallet_balance} · {t.holds} {r.data.balance.pending_holds} · {t.asOf} {r.data.balance.as_of}
+          </p>
+        </div>
+      )}
+      {r.data.transactions && (
+        <ul className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white text-xs" data-testid="transaction-list">
+          {r.data.transactions.transactions.map((t) => (
+            <li key={t.transaction_id} className="flex justify-between gap-3 px-3 py-1.5">
+              <span className="min-w-0 truncate">
+                <span className="text-slate-500">{t.date}</span> {t.description}
+              </span>
+              <span className={`shrink-0 tabular-nums ${t.direction === "credit" ? "text-teal-700" : "text-navy-900"}`}>
+                {t.direction === "credit" ? "+" : "−"}
+                {t.amount}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {r.screen && <p className="mt-1 text-[11px] text-slate-500">Navigation: {r.screen} screen (Assignment 1 behaviour)</p>}
+    </div>
+  );
+}
+
+export function AgentView() {
+  const [config, setConfig] = useState<AgentConfig | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [customer, setCustomer] = useState("CUST-001");
+  const [token, setToken] = useState<string | null>(null);
+  const [mode, setMode] = useState<AgentMode>("HYBRID_ALWAYS_LLM");
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [liveDraftId, setLiveDraftId] = useState<string | null>(null);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [showTech, setShowTech] = useState(true);
+  const [trace, setTrace] = useState<AgentTrace | null>(null);
+  const [pinFor, setPinFor] = useState<Draft | null>(null);
+  const [pinError, setPinError] = useState<string | null>(null);
+  const [lang, setLang] = useState<UiLang>("en"); // conversation language: follows the latest assistant reply
+  const [sampleGroup, setSampleGroup] = useState(AGENT_SAMPLE_GROUPS[0].id);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    api
+      .agentConfig()
+      .then((c) => {
+        setConfig(c);
+        setMode(c.default_mode);
+      })
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Agent unavailable"));
+  }, []);
+
+  useEffect(() => {
+    setToken(null);
+    api
+      .agentSignIn(customer)
+      .then((s) => setToken(s.session_token))
+      .catch((e: unknown) => setError(e instanceof ApiError ? e.message : "Sign-in failed"));
+    setEntries([]);
+    setConversationId(null);
+    setLiveDraftId(null);
+    setTrace(null);
+    setLang("en");
+  }, [customer]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [entries]);
+
+  const send = useCallback(
+    async (text: string, selected?: { id: string; name: string }) => {
+      if (!token || !text.trim()) return;
+      setBusy(true);
+      setError(null);
+      setEntries((e) => [...e, { kind: "user", text }]);
+      setInput("");
+      try {
+        const r = await api.agentMessage(token, { text, conversation_id: conversationId, mode, selected_contact_id: selected?.id ?? null });
+        setConversationId(r.conversation_id);
+        setTrace(r.trace);
+        setLang(uiLang(r.response.language));
+        const d = r.response.data.draft;
+        if (d) setLiveDraftId(d.draft_id);
+        else if (r.conversation_state && !("draft" in r.conversation_state)) setLiveDraftId(null);
+        setEntries((e) => [...e, { kind: "assistant", result: r }]);
+      } catch (e) {
+        setError(e instanceof ApiError ? e.message : "The assistant did not answer");
+      } finally {
+        setBusy(false);
+      }
+    },
+    [token, conversationId, mode],
+  );
+
+  const confirm = async (d: Draft) => {
+    if (!token) return;
+    try {
+      await api.agentConfirm(token, d.draft_id, d.version);
+      setPinError(null);
+      setPinFor(d);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Could not confirm");
+    }
+  };
+
+  const authorize = async (pin: string) => {
+    if (!token || !pinFor) return;
+    try {
+      const receipt = await api.agentAuthorize(token, pinFor.draft_id, pin, conversationId);
+      setPinFor(null);
+      setLiveDraftId(null);
+      setEntries((e) => [...e, { kind: "receipt", receipt, lang }]);
+    } catch (e) {
+      setPinError(e instanceof ApiError ? localiseError(lang, e.code, e.message) : "Authorisation failed");
+    }
+  };
+
+  const cancel = async (d: Draft) => {
+    if (!token) return;
+    try {
+      await api.agentCancel(token, d.draft_id, conversationId);
+      setLiveDraftId(null);
+      setEntries((e) => [...e, { kind: "notice", text: UI[lang].cancelled }]);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Could not cancel");
+    }
+  };
+
+  const reset = async () => {
+    await api.agentReset();
+    setEntries([]);
+    setConversationId(null);
+    setLiveDraftId(null);
+    setTrace(null);
+    setLang("en");
+    if (config) {
+      const s = await api.agentSignIn(customer);
+      setToken(s.session_token);
+    }
+  };
+
+  const demoPin = config?.customers.find((c) => c.customer_id === customer)?.simulated_demo_pin ?? "";
+  const provider = config?.provider;
+
+  return (
+    <div className={`flex flex-col gap-6 ${showTech ? "lg:grid lg:grid-cols-12 lg:items-start" : ""}`}>
+      <div className={`flex min-w-0 flex-col gap-4 ${showTech ? "lg:col-span-7" : ""}`}>
+        <section className="card p-4 sm:p-5" aria-label="Agent controls">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="agent-customer" className="eyebrow">
+                Signed-in customer (simulated)
+              </label>
+              <select id="agent-customer" value={customer} onChange={(e) => setCustomer(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm">
+                {(config?.customers ?? [{ customer_id: "CUST-001", name: "Litia Naivalu", simulated_demo_pin: "" }]).map((c) => (
+                  <option key={c.customer_id} value={c.customer_id}>
+                    {c.name} ({c.customer_id})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="agent-mode" className="eyebrow">
+                Execution mode
+              </label>
+              <select id="agent-mode" value={mode} onChange={(e) => setMode(e.target.value as AgentMode)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm">
+                {(config?.modes ?? (Object.keys(MODE_LABEL) as AgentMode[])).map((m) => (
+                  <option key={m} value={m}>
+                    {MODE_LABEL[m]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+            <span className={`rounded-full px-2.5 py-1 font-medium ring-1 ${provider?.mock ? "bg-amber-50 text-amber-800 ring-amber-600/30" : "bg-teal-50 text-teal-800 ring-teal-600/25"}`} data-testid="provider-badge">
+              {config?.provider_error
+                ? `LLM provider not configured: ${config.provider_error}`
+                : provider
+                  ? `${provider.provider} / ${provider.model}${provider.mock ? " (mock: scripted, not an LLM)" : ""}`
+                  : "provider loading…"}
+            </span>
+            <span className="text-slate-500">Mock Sole backend · synthetic data · today {config?.business_date}</span>
+            <span className="flex-1" />
+            <button type="button" onClick={() => { setEntries([]); setConversationId(null); setLiveDraftId(null); setTrace(null); setLang("en"); }} className="rounded-lg border border-slate-300 px-2.5 py-1 font-medium">
+              New conversation
+            </button>
+            <button type="button" onClick={() => void reset()} className="rounded-lg border border-slate-300 px-2.5 py-1 font-medium">
+              Reset demo data
+            </button>
+            <button type="button" aria-pressed={showTech} onClick={() => setShowTech((s) => !s)} className="rounded-lg border border-slate-300 px-2.5 py-1 font-medium">
+              {showTech ? "Hide" : "Show"} technical panel
+            </button>
+          </div>
+        </section>
+
+        <section aria-labelledby="chat-title" className="card flex flex-col p-4 sm:p-5">
+          <h2 id="chat-title" className="card-title text-lg">
+            Sole Assistant
+          </h2>
+          <div className="mt-3 flex min-h-[16rem] flex-col gap-3 overflow-y-auto" aria-live="polite" data-testid="chat-log">
+            {entries.length === 0 && <p className="text-sm text-slate-500">Ask about your balance, transactions or bills, or send money to a saved contact.</p>}
+            {entries.map((e, i) =>
+              e.kind === "user" ? (
+                <div key={i} className="max-w-[80%] self-end rounded-2xl rounded-tr-sm bg-navy-900 px-4 py-2.5 text-sm text-white" data-testid="user-message">
+                  {e.text}
+                </div>
+              ) : e.kind === "assistant" ? (
+                <div key={i} className="flex flex-col" onClick={() => setTrace(e.result.trace)}>
+                  <AssistantBubble
+                    r={e.result.response}
+                    liveDraftId={liveDraftId}
+                    onPick={(id, name) => void send(name, { id, name })}
+                    onChoose={(label) => void send(label)}
+                    onConfirm={(d) => void confirm(d)}
+                    onCancel={(d) => void cancel(d)}
+                  />
+                </div>
+              ) : e.kind === "receipt" ? (
+                <div key={i} className="max-w-[85%] self-start rounded-xl border border-teal-300 bg-teal-50 p-4 text-sm" data-testid="receipt" lang={e.lang}>
+                  <p className="eyebrow">
+                    {UI[e.lang].receipt}
+                    {e.receipt.duplicate_request ? ` · ${UI[e.lang].duplicate}` : ""}
+                  </p>
+                  <p className="mt-1 font-semibold text-navy-900">
+                    <Money v={e.receipt.total} c={e.receipt.currency} /> {UI[e.lang].to} {e.receipt.recipient_name}
+                  </p>
+                  <p className="text-xs text-slate-600">
+                    {UI[e.lang].amount} {e.receipt.amount} + {UI[e.lang].feeShort} {e.receipt.fee} · {e.receipt.receipt_id} · {UI[e.lang].newBalance}{" "}
+                    {e.receipt.new_available_balance}
+                  </p>
+                </div>
+              ) : (
+                <p key={i} className="self-center text-xs text-slate-500">
+                  {e.text}
+                </p>
+              ),
+            )}
+            {busy && <p className="self-start text-xs text-slate-500">Thinking…</p>}
+            <div ref={endRef} />
+          </div>
+          {error && (
+            <p role="alert" className="mt-3 rounded-lg bg-red-50 p-2 text-sm text-red-800">
+              {error}
+            </p>
+          )}
+          <form
+            className="mt-3 flex gap-2"
+            onSubmit={(ev) => {
+              ev.preventDefault();
+              void send(input);
+            }}
+          >
+            <label htmlFor="agent-input" className="sr-only">
+              Message to the assistant
+            </label>
+            <input id="agent-input" value={input} maxLength={500} onChange={(e) => setInput(e.target.value)} placeholder="e.g. Send $50 to Mere" className="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm" />
+            <button type="submit" disabled={busy || !token || !input.trim()} className="rounded-xl bg-navy-900 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+              Send
+            </button>
+          </form>
+          <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Sample command languages">
+            {AGENT_SAMPLE_GROUPS.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                role="tab"
+                aria-selected={sampleGroup === g.id}
+                onClick={() => setSampleGroup(g.id)}
+                className={`rounded-lg px-2.5 py-1 text-xs font-medium ${sampleGroup === g.id ? "bg-navy-900 text-white" : "border border-slate-300 text-slate-700"}`}
+              >
+                {g.label}
+              </button>
+            ))}
+          </div>
+          {(() => {
+            const g = AGENT_SAMPLE_GROUPS.find((x) => x.id === sampleGroup) ?? AGENT_SAMPLE_GROUPS[0];
+            return (
+              <>
+                <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Sample commands" role="tabpanel">
+                  {g.commands.map((s) => (
+                    <button key={`${g.id}-${s.id}`} type="button" title={s.topic} disabled={busy || !token} onClick={() => void send(s.text)} className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700 hover:bg-slate-200 disabled:opacity-60">
+                      <span className="font-semibold text-slate-500">{s.id}</span> {s.text}
+                    </button>
+                  ))}
+                </div>
+                {g.review === "pending" && <p className="mt-1 text-[11px] text-amber-700">iTaukei wording pending fluent-speaker review.</p>}
+              </>
+            );
+          })()}
+          <p className="mt-2 text-[11px] text-slate-500">
+            Prototype: synthetic data and a mock Sole backend. Payments need the confirmation screen and a simulated PIN; the assistant can only prepare drafts.
+          </p>
+        </section>
+      </div>
+      {showTech && (
+        <aside className="min-w-0 lg:sticky lg:top-6 lg:col-span-5">
+          <TechnicalPanel trace={trace} />
+        </aside>
+      )}
+      {pinFor && <PinDialog demoPin={demoPin} lang={lang} error={pinError} onSubmit={(p) => void authorize(p)} onClose={() => setPinFor(null)} />}
+    </div>
+  );
+}

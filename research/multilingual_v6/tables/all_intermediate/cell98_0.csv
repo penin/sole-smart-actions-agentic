@@ -1,0 +1,9 @@
+Model,Threshold (raw),"Validation value / 1,000 (raw)",Temperature,Threshold,Routed correctly,Fallback,Wrong workflow,Wrong money workflow,Unsupported accepted,"Validation value / 1,000",Latency (ms)
+Always predict 'TRANSFER_MONEY',0.0,"$-4,426.2",1.0,0.0,12.5%,0.0%,87.5%,87.5%,100.0%,"$-4,426.2",0.0
+Keyword rule,0.0,$-131.0,1.0,0.0,73.5%,22.4%,4.2%,2.9%,38.4%,$-131.0,0.02
+Bag of words + LogReg,0.925,$56.5,0.72,0.981,82.8%,17.2%,0.0%,0.0%,4.0%,$56.8,7.93
+TF-IDF + LogReg,0.49,$40.0,0.27,0.989,73.8%,26.2%,0.0%,0.0%,8.4%,$41.3,8.15
+Transformer (from scratch),0.998,$60.9,1.57,0.974,94.2%,5.8%,0.0%,0.0%,23.6%,$61.3,48.67
+Fine-tuned DistilBERT,0.998,$55.8,1.1,0.995,82.6%,17.4%,0.0%,0.0%,5.8%,$56.7,5.79
+Fine-tuned XLM-RoBERTa,0.998,$64.2,0.27,1.0,97.5%,2.5%,0.0%,0.0%,40.2%,$51.5,11.71
+Fine-tuned Goldfish Fijian,0.996,$70.0,1.46,0.976,88.5%,11.5%,0.0%,0.0%,8.0%,$69.4,12.26

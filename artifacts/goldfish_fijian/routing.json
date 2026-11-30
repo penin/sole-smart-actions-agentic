@@ -1,0 +1,29 @@
+{
+  "model": "Fine-tuned Goldfish Fijian",
+  "classes": [
+    "TRANSFER_MONEY",
+    "CHECK_BALANCE",
+    "VIEW_TRANSACTIONS",
+    "WITHDRAW_MONEY",
+    "BILL_PAY",
+    "HELP_SUPPORT",
+    "MANAGE_CONTACTS",
+    "VIEW_GROUP"
+  ],
+  "money_moving": [
+    "TRANSFER_MONEY",
+    "WITHDRAW_MONEY",
+    "BILL_PAY"
+  ],
+  "temperature": 1.460451550747566,
+  "open_threshold": 0.988,
+  "menu_threshold": 0.36,
+  "menu_size": 3,
+  "max_tokens": 40,
+  "languages": [
+    "English",
+    "Fijian",
+    "Mixed"
+  ],
+  "pretrained": "goldfish-models/fij_latn_full"
+}

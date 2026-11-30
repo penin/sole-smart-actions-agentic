@@ -1,0 +1,6 @@
+split,train,validation,test,evaluation_only,Total
+language,Unnamed: 1_level_1,Unnamed: 2_level_1,Unnamed: 3_level_1,Unnamed: 4_level_1,Unnamed: 5_level_1
+English,1920,240,240,300,2700
+Fijian,1920,240,240,300,2700
+Mixed,1920,240,240,300,2700
+Total,5760,720,720,900,8100

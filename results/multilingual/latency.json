@@ -1,0 +1,81 @@
+{
+  "device_gpu": "NVIDIA GeForce RTX 4080 Laptop GPU",
+  "language_detection": {
+    "n": 1170,
+    "mean_ms": 0.007318632685157479,
+    "p50_ms": 0.006399990525096655,
+    "p95_ms": 0.008800008799880743
+  },
+  "tfidf": {
+    "n": 100,
+    "mean_ms": 1.5785429999232292,
+    "p50_ms": 1.5608999819960445,
+    "p95_ms": 1.8772449751850218,
+    "load_seconds": 0.07790370000293478
+  },
+  "goldfish": [
+    {
+      "device": "cuda",
+      "dtype": "float32",
+      "load_seconds": 2.5727444000076503,
+      "load_note": "first load in the process (includes CUDA initialisation)",
+      "n_parameters": 124776960,
+      "model_memory_mb": 476.5,
+      "n": 100,
+      "mean_ms": 11.473344000405632,
+      "p50_ms": 11.443850002251565,
+      "p95_ms": 12.519540020730346
+    },
+    {
+      "device": "cuda",
+      "dtype": "float16",
+      "load_seconds": 0.5739988000132143,
+      "load_note": "files already in the OS cache (second load)",
+      "model_memory_mb": 253.0,
+      "n": 100,
+      "mean_ms": 12.57512100157328,
+      "p50_ms": 11.951799999224022,
+      "p95_ms": 15.950404966133638
+    },
+    {
+      "device": "cpu",
+      "dtype": "float32",
+      "load_seconds": 0.5316785000031814,
+      "load_note": "files already in the OS cache (second load)",
+      "model_memory_mb": null,
+      "n": 50,
+      "mean_ms": 28.7402260012459,
+      "p50_ms": 28.372850007144734,
+      "p95_ms": 33.34931000135839
+    }
+  ],
+  "router_end_to_end_warm": {
+    "n": 100,
+    "mean_ms": 11.202726002084091,
+    "p50_ms": 12.09514998481609,
+    "p95_ms": 18.435319993295707
+  },
+  "memory": {
+    "process_rss_mb_at_start": 620.8,
+    "process_rss_mb_before_goldfish": 633.7,
+    "process_rss_mb_after_goldfish_load": 1399.3
+  },
+  "precision_agreement": [
+    {
+      "variant": "cuda/float16",
+      "vs": "cuda/float32",
+      "max_abs_probability_difference": 0.0017964839935302734,
+      "top_intent_disagreements": 1,
+      "gate_action_disagreements": 0,
+      "n": 1170
+    },
+    {
+      "variant": "cpu/float32",
+      "vs": "cuda/float32",
+      "max_abs_probability_difference": 1.2516975402832031e-06,
+      "top_intent_disagreements": 0,
+      "gate_action_disagreements": 0,
+      "n": 1170
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Mock Sole backend (synthetic data only; never connected to a production system).
+# Fees and limits are ILLUSTRATIVE planning values, not Sole's verified production schedule.
+
+business_date: "2026-11-20"        # the mock clock's "today" (a Friday), so "this month" / "last Tuesday" are reproducible
+currency: FJD
+fees:                               # per transaction, in FJD
+  transfer: "0.25"
+  bill_payment: "0.00"
+limits:                             # per customer, in FJD
+  per_transfer: "1000.00"
+  daily_transfers: "2000.00"
+  per_bill_payment: "2000.00"
+draft_ttl_seconds: 600              # a prepared draft expires after 10 minutes
+simulated_pin_note: >-
+  Demo only: each synthetic customer has a SIMULATED 4-digit PIN shown on the demo screen. It is not a credential,
+  is never sent to the language model, and real authorisation would happen inside the official Sole app.

@@ -1,0 +1,7 @@
+Model,Test accuracy,Test macro F1,Correct after gate,Wrong money flow,Annual value
+Always predict 'TRANSFER_MONEY',0.125,0.028,12.5%,87.5%,"$-8,077,906"
+Keyword rule,0.733,0.77,73.3%,8.8%,"$-806,574"
+Bag of words + LogReg,0.904,0.906,76.2%,0.0%,"$86,231"
+TF-IDF + LogReg,0.9,0.902,74.2%,0.0%,"$96,307"
+Transformer (from scratch),0.963,0.962,89.6%,0.0%,"$131,856"
+Fine-tuned DistilBERT,0.992,0.992,94.2%,0.0%,"$138,928"

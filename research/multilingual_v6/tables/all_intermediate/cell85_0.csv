@@ -1,0 +1,10 @@
+Strategy,Learning rate,Epochs tried,Best epoch,Parameters,Trainable parameters,Training time (s),Train accuracy,Validation accuracy,Validation log loss
+Full model,2e-05,6,3,124776960,124776960,358,1.0,0.967,0.102
+Full model,3e-05,6,4,124776960,124776960,358,1.0,0.96,0.141
+Full model,5e-05,6,5,124776960,124776960,391,1.0,0.957,0.162
+Top 2 blocks,0.0001,6,6,124776960,14183424,200,1.0,0.953,0.224
+Top 2 blocks,2e-05,6,3,124776960,14183424,167,0.998,0.946,0.22
+Top 2 blocks,5e-05,6,3,124776960,14183424,150,0.999,0.938,0.279
+Frozen backbone,0.003,10,10,124776960,7680,243,0.978,0.886,0.402
+Frozen backbone,0.001,10,10,124776960,7680,260,0.944,0.872,0.566
+Frozen backbone,0.0003,10,8,124776960,7680,278,0.856,0.831,0.988

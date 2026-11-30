@@ -1,0 +1,11 @@
+Variant,N-grams,Min. frequency,lambda,Features,Train accuracy,Validation accuracy,Validation log loss
+raw term frequency,words + pairs,1,4.0,4042,0.998,0.972,0.573
+log term frequency,words + pairs,1,4.0,4042,0.997,0.972,0.576
+raw term frequency,words + pairs,1,2.0,4042,1.0,0.969,0.404
+log term frequency,words + pairs,1,2.0,4042,1.0,0.968,0.407
+raw term frequency,words + pairs,1,8.0,4042,0.997,0.968,0.808
+log term frequency,words + pairs,1,8.0,4042,0.997,0.967,0.811
+raw term frequency,words + pairs,2,0.125,2690,1.0,0.965,0.146
+log term frequency,words + pairs,1,0.25,4042,1.0,0.965,0.172
+raw term frequency,words + pairs,1,0.5,4042,1.0,0.965,0.218
+raw term frequency,words + pairs,1,1.0,4042,1.0,0.965,0.292
