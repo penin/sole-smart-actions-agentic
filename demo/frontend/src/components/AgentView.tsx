@@ -2,8 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import samples from "../data/agentSamples.json";
 import { api, ApiError } from "../lib/api";
 import { localiseError, UI, uiLang, type UiLang } from "../lib/i18n";
-import type { AgentConfig, AgentMode, AgentResponse, AgentTrace, AgentTurnResult, Draft, Receipt } from "../types";
+import type { AudioRecorder, RecordingSupport } from "../lib/recorder";
+import { useVoiceInput, type Transcriber, type VoiceResult } from "../lib/useVoiceInput";
+import type { AgentConfig, AgentMode, AgentResponse, AgentTrace, AgentTurnResult, AsrStatus, Draft, Receipt, VoiceMeta } from "../types";
 import { TechnicalPanel } from "./TechnicalPanel";
+import { MicButton, VoiceStatus } from "./VoiceInput";
 
 const MODE_LABEL: Record<AgentMode, string> = {
   PREDICTIVE_ONLY: "Predictive only (no LLM)",
@@ -15,6 +18,8 @@ const MODE_LABEL: Record<AgentMode, string> = {
 type SampleGroup = { id: string; label: string; review: string; commands: { id: string; topic: string; text: string }[] };
 export const AGENT_SAMPLE_GROUPS: SampleGroup[] = samples.groups;
 export const AGENT_SAMPLES = AGENT_SAMPLE_GROUPS[0].commands;
+
+const NONE_OF_THESE = "__none_of_these__";
 
 type Entry =
   | { kind: "user"; text: string }
@@ -185,6 +190,13 @@ function AssistantBubble({
               </button>
             </li>
           ))}
+          {r.data.options.some((o) => o.suggested) && (
+            <li>
+              <button type="button" onClick={() => onPick(NONE_OF_THESE, t.noneOfThese)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50" data-testid="none-of-these">
+                {t.noneOfThese}
+              </button>
+            </li>
+          )}
         </ol>
       )}
       {r.data.choices && (
@@ -230,7 +242,14 @@ function AssistantBubble({
   );
 }
 
-export function AgentView() {
+// Test seams for voice input (the defaults use the real microphone and the Sole backend).
+export interface VoiceTestHooks {
+  transcriber?: Transcriber;
+  recordingSupport?: RecordingSupport;
+  recorderFactory?: (s: RecordingSupport) => AudioRecorder;
+}
+
+export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } = {}) {
   const [config, setConfig] = useState<AgentConfig | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [customer, setCustomer] = useState("CUST-001");
@@ -247,6 +266,82 @@ export function AgentView() {
   const [pinError, setPinError] = useState<string | null>(null);
   const [lang, setLang] = useState<UiLang>("en"); // conversation language: follows the latest assistant reply
   const [sampleGroup, setSampleGroup] = useState(AGENT_SAMPLE_GROUPS[0].id);
+  // ---------------------------------------------------------------- voice input (self-hosted faster-whisper speech recognition)
+  // The recording is transcribed by Sole's own ASR service; the text only fills the textbox (editable). Nothing is
+  // submitted automatically, and recording stops while the PIN dialog is open.
+  const [asr, setAsr] = useState<AsrStatus | null>(null);
+  const [speechLang, setSpeechLang] = useState("en");
+  const [voiceMeta, setVoiceMeta] = useState<VoiceMeta | null>(null);
+  const [pending, setPending] = useState<VoiceResult | null>(null);
+  const [redacted, setRedacted] = useState(false);
+  const inputRef = useRef(input);
+  inputRef.current = input;
+  const tokenRef = useRef(token);
+  tokenRef.current = token;
+  const transcriber: Transcriber = useCallback(
+    (audio, mime, l, capture) => {
+      if (voiceHooks.transcriber) return voiceHooks.transcriber(audio, mime, l, capture);
+      if (!tokenRef.current) return Promise.reject(new ApiError("Not signed in", 401));
+      return api.asrTranscribe(tokenRef.current, audio, mime, l, capture);
+    },
+    [voiceHooks.transcriber],
+  );
+  const onVoiceResult = useCallback((r: VoiceResult) => {
+    setRedacted(r.redacted);
+    if (inputRef.current.trim()) {
+      setPending(r); // never silently overwrite what the customer typed: ask first
+    } else {
+      setInput(r.text);
+      setVoiceMeta(r.meta);
+    }
+  }, []);
+  const voice = useVoiceInput({
+    transcribe: transcriber,
+    onResult: onVoiceResult,
+    maxSeconds: asr?.max_audio_seconds ?? 20,
+    lang: speechLang || null,
+    disabled: pinFor !== null,
+    support: voiceHooks.recordingSupport,
+    recorderFactory: voiceHooks.recorderFactory,
+  });
+  const voiceAvailable = voice.support.supported && !!asr?.enabled;
+  // Whisper language modes offered by the service: "en" (default) and "auto" (detection; experimental for iTaukei and
+  // mixed speech, which Whisper does not officially support). No Fijian language code exists, so none is offered.
+  const languageModes = asr?.service?.language_modes ?? [];
+  const resetVoice = voice.reset;
+  useEffect(() => {
+    resetVoice(); // switching customer stops any recording
+    setPending(null);
+    setVoiceMeta(null);
+  }, [customer, resetVoice]);
+  useEffect(() => {
+    api
+      .asrStatus()
+      .then(setAsr)
+      .catch(() => setAsr(null));
+  }, []);
+  const startVoice = async () => {
+    setRedacted(false);
+    setPending(null);
+    let st = asr;
+    if (!st?.ready) {
+      try {
+        st = await api.asrStatus(); // the ASR service may have finished loading since the page opened
+        setAsr(st);
+      } catch {
+        st = null;
+      }
+    }
+    if (voice.support.supported && (!st || !st.enabled || !st.ready)) return voice.fail("asr-unavailable");
+    void voice.start();
+  };
+  const choosePending = (c: "replace" | "append" | "discard") => {
+    if (pending && c !== "discard") {
+      setInput(c === "replace" ? pending.text : `${inputRef.current.trimEnd()} ${pending.text}`);
+      setVoiceMeta(pending.meta);
+    }
+    setPending(null);
+  };
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -279,12 +374,23 @@ export function AgentView() {
   const send = useCallback(
     async (text: string, selected?: { id: string; name: string }) => {
       if (!token || !text.trim()) return;
+      voice.reset(); // a recording in progress is discarded; only the submitted text is used
+      const meta = selected ? null : voiceMeta;
+      setVoiceMeta(null);
+      setPending(null);
       setBusy(true);
       setError(null);
       setEntries((e) => [...e, { kind: "user", text }]);
       setInput("");
       try {
-        const r = await api.agentMessage(token, { text, conversation_id: conversationId, mode, selected_contact_id: selected?.id ?? null });
+        const r = await api.agentMessage(token, {
+          text,
+          conversation_id: conversationId,
+          mode,
+          selected_contact_id: selected && selected.id !== NONE_OF_THESE ? selected.id : null,
+          none_of_these: selected?.id === NONE_OF_THESE || undefined,
+          input_meta: meta ? { ...meta, edited: (meta.raw_transcript ?? "").trim() !== text.trim() } : null,
+        });
         setConversationId(r.conversation_id);
         setTrace(r.trace);
         setLang(uiLang(r.response.language));
@@ -298,7 +404,7 @@ export function AgentView() {
         setBusy(false);
       }
     },
-    [token, conversationId, mode],
+    [token, conversationId, mode, voice.reset, voiceMeta],
   );
 
   const confirm = async (d: Draft) => {
@@ -464,10 +570,29 @@ export function AgentView() {
               Message to the assistant
             </label>
             <input id="agent-input" value={input} maxLength={500} onChange={(e) => setInput(e.target.value)} placeholder="e.g. Send $50 to Mere" className="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm" />
+            <MicButton state={voice.state} available={voiceAvailable} disabled={busy || !token || pinFor !== null} lang={lang} onStart={() => void startVoice()} onStop={voice.stop} />
             <button type="submit" disabled={busy || !token || !input.trim()} className="rounded-xl bg-navy-900 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
               Send
             </button>
           </form>
+          <VoiceStatus
+            state={voice.state}
+            error={voice.error}
+            elapsed={voice.elapsed}
+            maxSeconds={voice.maxSeconds}
+            redacted={redacted}
+            pendingChoice={pending !== null}
+            lang={lang}
+            languages={
+              languageModes.length > 1
+                ? languageModes.map((c) => ({ code: c, label: c === "auto" ? UI[lang].voiceLangAuto : c === "en" ? UI[lang].voiceLangEnglish : c }))
+                : []
+            }
+            speechLang={speechLang}
+            onSpeechLang={setSpeechLang}
+            onCancel={voice.cancel}
+            onChoice={choosePending}
+          />
           <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Sample command languages">
             {AGENT_SAMPLE_GROUPS.map((g) => (
               <button

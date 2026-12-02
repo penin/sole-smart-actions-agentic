@@ -1,0 +1,86 @@
+[
+ {
+  "file": "6930-75918-0000.flac",
+  "reference": "concord returned to its place amidst the tents",
+  "speaker": 6930,
+  "seconds": 3.505,
+  "asr_lang": "eng_Latn"
+ },
+ {
+  "file": "6930-75918-0002.flac",
+  "reference": "congratulations were poured in upon the princess everywhere during her journey",
+  "speaker": 6930,
+  "seconds": 5.025,
+  "asr_lang": "eng_Latn"
+ },
+ {
+  "file": "6930-75918-0006.flac",
+  "reference": "this has indeed been a harassing day continued the young man his eyes fixed upon his friend",
+  "speaker": 6930,
+  "seconds": 5.85,
+  "asr_lang": "eng_Latn"
+ },
+ {
+  "file": "6930-75918-0007.flac",
+  "reference": "you will be frank with me i always am",
+  "speaker": 6930,
+  "seconds": 3.315,
+  "asr_lang": "eng_Latn"
+ },
+ {
+  "file": "5142-33396-0002.flac",
+  "reference": "two hundred warriors feasted in his hall and followed him to battle",
+  "speaker": 5142,
+  "seconds": 3.67,
+  "asr_lang": "eng_Latn"
+ },
+ {
+  "file": "5142-33396-0003.flac",
+  "reference": "the rest of you off a viking he had three ships",
+  "speaker": 5142,
+  "seconds": 3.47,
+  "asr_lang": "eng_Latn"
+ },
+ {
+  "file": "5142-33396-0004.flac",
+  "reference": "these he gave to three of my brothers",
+  "speaker": 5142,
+  "seconds": 2.215,
+  "asr_lang": "eng_Latn"
+ },
+ {
+  "file": "5142-33396-0005.flac",
+  "reference": "but i stayed that spring and built me a boat",
+  "speaker": 5142,
+  "seconds": 2.225,
+  "asr_lang": "eng_Latn"
+ },
+ {
+  "file": "1188-133604-0029.flac",
+  "reference": "only there are two sorts of cloud and fire",
+  "speaker": 1188,
+  "seconds": 3.705,
+  "asr_lang": "eng_Latn"
+ },
+ {
+  "file": "1188-133604-0030.flac",
+  "reference": "he knows them both",
+  "speaker": 1188,
+  "seconds": 1.915,
+  "asr_lang": "eng_Latn"
+ },
+ {
+  "file": "1188-133604-0031.flac",
+  "reference": "there's one and there's another the dudley and the flint",
+  "speaker": 1188,
+  "seconds": 4.25,
+  "asr_lang": "eng_Latn"
+ },
+ {
+  "file": "1188-133604-0033.flac",
+  "reference": "every plant in the grass is set formally grows perfectly and may be realized completely",
+  "speaker": 1188,
+  "seconds": 6.625,
+  "asr_lang": "eng_Latn"
+ }
+]

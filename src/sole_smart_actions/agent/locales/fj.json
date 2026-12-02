@@ -47,5 +47,7 @@
   "period_day": "{weekday} {day} {month}",
   "period_month": "{month} {year}",
   "weekdays": "Moniti,Tusiti,Vukelulu,Lotulevu,Vakaraubuka,Vakarauwai,Sigatabu",
-  "months": "Janueri,Feperueri,Maji,Epereli,Me,Jiune,Jiulai,Okosita,Seviteba,Okotova,Noveba,Tiseba"
+  "months": "Janueri,Feperueri,Maji,Epereli,Me,Jiune,Jiulai,Okosita,Seviteba,Okotova,Noveba,Tiseba",
+  "contact_suggestion": "Au sega ni kunea na \"{name}\" ena nomu lisi ni kontaki. Se o dua vei ira oqo? Kevaka e sega, digitaka na Sega ni dua vei ira.",
+  "contact_suggestion_amount": "Au sega ni kunea na \"{name}\" ena nomu lisi ni kontaki. Se o dua vei ira oqo me vakauta vua na {amount}? Kevaka e sega, digitaka na Sega ni dua vei ira."
 }

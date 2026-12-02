@@ -26,12 +26,44 @@ class SignIn(BaseModel):
     customer_id: str = Field(..., max_length=20)
 
 
+class VoiceMeta(BaseModel):
+    """How a command was entered (diagnostics only). No audio; the transcript the customer saw, nothing else."""
+    model_config = {"extra": "forbid"}
+    method: Literal["typed", "voice"] = "typed"
+    asr_provider: str | None = Field(None, max_length=40)
+    asr_model: str | None = Field(None, max_length=60)
+    asr_device: str | None = Field(None, max_length=20)
+    language_mode: str | None = Field(None, max_length=60)
+    raw_transcript: str | None = Field(None, max_length=500)
+    edited: bool | None = None
+    audio_duration_s: float | None = Field(None, ge=0, le=120)
+    audio_format: str | None = Field(None, max_length=60)
+    timings_ms: dict[str, float] | None = None
+    real_time_factor: float | None = Field(None, ge=0)
+    compute_type: str | None = Field(None, max_length=20)
+    detected_language: str | None = Field(None, max_length=10)
+    language_probability: float | None = Field(None, ge=0, le=1)
+    avg_logprob: float | None = Field(None, le=0)                 # model score, not a calibrated confidence
+    no_speech_prob: float | None = Field(None, ge=0, le=1)
+    prompt_used: bool | None = None
+    quiet_audio: bool | None = None
+
+    @field_validator("timings_ms")
+    @classmethod
+    def small(cls, v):
+        if v is not None and (len(v) > 12 or any(len(k) > 30 for k in v)):
+            raise ValueError("too many timing fields")
+        return v
+
+
 class Turn(BaseModel):
     text: str = Field(..., max_length=500)
     conversation_id: str | None = Field(None, max_length=40)
     mode: Mode | None = None
     language: Literal["auto", "en", "fj", "mixed"] = "auto"
     selected_contact_id: str | None = Field(None, max_length=20)
+    none_of_these: bool = False                      # the customer rejected every offered contact
+    input_meta: VoiceMeta | None = None              # typed or voice (diagnostics only)
 
     @field_validator("text")
     @classmethod
@@ -98,10 +130,12 @@ def sign_in(body: SignIn, request: Request):
 def message(body: Turn, request: Request, x_session: str | None = Header(None)):
     a = _assistant(request)
     cid = _customer(x_session)
-    selection = {"contact_id": body.selected_contact_id} if body.selected_contact_id else None
+    selection = ({"contact_id": body.selected_contact_id} if body.selected_contact_id
+                 else {"none_of_these": True} if body.none_of_these else None)
     try:
         return a.handle(cid, body.text, conversation_id=body.conversation_id, mode=body.mode, language=body.language,
-                        selection=selection, session_id=x_session[:8])
+                        selection=selection, session_id=x_session[:8],
+                        input_meta=body.input_meta.model_dump() if body.input_meta else None)
     except SoleError as exc:
         raise HTTPException(400, exc.to_dict())
     except ValueError as exc:

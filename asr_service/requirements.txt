@@ -1,0 +1,12 @@
+# Speech recognition service ONLY (isolated venv: .venv-asr). Never install these into the main application.
+# Verified on Windows 11, Python 3.13, RTX 4080 Laptop (driver 566.26) on 2026-12-02.
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+# PyAV 16+ removed the open(metadata_errors=...) argument that faster-whisper 1.2.1 uses.
+av>=11,<16
+# CUDA 12 runtime libraries as pip packages (no system CUDA/cuDNN install). Not needed for CPU-only inference.
+nvidia-cublas-cu12; platform_system != "Darwin"
+nvidia-cudnn-cu12; platform_system != "Darwin"
+fastapi>=0.110
+uvicorn>=0.29
+numpy

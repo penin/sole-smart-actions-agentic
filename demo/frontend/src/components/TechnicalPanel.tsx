@@ -55,7 +55,33 @@ export function TechnicalPanel({ trace }: { trace: AgentTrace | null }) {
       </h2>
       <p className="mt-0.5 text-[11px] text-slate-500">Observable steps and decision summaries only (no hidden model reasoning).</p>
       <dl className="mt-3">
-        <Row label="Input">“{trace.original_input}”</Row>
+        <Row label="Input" testid="tech-input">
+          “{trace.original_input}”
+          {trace.input?.method === "voice" ? (
+            <span className="block text-[11px] text-slate-600">
+              <span className="font-semibold">voice</span> · {trace.input.asr_provider} / {trace.input.asr_model} ({trace.input.asr_device}) ·
+              {trace.input.compute_type ? ` ${trace.input.compute_type} ·` : ""} language {trace.input.language_mode ?? "–"}
+              {trace.input.detected_language ? ` (detected ${trace.input.detected_language}${trace.input.language_probability != null ? `, p=${trace.input.language_probability}` : ""})` : ""}
+              {" · "}contextual prompt {trace.input.prompt_used ? "on (customer's contact names)" : "off"}
+              {trace.input.quiet_audio ? " · very quiet recording" : ""}
+              <span className="block text-slate-500">
+                model scores (not calibrated confidence): avg log-prob {trace.input.avg_logprob ?? "–"} · no-speech prob {trace.input.no_speech_prob ?? "–"}
+              </span>
+              <span className="block">
+                raw transcript “{trace.input.raw_transcript}” · {trace.input.edited ? "edited by the customer before sending" : "sent as transcribed"}
+              </span>
+              <span className="block">
+                audio {trace.input.audio_duration_s ?? "–"} s, {trace.input.audio_format ?? "–"}
+                {trace.input.timings_ms &&
+                  ` · capture ${trace.input.timings_ms.capture} ms · upload/network ${trace.input.timings_ms.upload_and_network} ms · preprocessing ${trace.input.timings_ms.preprocess} ms · ASR inference ${trace.input.timings_ms.inference} ms · transcription total ${trace.input.timings_ms.transcription_total} ms`}
+                {trace.input.real_time_factor != null && ` · real-time factor ${trace.input.real_time_factor}`}
+              </span>
+              <span className="block text-slate-400">self-hosted inference: no per-request API charge, but it uses server CPU/GPU (not free infrastructure)</span>
+            </span>
+          ) : (
+            <span className="block text-[11px] text-slate-500">typed</span>
+          )}
+        </Row>
         <Row label="Language" testid="tech-language">
           <span className="font-semibold">{LANG_NAME[str(lg.detected_language)] ?? str(lg.detected_language)}</span>
           {lg.certainty ? ` · ${str(lg.certainty)} certainty (${str(lg.evidence_count)} evidence words; rule-based, no probability)` : ""}
@@ -182,7 +208,10 @@ export function TechnicalPanel({ trace }: { trace: AgentTrace | null }) {
               {trace.response_handling.recovery_attempts} · outcome {trace.response_handling.recovery_outcome}
               {trace.response_handling.upgraded_to_navigation ? " · upgraded to confirmation (draft prepared this turn)" : ""}
               {trace.response_handling.exposure_cleaned.length > 0 ? ` · cleaned from customer text: ${trace.response_handling.exposure_cleaned.join(", ")}` : ""}
-              {trace.response_handling.selection ? ` · contact chosen by ${trace.response_handling.selection.how} (${trace.response_handling.selection.resolved})` : ""}
+              {trace.response_handling.selection ? ` · contact chosen by ${trace.response_handling.selection.how}${trace.response_handling.selection.resolved ? ` (${trace.response_handling.selection.resolved})` : ""}` : ""}
+              {trace.response_handling.contact_suggestions?.length
+                ? ` · fuzzy/phonetic contact suggestions (customer must choose): ${trace.response_handling.contact_suggestions.map((c) => c.name).join(", ")}`
+                : ""}
             </span>
             {trace.response_handling.validation_errors.length > 0 && (
               <span className="block text-[11px] text-red-700">validation: {trace.response_handling.validation_errors.join(" | ")}</span>

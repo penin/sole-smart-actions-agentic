@@ -24,12 +24,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5666,
+     "input_tokens": 5770,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 37,
      "reasoning_tokens": 0,
-     "total_tokens": 5703,
+     "total_tokens": 5807,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -38,13 +38,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.079,
-     "classifier": 1198.5,
-     "llm": 0.73,
-     "tools": 0.068,
-     "total": 1201.38
+     "language_detection": 0.078,
+     "classifier": 1100.91,
+     "llm": 0.64,
+     "tools": 0.049,
+     "total": 1103.49
     },
-    "wall_ms": 1201.48,
+    "wall_ms": 1103.58,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -69,9 +69,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.01379998866468668,
-      "model_load_ms": 1122.8323999675922,
-      "inference_ms": 12.204699974972755
+      "language_detection_ms": 0.015600002370774746,
+      "model_load_ms": 1035.5463000014424,
+      "inference_ms": 8.484599995426834
      }
     },
     "response_handling": {
@@ -96,7 +96,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -130,7 +132,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 1.364
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 1.38
     },
     "localization": {
      "response_language": "en",
@@ -146,7 +150,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 1201.6,
+  "wall_ms": 1103.69,
   "repeat": 1
  },
  {
@@ -174,12 +178,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5688,
+     "input_tokens": 5790,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 37,
      "reasoning_tokens": 0,
-     "total_tokens": 5725,
+     "total_tokens": 5827,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -188,13 +192,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.023,
-     "classifier": 5140.76,
-     "llm": 0.73,
-     "tools": 0.033,
-     "total": 5143.55
+     "language_detection": 0.022,
+     "classifier": 8503.58,
+     "llm": 1.13,
+     "tools": 0.04,
+     "total": 8519.1
     },
-    "wall_ms": 5143.64,
+    "wall_ms": 8519.2,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -219,9 +223,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.012200034689158201,
-      "model_load_ms": 4971.835700038355,
-      "inference_ms": 168.64350001560524
+      "language_detection_ms": 0.012799995602108538,
+      "model_load_ms": 8152.976600002148,
+      "inference_ms": 350.25170000153594
      }
     },
     "response_handling": {
@@ -246,7 +250,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -280,7 +286,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 1.411
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 3.213
     },
     "localization": {
      "response_language": "fj",
@@ -296,7 +304,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 5143.75,
+  "wall_ms": 8519.34,
   "repeat": 1
  },
  {
@@ -324,12 +332,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5680,
+     "input_tokens": 5782,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 37,
      "reasoning_tokens": 0,
-     "total_tokens": 5717,
+     "total_tokens": 5819,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -338,13 +346,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.05,
-     "classifier": 5.73,
-     "llm": 0.18,
-     "tools": 0.019,
-     "total": 6.25
+     "language_detection": 0.071,
+     "classifier": 23.51,
+     "llm": 0.32,
+     "tools": 0.027,
+     "total": 24.37
     },
-    "wall_ms": 6.31,
+    "wall_ms": 24.45,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -369,9 +377,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.012699980288743973,
+      "language_detection_ms": 0.019500002963468432,
       "model_load_ms": 0.0,
-      "inference_ms": 5.503699998371303
+      "inference_ms": 23.189100000308827
      }
     },
     "response_handling": {
@@ -396,7 +404,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -430,7 +440,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.104
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.173
     },
     "localization": {
      "response_language": "fj",
@@ -446,7 +458,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.33,
+  "wall_ms": 24.48,
   "repeat": 1
  },
  {
@@ -474,12 +486,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5932,
+     "input_tokens": 6036,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 46,
      "reasoning_tokens": 0,
-     "total_tokens": 5978,
+     "total_tokens": 6082,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -488,13 +500,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.019,
-     "classifier": 1.68,
-     "llm": 0.19,
-     "tools": 0.049,
-     "total": 2.25
+     "language_detection": 0.029,
+     "classifier": 3.36,
+     "llm": 0.3,
+     "tools": 0.07,
+     "total": 4.25
     },
-    "wall_ms": 2.3,
+    "wall_ms": 4.32,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -519,9 +531,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.009499955922365189,
+      "language_detection_ms": 0.017400001524947584,
       "model_load_ms": 0.0,
-      "inference_ms": 1.5264999819919467
+      "inference_ms": 3.11429999419488
      }
     },
     "response_handling": {
@@ -546,7 +558,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -580,7 +594,9 @@
      "date_range": null,
      "transaction_count": 5,
      "remaining_balance": null,
-     "latency_ms": 0.094
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.165
     },
     "localization": {
      "response_language": "en",
@@ -596,7 +612,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 2.31,
+  "wall_ms": 4.35,
   "repeat": 1
  },
  {
@@ -624,12 +640,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 6184,
+     "input_tokens": 6287,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 46,
      "reasoning_tokens": 0,
-     "total_tokens": 6230,
+     "total_tokens": 6333,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -638,13 +654,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.017,
-     "classifier": 5.74,
-     "llm": 0.22,
-     "tools": 0.043,
-     "total": 6.4
+     "language_detection": 0.025,
+     "classifier": 21.39,
+     "llm": 0.62,
+     "tools": 0.05,
+     "total": 22.95
     },
-    "wall_ms": 6.45,
+    "wall_ms": 23.11,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -669,9 +685,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.009000010322779417,
+      "language_detection_ms": 0.017700003809295595,
       "model_load_ms": 0.0,
-      "inference_ms": 5.528600013349205
+      "inference_ms": 21.064900007331744
      }
     },
     "response_handling": {
@@ -696,7 +712,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -730,7 +748,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.099
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.195
     },
     "localization": {
      "response_language": "fj",
@@ -746,7 +766,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.46,
+  "wall_ms": 23.18,
   "repeat": 1
  },
  {
@@ -774,12 +794,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5950,
+     "input_tokens": 6054,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 46,
      "reasoning_tokens": 0,
-     "total_tokens": 5996,
+     "total_tokens": 6100,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -788,13 +808,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.024,
-     "classifier": 5.75,
-     "llm": 0.21,
-     "tools": 0.037,
-     "total": 6.39
+     "language_detection": 0.039,
+     "classifier": 14.69,
+     "llm": 0.77,
+     "tools": 0.086,
+     "total": 16.21
     },
-    "wall_ms": 6.45,
+    "wall_ms": 16.29,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -819,9 +839,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.01260003773495555,
+      "language_detection_ms": 0.02230000973213464,
       "model_load_ms": 0.0,
-      "inference_ms": 5.511199997272342
+      "inference_ms": 14.4027000060305
      }
     },
     "response_handling": {
@@ -846,7 +866,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -880,7 +902,9 @@
      "date_range": null,
      "transaction_count": 5,
      "remaining_balance": null,
-     "latency_ms": 0.156
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.215
     },
     "localization": {
      "response_language": "fj",
@@ -896,7 +920,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.47,
+  "wall_ms": 16.32,
   "repeat": 1
  },
  {
@@ -925,12 +949,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8677,
+     "input_tokens": 8833,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8747,
+     "total_tokens": 8903,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -939,13 +963,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.019,
-     "classifier": 1.2,
-     "llm": 0.34,
-     "tools": 0.086,
-     "total": 2.33
+     "language_detection": 0.026,
+     "classifier": 1.96,
+     "llm": 0.54,
+     "tools": 0.135,
+     "total": 4.36
     },
-    "wall_ms": 2.39,
+    "wall_ms": 4.45,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -970,9 +994,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.009200011845678091,
+      "language_detection_ms": 0.017099999240599573,
       "model_load_ms": 0.0,
-      "inference_ms": 1.0429000249132514
+      "inference_ms": 1.740999985486269
      }
     },
     "response_handling": {
@@ -997,7 +1021,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -1031,7 +1057,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.448
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 1.329
     },
     "localization": {
      "response_language": "en",
@@ -1047,7 +1075,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 2.41,
+  "wall_ms": 4.49,
   "repeat": 1
  },
  {
@@ -1076,12 +1104,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8692,
+     "input_tokens": 8848,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8762,
+     "total_tokens": 8918,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -1090,13 +1118,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.019,
-     "classifier": 5.49,
-     "llm": 0.34,
-     "tools": 0.102,
-     "total": 6.41
+     "language_detection": 0.032,
+     "classifier": 17.59,
+     "llm": 0.48,
+     "tools": 0.136,
+     "total": 19.15
     },
-    "wall_ms": 6.46,
+    "wall_ms": 19.31,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -1121,9 +1149,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.009700015652924776,
+      "language_detection_ms": 0.021800005924887955,
       "model_load_ms": 0.0,
-      "inference_ms": 5.254400020930916
+      "inference_ms": 16.8985999916913
      }
     },
     "response_handling": {
@@ -1148,7 +1176,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -1182,7 +1212,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.171
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.253
     },
     "localization": {
      "response_language": "fj",
@@ -1198,7 +1230,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.49,
+  "wall_ms": 19.43,
   "repeat": 1
  },
  {
@@ -1227,12 +1259,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8701,
+     "input_tokens": 8856,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8771,
+     "total_tokens": 8926,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -1241,13 +1273,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.022,
-     "classifier": 6.14,
-     "llm": 0.42,
-     "tools": 0.081,
-     "total": 7.08
+     "language_detection": 0.036,
+     "classifier": 17.25,
+     "llm": 0.54,
+     "tools": 0.107,
+     "total": 18.61
     },
-    "wall_ms": 7.15,
+    "wall_ms": 18.7,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -1272,9 +1304,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.01090002479031682,
+      "language_detection_ms": 0.020799998310394585,
       "model_load_ms": 0.0,
-      "inference_ms": 5.890300031751394
+      "inference_ms": 16.710699987015687
      }
     },
     "response_handling": {
@@ -1299,7 +1331,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -1333,7 +1367,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.149
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.259
     },
     "localization": {
      "response_language": "fj",
@@ -1349,7 +1385,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 7.18,
+  "wall_ms": 18.75,
   "repeat": 1
  },
  {
@@ -1377,12 +1413,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5745,
+     "input_tokens": 5847,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 72,
      "reasoning_tokens": 0,
-     "total_tokens": 5817,
+     "total_tokens": 5919,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -1391,13 +1427,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.02,
-     "classifier": 1.36,
-     "llm": 0.2,
-     "tools": 0.026,
-     "total": 1.95
+     "language_detection": 0.033,
+     "classifier": 3.19,
+     "llm": 0.48,
+     "tools": 0.042,
+     "total": 4.6
     },
-    "wall_ms": 2.0,
+    "wall_ms": 4.71,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -1422,9 +1458,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.008100003469735384,
+      "language_detection_ms": 0.02020000829361379,
       "model_load_ms": 0.0,
-      "inference_ms": 1.1981999850831926
+      "inference_ms": 2.885099995182827
      }
     },
     "response_handling": {
@@ -1449,7 +1485,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -1483,7 +1521,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.106
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.357
     },
     "localization": {
      "response_language": "en",
@@ -1499,7 +1539,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 2.03,
+  "wall_ms": 4.76,
   "repeat": 1
  },
  {
@@ -1527,12 +1567,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5755,
+     "input_tokens": 5857,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 72,
      "reasoning_tokens": 0,
-     "total_tokens": 5827,
+     "total_tokens": 5929,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -1541,13 +1581,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.024,
-     "classifier": 5.89,
-     "llm": 0.22,
-     "tools": 0.026,
-     "total": 6.49
+     "language_detection": 0.083,
+     "classifier": 18.57,
+     "llm": 0.36,
+     "tools": 0.035,
+     "total": 19.68
     },
-    "wall_ms": 6.55,
+    "wall_ms": 19.82,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -1572,9 +1612,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.013299984857439995,
+      "language_detection_ms": 0.03890000516548753,
       "model_load_ms": 0.0,
-      "inference_ms": 5.6430999538861215
+      "inference_ms": 17.69870000134688
      }
     },
     "response_handling": {
@@ -1599,7 +1639,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -1633,7 +1675,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.129
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.276
     },
     "localization": {
      "response_language": "fj",
@@ -1649,7 +1693,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.57,
+  "wall_ms": 19.86,
   "repeat": 1
  },
  {
@@ -1677,12 +1721,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5761,
+     "input_tokens": 5865,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 72,
      "reasoning_tokens": 0,
-     "total_tokens": 5833,
+     "total_tokens": 5937,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -1691,13 +1735,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.021,
-     "classifier": 5.45,
-     "llm": 0.22,
-     "tools": 0.032,
-     "total": 6.26
+     "language_detection": 0.038,
+     "classifier": 15.57,
+     "llm": 0.31,
+     "tools": 0.026,
+     "total": 16.72
     },
-    "wall_ms": 6.32,
+    "wall_ms": 16.8,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -1722,9 +1766,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.010999967344105244,
+      "language_detection_ms": 0.025200002710334957,
       "model_load_ms": 0.0,
-      "inference_ms": 5.212599993683398
+      "inference_ms": 15.26719999674242
      }
     },
     "response_handling": {
@@ -1749,7 +1793,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -1783,7 +1829,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.331
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.5
     },
     "localization": {
      "response_language": "fj",
@@ -1799,7 +1847,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.34,
+  "wall_ms": 16.83,
   "repeat": 1
  },
  {
@@ -1827,12 +1875,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5745,
+     "input_tokens": 5847,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 72,
      "reasoning_tokens": 0,
-     "total_tokens": 5817,
+     "total_tokens": 5919,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -1841,13 +1889,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.02,
-     "classifier": 1.22,
-     "llm": 0.18,
-     "tools": 0.019,
-     "total": 1.7
+     "language_detection": 0.025,
+     "classifier": 2.45,
+     "llm": 0.27,
+     "tools": 0.023,
+     "total": 3.17
     },
-    "wall_ms": 1.75,
+    "wall_ms": 3.24,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -1872,9 +1920,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.009200011845678091,
+      "language_detection_ms": 0.016400008462369442,
       "model_load_ms": 0.0,
-      "inference_ms": 1.0713000083342195
+      "inference_ms": 1.7777000030037016
      }
     },
     "response_handling": {
@@ -1899,7 +1947,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -1933,7 +1983,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.097
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.153
     },
     "localization": {
      "response_language": "en",
@@ -1964,12 +2016,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5887,
+     "input_tokens": 5991,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 59,
      "reasoning_tokens": 0,
-     "total_tokens": 5946,
+     "total_tokens": 6050,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -1978,13 +2030,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.018,
-     "classifier": 1.01,
-     "llm": 0.52,
-     "tools": 0.046,
-     "total": 1.89
+     "language_detection": 0.026,
+     "classifier": 1.97,
+     "llm": 0.87,
+     "tools": 0.066,
+     "total": 3.39
     },
-    "wall_ms": 1.94,
+    "wall_ms": 3.46,
     "errors": [],
     "disagreements": [
      {
@@ -2016,9 +2068,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.010500021744519472,
+      "language_detection_ms": 0.017600003047846258,
       "model_load_ms": 0.0,
-      "inference_ms": 0.8770999847911298
+      "inference_ms": 1.7687999934423715
      }
     },
     "response_handling": {
@@ -2043,7 +2095,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -2077,7 +2131,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.062
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.107
     },
     "localization": {
      "response_language": "en",
@@ -2095,7 +2151,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 3.74,
+  "wall_ms": 6.77,
   "repeat": 1
  },
  {
@@ -2123,12 +2179,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5755,
+     "input_tokens": 5857,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 72,
      "reasoning_tokens": 0,
-     "total_tokens": 5827,
+     "total_tokens": 5929,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -2137,13 +2193,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.018,
-     "classifier": 5.7,
-     "llm": 0.2,
-     "tools": 0.024,
-     "total": 6.26
+     "language_detection": 0.026,
+     "classifier": 13.7,
+     "llm": 0.29,
+     "tools": 0.026,
+     "total": 14.67
     },
-    "wall_ms": 6.31,
+    "wall_ms": 14.74,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -2168,9 +2224,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.010399962775409222,
+      "language_detection_ms": 0.019099999917671084,
       "model_load_ms": 0.0,
-      "inference_ms": 5.491900024935603
+      "inference_ms": 13.440100010484457
      }
     },
     "response_handling": {
@@ -2195,7 +2251,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -2229,7 +2287,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.137
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.309
     },
     "localization": {
      "response_language": "fj",
@@ -2260,12 +2320,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5895,
+     "input_tokens": 5999,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 59,
      "reasoning_tokens": 0,
-     "total_tokens": 5954,
+     "total_tokens": 6058,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -2274,13 +2334,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.019,
-     "classifier": 5.24,
-     "llm": 0.24,
-     "tools": 0.061,
-     "total": 5.9
+     "language_detection": 0.03,
+     "classifier": 13.06,
+     "llm": 0.36,
+     "tools": 0.079,
+     "total": 14.0
     },
-    "wall_ms": 5.96,
+    "wall_ms": 14.08,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -2305,9 +2365,9 @@
      ],
      "routing_action": "ASK_TO_REPHRASE_OR_HELP",
      "latency_ms": {
-      "language_detection_ms": 0.00990001717582345,
+      "language_detection_ms": 0.018400009139440954,
       "model_load_ms": 0.0,
-      "inference_ms": 5.044200050178915
+      "inference_ms": 12.780799996107817
      }
     },
     "response_handling": {
@@ -2332,7 +2392,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -2366,7 +2428,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.096
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.125
     },
     "localization": {
      "response_language": "fj",
@@ -2384,7 +2448,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 12.31,
+  "wall_ms": 28.89,
   "repeat": 1
  },
  {
@@ -2412,12 +2476,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5761,
+     "input_tokens": 5865,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 72,
      "reasoning_tokens": 0,
-     "total_tokens": 5833,
+     "total_tokens": 5937,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -2426,13 +2490,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.02,
-     "classifier": 5.23,
-     "llm": 0.2,
-     "tools": 0.026,
-     "total": 5.82
+     "language_detection": 0.029,
+     "classifier": 13.25,
+     "llm": 0.84,
+     "tools": 0.03,
+     "total": 14.82
     },
-    "wall_ms": 5.86,
+    "wall_ms": 14.89,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -2457,9 +2521,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.010500021744519472,
+      "language_detection_ms": 0.021199986804276705,
       "model_load_ms": 0.0,
-      "inference_ms": 5.004099977668375
+      "inference_ms": 12.962799999513663
      }
     },
     "response_handling": {
@@ -2484,7 +2548,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -2518,7 +2584,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.155
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.216
     },
     "localization": {
      "response_language": "fj",
@@ -2549,12 +2617,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5887,
+     "input_tokens": 5991,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 59,
      "reasoning_tokens": 0,
-     "total_tokens": 5946,
+     "total_tokens": 6050,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -2563,13 +2631,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.018,
-     "classifier": 5.25,
-     "llm": 0.22,
-     "tools": 0.058,
-     "total": 5.86
+     "language_detection": 0.025,
+     "classifier": 12.49,
+     "llm": 0.35,
+     "tools": 0.068,
+     "total": 13.34
     },
-    "wall_ms": 5.92,
+    "wall_ms": 13.41,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -2594,9 +2662,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.008300004992634058,
+      "language_detection_ms": 0.015199999324977398,
       "model_load_ms": 0.0,
-      "inference_ms": 5.037299997638911
+      "inference_ms": 12.13360000110697
      }
     },
     "response_handling": {
@@ -2621,7 +2689,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -2655,7 +2725,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.074
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.109
     },
     "localization": {
      "response_language": "fj",
@@ -2673,7 +2745,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 11.83,
+  "wall_ms": 28.37,
   "repeat": 1
  },
  {
@@ -2701,12 +2773,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5676,
+     "input_tokens": 5779,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 53,
      "reasoning_tokens": 0,
-     "total_tokens": 5729,
+     "total_tokens": 5832,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -2715,13 +2787,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.021,
-     "classifier": 1.26,
-     "llm": 0.17,
-     "tools": 0.018,
-     "total": 1.69
+     "language_detection": 0.032,
+     "classifier": 2.57,
+     "llm": 0.26,
+     "tools": 0.023,
+     "total": 3.51
     },
-    "wall_ms": 1.74,
+    "wall_ms": 3.59,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -2746,9 +2818,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.009400013368576765,
+      "language_detection_ms": 0.017799990018829703,
       "model_load_ms": 0.0,
-      "inference_ms": 1.1071999906562269
+      "inference_ms": 2.024000001256354
      }
     },
     "response_handling": {
@@ -2773,7 +2845,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -2807,7 +2881,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.074
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.151
     },
     "localization": {
      "response_language": "en",
@@ -2838,12 +2914,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5900,
+     "input_tokens": 6076,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 59,
      "reasoning_tokens": 0,
-     "total_tokens": 5959,
+     "total_tokens": 6135,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -2852,13 +2928,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.012,
-     "classifier": 0.97,
-     "llm": 0.17,
-     "tools": 0.042,
-     "total": 1.51
+     "language_detection": 0.018,
+     "classifier": 1.79,
+     "llm": 0.38,
+     "tools": 0.058,
+     "total": 2.78
     },
-    "wall_ms": 1.56,
+    "wall_ms": 2.89,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -2883,9 +2959,9 @@
      ],
      "routing_action": "ASK_TO_REPHRASE_OR_HELP",
      "latency_ms": {
-      "language_detection_ms": 0.006999995093792677,
+      "language_detection_ms": 0.012499993317760527,
       "model_load_ms": 0.0,
-      "inference_ms": 0.8459999808110297
+      "inference_ms": 1.5847000031499192
      }
     },
     "response_handling": {
@@ -2910,7 +2986,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -2944,7 +3022,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.137
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.101
     },
     "localization": {
      "response_language": "en",
@@ -2960,7 +3040,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 3.34,
+  "wall_ms": 6.54,
   "repeat": 1
  },
  {
@@ -2988,12 +3068,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5687,
+     "input_tokens": 5791,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 53,
      "reasoning_tokens": 0,
-     "total_tokens": 5740,
+     "total_tokens": 5844,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -3002,13 +3082,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.018,
-     "classifier": 5.41,
-     "llm": 0.19,
-     "tools": 0.021,
-     "total": 5.88
+     "language_detection": 0.028,
+     "classifier": 13.12,
+     "llm": 0.29,
+     "tools": 0.025,
+     "total": 13.84
     },
-    "wall_ms": 5.93,
+    "wall_ms": 13.91,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -3033,9 +3113,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.010899966582655907,
+      "language_detection_ms": 0.018999999156221747,
       "model_load_ms": 0.0,
-      "inference_ms": 5.211700045038015
+      "inference_ms": 12.861099996371195
      }
     },
     "response_handling": {
@@ -3060,7 +3140,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -3094,7 +3176,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.093
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.155
     },
     "localization": {
      "response_language": "fj",
@@ -3125,12 +3209,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5913,
+     "input_tokens": 6097,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 59,
      "reasoning_tokens": 0,
-     "total_tokens": 5972,
+     "total_tokens": 6156,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -3139,13 +3223,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.017,
-     "classifier": 5.44,
-     "llm": 0.18,
-     "tools": 0.05,
-     "total": 5.97
+     "language_detection": 0.026,
+     "classifier": 13.79,
+     "llm": 0.58,
+     "tools": 0.067,
+     "total": 15.29
     },
-    "wall_ms": 6.02,
+    "wall_ms": 15.37,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -3170,9 +3254,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.009000010322779417,
+      "language_detection_ms": 0.016099991626106203,
       "model_load_ms": 0.0,
-      "inference_ms": 5.249900044873357
+      "inference_ms": 13.51680001243949
      }
     },
     "response_handling": {
@@ -3197,7 +3281,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -3231,7 +3317,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.087
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.141
     },
     "localization": {
      "response_language": "fj",
@@ -3247,7 +3335,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 11.99,
+  "wall_ms": 29.35,
   "repeat": 1
  },
  {
@@ -3275,12 +3363,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5693,
+     "input_tokens": 5797,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 53,
      "reasoning_tokens": 0,
-     "total_tokens": 5746,
+     "total_tokens": 5850,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -3289,13 +3377,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.02,
-     "classifier": 5.3,
-     "llm": 0.2,
-     "tools": 0.023,
-     "total": 5.83
+     "language_detection": 0.031,
+     "classifier": 13.68,
+     "llm": 0.3,
+     "tools": 0.028,
+     "total": 14.44
     },
-    "wall_ms": 5.88,
+    "wall_ms": 14.52,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -3320,9 +3408,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.010999967344105244,
+      "language_detection_ms": 0.020799998310394585,
       "model_load_ms": 0.0,
-      "inference_ms": 5.086500023026019
+      "inference_ms": 13.395600006333552
      }
     },
     "response_handling": {
@@ -3347,7 +3435,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -3381,7 +3471,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.123
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.167
     },
     "localization": {
      "response_language": "fj",
@@ -3412,12 +3504,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5911,
+     "input_tokens": 6092,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 59,
      "reasoning_tokens": 0,
-     "total_tokens": 5970,
+     "total_tokens": 6151,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -3426,13 +3518,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.016,
-     "classifier": 1.19,
-     "llm": 0.17,
-     "tools": 0.044,
-     "total": 1.67
+     "language_detection": 0.024,
+     "classifier": 2.74,
+     "llm": 0.41,
+     "tools": 0.063,
+     "total": 3.64
     },
-    "wall_ms": 1.72,
+    "wall_ms": 3.71,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -3457,9 +3549,9 @@
      ],
      "routing_action": "ASK_TO_REPHRASE_OR_HELP",
      "latency_ms": {
-      "language_detection_ms": 0.008600007276982069,
+      "language_detection_ms": 0.014599994756281376,
       "model_load_ms": 0.0,
-      "inference_ms": 1.033600012306124
+      "inference_ms": 2.4979000008897856
      }
     },
     "response_handling": {
@@ -3484,7 +3576,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -3518,7 +3612,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.071
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.12
     },
     "localization": {
      "response_language": "fj",
@@ -3534,7 +3630,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 7.65,
+  "wall_ms": 18.29,
   "repeat": 1
  },
  {
@@ -3563,12 +3659,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8705,
+     "input_tokens": 8858,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8775,
+     "total_tokens": 8928,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -3577,13 +3673,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.018,
-     "classifier": 1.02,
-     "llm": 0.27,
-     "tools": 0.103,
-     "total": 1.72
+     "language_detection": 0.027,
+     "classifier": 2.43,
+     "llm": 0.42,
+     "tools": 0.077,
+     "total": 3.65
     },
-    "wall_ms": 1.77,
+    "wall_ms": 3.72,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -3608,9 +3704,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.0097999582067132,
+      "language_detection_ms": 0.018699996871873736,
       "model_load_ms": 0.0,
-      "inference_ms": 0.888700014911592
+      "inference_ms": 2.229400008218363
      }
     },
     "response_handling": {
@@ -3635,7 +3731,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -3669,7 +3767,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.093
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.374
     },
     "localization": {
      "response_language": "en",
@@ -3685,7 +3785,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 1.79,
+  "wall_ms": 3.75,
   "repeat": 1
  },
  {
@@ -3714,12 +3814,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8735,
+     "input_tokens": 8888,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8805,
+     "total_tokens": 8958,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -3728,13 +3828,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.021,
-     "classifier": 5.36,
-     "llm": 0.28,
-     "tools": 0.05,
-     "total": 6.04
+     "language_detection": 0.031,
+     "classifier": 14.41,
+     "llm": 0.48,
+     "tools": 0.086,
+     "total": 15.59
     },
-    "wall_ms": 6.09,
+    "wall_ms": 15.67,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -3759,9 +3859,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.012699980288743973,
+      "language_detection_ms": 0.022100008209235966,
       "model_load_ms": 0.0,
-      "inference_ms": 5.166699993424118
+      "inference_ms": 14.134700002614409
      }
     },
     "response_handling": {
@@ -3786,7 +3886,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -3820,7 +3922,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.128
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.237
     },
     "localization": {
      "response_language": "fj",
@@ -3836,7 +3940,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.11,
+  "wall_ms": 15.71,
   "repeat": 1
  },
  {
@@ -3865,12 +3969,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8731,
+     "input_tokens": 8886,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8801,
+     "total_tokens": 8956,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -3879,13 +3983,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.021,
-     "classifier": 5.42,
-     "llm": 0.3,
-     "tools": 0.06,
-     "total": 6.15
+     "language_detection": 0.036,
+     "classifier": 25.76,
+     "llm": 1.4,
+     "tools": 0.423,
+     "total": 28.97
     },
-    "wall_ms": 6.2,
+    "wall_ms": 29.1,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -3910,9 +4014,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.012500036973506212,
+      "language_detection_ms": 0.023899992811493576,
       "model_load_ms": 0.0,
-      "inference_ms": 5.236700002569705
+      "inference_ms": 25.344200010295026
      }
     },
     "response_handling": {
@@ -3937,7 +4041,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -3971,7 +4077,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.133
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.392
     },
     "localization": {
      "response_language": "fj",
@@ -3987,7 +4095,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.23,
+  "wall_ms": 29.18,
   "repeat": 1
  },
  {
@@ -4016,12 +4124,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8673,
+     "input_tokens": 8827,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8743,
+     "total_tokens": 8897,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -4030,13 +4138,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.016,
-     "classifier": 1.12,
-     "llm": 0.24,
-     "tools": 0.047,
-     "total": 1.71
+     "language_detection": 0.049,
+     "classifier": 5.1,
+     "llm": 0.69,
+     "tools": 0.138,
+     "total": 6.8
     },
-    "wall_ms": 1.76,
+    "wall_ms": 6.92,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -4061,9 +4169,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.008100003469735384,
+      "language_detection_ms": 0.05750000127591193,
       "model_load_ms": 0.0,
-      "inference_ms": 0.9831999777816236
+      "inference_ms": 4.640900006052107
      }
     },
     "response_handling": {
@@ -4088,7 +4196,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -4122,7 +4232,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.089
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.278
     },
     "localization": {
      "response_language": "en",
@@ -4153,12 +4265,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 6042,
+     "input_tokens": 6210,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 59,
      "reasoning_tokens": 0,
-     "total_tokens": 6101,
+     "total_tokens": 6269,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -4167,13 +4279,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.017,
-     "classifier": 1.03,
-     "llm": 0.17,
-     "tools": 0.036,
-     "total": 1.52
+     "language_detection": 0.041,
+     "classifier": 4.49,
+     "llm": 0.65,
+     "tools": 0.106,
+     "total": 6.16
     },
-    "wall_ms": 1.57,
+    "wall_ms": 6.26,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -4198,9 +4310,9 @@
      ],
      "routing_action": "ASK_TO_REPHRASE_OR_HELP",
      "latency_ms": {
-      "language_detection_ms": 0.009600014891475439,
+      "language_detection_ms": 0.028799986466765404,
       "model_load_ms": 0.0,
-      "inference_ms": 0.9088000515475869
+      "inference_ms": 4.1302000026917085
      }
     },
     "response_handling": {
@@ -4225,7 +4337,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -4259,7 +4373,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.081
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.265
     },
     "localization": {
      "response_language": "en",
@@ -4275,7 +4391,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 3.37,
+  "wall_ms": 13.31,
   "repeat": 1
  },
  {
@@ -4304,12 +4420,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8694,
+     "input_tokens": 8848,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8764,
+     "total_tokens": 8918,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -4318,13 +4434,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.018,
-     "classifier": 5.25,
-     "llm": 0.25,
-     "tools": 0.051,
-     "total": 5.88
+     "language_detection": 0.046,
+     "classifier": 23.62,
+     "llm": 0.87,
+     "tools": 0.158,
+     "total": 26.64
     },
-    "wall_ms": 5.93,
+    "wall_ms": 28.08,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -4349,9 +4465,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.010600022505968809,
+      "language_detection_ms": 0.027000001864507794,
       "model_load_ms": 0.0,
-      "inference_ms": 5.070700019132346
+      "inference_ms": 23.113400005968288
      }
     },
     "response_handling": {
@@ -4376,7 +4492,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -4410,7 +4528,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.112
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 1.307
     },
     "localization": {
      "response_language": "fj",
@@ -4441,12 +4561,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 6026,
+     "input_tokens": 6194,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 59,
      "reasoning_tokens": 0,
-     "total_tokens": 6085,
+     "total_tokens": 6253,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -4455,13 +4575,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.015,
-     "classifier": 5.08,
-     "llm": 0.19,
-     "tools": 0.046,
-     "total": 5.63
+     "language_detection": 0.044,
+     "classifier": 18.41,
+     "llm": 0.59,
+     "tools": 0.085,
+     "total": 19.78
     },
-    "wall_ms": 5.67,
+    "wall_ms": 19.88,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -4486,9 +4606,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.008300004992634058,
+      "language_detection_ms": 0.029799994081258774,
       "model_load_ms": 0.0,
-      "inference_ms": 4.900300002191216
+      "inference_ms": 18.004099998506717
      }
     },
     "response_handling": {
@@ -4513,7 +4633,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -4547,7 +4669,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.102
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.21
     },
     "localization": {
      "response_language": "fj",
@@ -4563,7 +4687,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 11.65,
+  "wall_ms": 48.07,
   "repeat": 1
  },
  {
@@ -4592,12 +4716,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8703,
+     "input_tokens": 8857,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8773,
+     "total_tokens": 8927,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -4606,13 +4730,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.021,
-     "classifier": 5.29,
-     "llm": 0.3,
-     "tools": 0.071,
-     "total": 6.07
+     "language_detection": 0.033,
+     "classifier": 15.2,
+     "llm": 0.71,
+     "tools": 0.132,
+     "total": 16.9
     },
-    "wall_ms": 6.12,
+    "wall_ms": 16.99,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -4637,9 +4761,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.010899966582655907,
+      "language_detection_ms": 0.02339998900424689,
       "model_load_ms": 0.0,
-      "inference_ms": 5.066699988674372
+      "inference_ms": 14.171999995596707
      }
     },
     "response_handling": {
@@ -4664,7 +4788,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -4698,7 +4824,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.146
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.302
     },
     "localization": {
      "response_language": "fj",
@@ -4729,12 +4857,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 6016,
+     "input_tokens": 6184,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 59,
      "reasoning_tokens": 0,
-     "total_tokens": 6075,
+     "total_tokens": 6243,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -4743,13 +4871,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.018,
-     "classifier": 5.07,
-     "llm": 0.28,
-     "tools": 0.051,
-     "total": 5.75
+     "language_detection": 0.038,
+     "classifier": 18.68,
+     "llm": 0.5,
+     "tools": 0.077,
+     "total": 19.86
     },
-    "wall_ms": 5.8,
+    "wall_ms": 19.94,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -4774,9 +4902,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.00890000956133008,
+      "language_detection_ms": 0.026399997295811772,
       "model_load_ms": 0.0,
-      "inference_ms": 4.856899962760508
+      "inference_ms": 17.78840000042692
      }
     },
     "response_handling": {
@@ -4801,7 +4929,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -4835,7 +4965,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.125
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.197
     },
     "localization": {
      "response_language": "fj",
@@ -4851,7 +4983,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 11.97,
+  "wall_ms": 37.04,
   "repeat": 1
  },
  {
@@ -4880,12 +5012,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8673,
+     "input_tokens": 8827,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8743,
+     "total_tokens": 8897,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -4894,13 +5026,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.016,
-     "classifier": 1.41,
-     "llm": 0.26,
-     "tools": 0.063,
-     "total": 2.24
+     "language_detection": 0.026,
+     "classifier": 2.01,
+     "llm": 0.43,
+     "tools": 0.08,
+     "total": 3.95
     },
-    "wall_ms": 2.28,
+    "wall_ms": 4.02,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -4925,9 +5057,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.008600007276982069,
+      "language_detection_ms": 0.01750000228639692,
       "model_load_ms": 0.0,
-      "inference_ms": 1.275799993891269
+      "inference_ms": 1.788599998690188
      }
     },
     "response_handling": {
@@ -4952,7 +5084,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -4986,7 +5120,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.105
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.575
     },
     "localization": {
      "response_language": "en",
@@ -5017,12 +5153,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5908,
+     "input_tokens": 6036,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 30,
      "reasoning_tokens": 0,
-     "total_tokens": 5938,
+     "total_tokens": 6066,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -5031,13 +5167,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.017,
-     "classifier": 1.12,
-     "llm": 0.15,
-     "tools": 0.016,
-     "total": 1.52
+     "language_detection": 0.023,
+     "classifier": 1.75,
+     "llm": 0.72,
+     "tools": 0.021,
+     "total": 2.88
     },
-    "wall_ms": 1.56,
+    "wall_ms": 2.95,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -5062,9 +5198,9 @@
      ],
      "routing_action": "ASK_TO_REPHRASE_OR_HELP",
      "latency_ms": {
-      "language_detection_ms": 0.008100003469735384,
+      "language_detection_ms": 0.015700003132224083,
       "model_load_ms": 0.0,
-      "inference_ms": 0.991599983535707
+      "inference_ms": 1.5331000031437725
      }
     },
     "response_handling": {
@@ -5089,7 +5225,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -5123,7 +5261,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.054
+     "cancel_request": true,
+     "other_person": null,
+     "latency_ms": 0.092
     },
     "localization": {
      "response_language": "en",
@@ -5139,7 +5279,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 3.88,
+  "wall_ms": 7.03,
   "repeat": 1
  },
  {
@@ -5168,12 +5308,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8694,
+     "input_tokens": 8848,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8764,
+     "total_tokens": 8918,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -5182,13 +5322,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.02,
-     "classifier": 5.55,
-     "llm": 0.32,
-     "tools": 0.072,
-     "total": 6.33
+     "language_detection": 0.029,
+     "classifier": 13.59,
+     "llm": 0.46,
+     "tools": 0.107,
+     "total": 14.74
     },
-    "wall_ms": 6.38,
+    "wall_ms": 14.81,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -5213,9 +5353,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.011000025551766157,
+      "language_detection_ms": 0.01889999839477241,
       "model_load_ms": 0.0,
-      "inference_ms": 5.34420000622049
+      "inference_ms": 13.307400004123338
      }
     },
     "response_handling": {
@@ -5240,7 +5380,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -5274,7 +5416,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.125
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.215
     },
     "localization": {
      "response_language": "fj",
@@ -5305,12 +5449,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5927,
+     "input_tokens": 6055,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 30,
      "reasoning_tokens": 0,
-     "total_tokens": 5957,
+     "total_tokens": 6085,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -5319,13 +5463,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.018,
-     "classifier": 5.39,
-     "llm": 0.16,
-     "tools": 0.02,
-     "total": 5.84
+     "language_detection": 0.024,
+     "classifier": 13.56,
+     "llm": 0.26,
+     "tools": 0.022,
+     "total": 14.25
     },
-    "wall_ms": 5.89,
+    "wall_ms": 14.32,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -5350,9 +5494,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.0076999422162771225,
+      "language_detection_ms": 0.015099998563528061,
       "model_load_ms": 0.0,
-      "inference_ms": 5.172100034542382
+      "inference_ms": 12.91510000010021
      }
     },
     "response_handling": {
@@ -5377,7 +5521,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -5411,7 +5557,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.08
+     "cancel_request": true,
+     "other_person": null,
+     "latency_ms": 0.112
     },
     "localization": {
      "response_language": "fj",
@@ -5427,7 +5575,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 12.31,
+  "wall_ms": 29.2,
   "repeat": 1
  },
  {
@@ -5456,12 +5604,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8703,
+     "input_tokens": 8857,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8773,
+     "total_tokens": 8927,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -5470,13 +5618,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.02,
-     "classifier": 5.01,
-     "llm": 0.31,
-     "tools": 0.067,
-     "total": 5.81
+     "language_detection": 0.029,
+     "classifier": 13.18,
+     "llm": 0.45,
+     "tools": 0.09,
+     "total": 14.3
     },
-    "wall_ms": 5.87,
+    "wall_ms": 14.37,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -5501,9 +5649,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.010899966582655907,
+      "language_detection_ms": 0.020099992980249226,
       "model_load_ms": 0.0,
-      "inference_ms": 4.814399988390505
+      "inference_ms": 12.903700000606477
      }
     },
     "response_handling": {
@@ -5528,7 +5676,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -5562,7 +5712,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.142
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.207
     },
     "localization": {
      "response_language": "fj",
@@ -5593,12 +5745,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5932,
+     "input_tokens": 6060,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 30,
      "reasoning_tokens": 0,
-     "total_tokens": 5962,
+     "total_tokens": 6090,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -5607,13 +5759,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.019,
-     "classifier": 5.38,
-     "llm": 0.16,
-     "tools": 0.015,
-     "total": 5.83
+     "language_detection": 0.025,
+     "classifier": 16.44,
+     "llm": 0.29,
+     "tools": 0.026,
+     "total": 17.92
     },
-    "wall_ms": 5.88,
+    "wall_ms": 18.0,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -5638,9 +5790,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.010700023267418146,
+      "language_detection_ms": 0.017300000763498247,
       "model_load_ms": 0.0,
-      "inference_ms": 5.138400010764599
+      "inference_ms": 15.932199996314012
      }
     },
     "response_handling": {
@@ -5665,7 +5817,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -5699,7 +5853,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.082
+     "cancel_request": true,
+     "other_person": null,
+     "latency_ms": 0.286
     },
     "localization": {
      "response_language": "fj",
@@ -5715,7 +5871,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 11.79,
+  "wall_ms": 32.44,
   "repeat": 1
  },
  {
@@ -5743,12 +5899,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5745,
+     "input_tokens": 5848,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 53,
      "reasoning_tokens": 0,
-     "total_tokens": 5798,
+     "total_tokens": 5901,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -5757,13 +5913,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.018,
-     "classifier": 1.18,
-     "llm": 0.16,
-     "tools": 0.049,
-     "total": 1.66
+     "language_detection": 0.03,
+     "classifier": 2.06,
+     "llm": 0.26,
+     "tools": 0.075,
+     "total": 2.8
     },
-    "wall_ms": 1.71,
+    "wall_ms": 2.88,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -5788,9 +5944,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.009200011845678091,
+      "language_detection_ms": 0.018000006093643606,
       "model_load_ms": 0.0,
-      "inference_ms": 1.0463999933563173
+      "inference_ms": 1.804300001822412
      }
     },
     "response_handling": {
@@ -5815,7 +5971,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -5849,7 +6007,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.062
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.11
     },
     "localization": {
      "response_language": "en",
@@ -5865,7 +6025,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 1.76,
+  "wall_ms": 2.92,
   "repeat": 1
  },
  {
@@ -5893,12 +6053,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5771,
+     "input_tokens": 5875,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 53,
      "reasoning_tokens": 0,
-     "total_tokens": 5824,
+     "total_tokens": 5928,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -5907,13 +6067,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.019,
-     "classifier": 5.55,
-     "llm": 0.18,
-     "tools": 0.049,
-     "total": 6.12
+     "language_detection": 0.027,
+     "classifier": 13.4,
+     "llm": 0.29,
+     "tools": 0.07,
+     "total": 14.21
     },
-    "wall_ms": 6.18,
+    "wall_ms": 14.28,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -5938,9 +6098,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.011000025551766157,
+      "language_detection_ms": 0.01960000372491777,
       "model_load_ms": 0.0,
-      "inference_ms": 5.31750003574416
+      "inference_ms": 13.129400002071634
      }
     },
     "response_handling": {
@@ -5965,7 +6125,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -5999,7 +6161,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.115
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.157
     },
     "localization": {
      "response_language": "fj",
@@ -6015,7 +6179,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.21,
+  "wall_ms": 14.32,
   "repeat": 1
  },
  {
@@ -6043,12 +6207,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5763,
+     "input_tokens": 5866,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 53,
      "reasoning_tokens": 0,
-     "total_tokens": 5816,
+     "total_tokens": 5919,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -6057,13 +6221,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.023,
-     "classifier": 5.66,
-     "llm": 0.21,
-     "tools": 0.064,
-     "total": 6.27
+     "language_detection": 0.03,
+     "classifier": 12.62,
+     "llm": 0.27,
+     "tools": 0.059,
+     "total": 13.4
     },
-    "wall_ms": 6.32,
+    "wall_ms": 13.47,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -6088,9 +6252,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.018900027498602867,
+      "language_detection_ms": 0.020799998310394585,
       "model_load_ms": 0.0,
-      "inference_ms": 5.421700014267117
+      "inference_ms": 12.358499996480532
      }
     },
     "response_handling": {
@@ -6115,7 +6279,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -6149,7 +6315,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.117
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.154
     },
     "localization": {
      "response_language": "fj",
@@ -6165,7 +6333,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.35,
+  "wall_ms": 13.51,
   "repeat": 1
  },
  {
@@ -6194,12 +6362,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8633,
+     "input_tokens": 8788,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 72,
      "reasoning_tokens": 0,
-     "total_tokens": 8705,
+     "total_tokens": 8860,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -6208,13 +6376,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.017,
-     "classifier": 1.21,
-     "llm": 0.26,
-     "tools": 0.045,
-     "total": 1.81
+     "language_detection": 0.021,
+     "classifier": 2.74,
+     "llm": 0.55,
+     "tools": 0.082,
+     "total": 3.9
     },
-    "wall_ms": 1.86,
+    "wall_ms": 3.97,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -6239,9 +6407,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.007700000423938036,
+      "language_detection_ms": 0.013899989426136017,
       "model_load_ms": 0.0,
-      "inference_ms": 1.0584999690763652
+      "inference_ms": 2.234400002635084
      }
     },
     "response_handling": {
@@ -6266,7 +6434,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -6300,7 +6470,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.097
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.171
     },
     "localization": {
      "response_language": "en",
@@ -6316,7 +6488,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 1.88,
+  "wall_ms": 4.0,
   "repeat": 1
  },
  {
@@ -6345,12 +6517,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8653,
+     "input_tokens": 8809,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 72,
      "reasoning_tokens": 0,
-     "total_tokens": 8725,
+     "total_tokens": 8881,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -6359,13 +6531,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.016,
-     "classifier": 5.23,
-     "llm": 0.34,
-     "tools": 0.055,
-     "total": 6.03
+     "language_detection": 0.027,
+     "classifier": 12.93,
+     "llm": 0.55,
+     "tools": 0.16,
+     "total": 14.38
     },
-    "wall_ms": 6.08,
+    "wall_ms": 14.46,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -6390,9 +6562,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.008400005754083395,
+      "language_detection_ms": 0.016400008462369442,
       "model_load_ms": 0.0,
-      "inference_ms": 5.040600022766739
+      "inference_ms": 12.655400001676753
      }
     },
     "response_handling": {
@@ -6417,7 +6589,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -6451,7 +6625,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.113
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.188
     },
     "localization": {
      "response_language": "fj",
@@ -6467,7 +6643,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.11,
+  "wall_ms": 14.5,
   "repeat": 1
  },
  {
@@ -6496,12 +6672,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8662,
+     "input_tokens": 8818,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 72,
      "reasoning_tokens": 0,
-     "total_tokens": 8734,
+     "total_tokens": 8890,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -6510,13 +6686,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.019,
-     "classifier": 5.1,
-     "llm": 0.26,
-     "tools": 0.042,
-     "total": 5.73
+     "language_detection": 0.028,
+     "classifier": 12.98,
+     "llm": 0.45,
+     "tools": 0.063,
+     "total": 14.14
     },
-    "wall_ms": 5.78,
+    "wall_ms": 14.21,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -6541,9 +6717,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.009200011845678091,
+      "language_detection_ms": 0.018799997633323073,
       "model_load_ms": 0.0,
-      "inference_ms": 4.893100005574524
+      "inference_ms": 12.703000000328757
      }
     },
     "response_handling": {
@@ -6568,7 +6744,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -6602,7 +6780,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.134
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.293
     },
     "localization": {
      "response_language": "fj",
@@ -6618,7 +6798,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 5.81,
+  "wall_ms": 14.25,
   "repeat": 1
  },
  {
@@ -6647,12 +6827,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8699,
+     "input_tokens": 8854,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 113,
      "reasoning_tokens": 0,
-     "total_tokens": 8812,
+     "total_tokens": 8967,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -6661,13 +6841,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.025,
-     "classifier": 1.16,
-     "llm": 0.31,
-     "tools": 0.054,
-     "total": 1.92
+     "language_detection": 0.135,
+     "classifier": 2.52,
+     "llm": 0.53,
+     "tools": 0.096,
+     "total": 3.86
     },
-    "wall_ms": 1.97,
+    "wall_ms": 3.93,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -6692,9 +6872,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.013699987903237343,
+      "language_detection_ms": 0.026599998818710446,
       "model_load_ms": 0.0,
-      "inference_ms": 1.0292999795638025
+      "inference_ms": 2.260200009914115
      }
     },
     "response_handling": {
@@ -6719,7 +6899,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -6753,7 +6935,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": "1000.00",
-     "latency_ms": 0.129
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.234
     },
     "localization": {
      "response_language": "en",
@@ -6769,7 +6953,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 1.99,
+  "wall_ms": 3.98,
   "repeat": 1
  },
  {
@@ -6798,12 +6982,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8711,
+     "input_tokens": 8866,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 113,
      "reasoning_tokens": 0,
-     "total_tokens": 8824,
+     "total_tokens": 8979,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -6812,13 +6996,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.023,
-     "classifier": 5.73,
-     "llm": 0.25,
-     "tools": 0.052,
-     "total": 6.4
+     "language_detection": 0.033,
+     "classifier": 13.99,
+     "llm": 0.46,
+     "tools": 0.094,
+     "total": 15.19
     },
-    "wall_ms": 6.45,
+    "wall_ms": 15.27,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -6843,9 +7027,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.013899989426136017,
+      "language_detection_ms": 0.023899992811493576,
       "model_load_ms": 0.0,
-      "inference_ms": 5.542200000490993
+      "inference_ms": 13.45969999965746
      }
     },
     "response_handling": {
@@ -6870,7 +7054,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -6904,7 +7090,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": "1000.00",
-     "latency_ms": 0.144
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.27
     },
     "localization": {
      "response_language": "fj",
@@ -6920,7 +7108,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.48,
+  "wall_ms": 15.34,
   "repeat": 1
  },
  {
@@ -6949,12 +7137,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8717,
+     "input_tokens": 8872,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 113,
      "reasoning_tokens": 0,
-     "total_tokens": 8830,
+     "total_tokens": 8985,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -6963,13 +7151,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.023,
-     "classifier": 5.54,
-     "llm": 0.27,
-     "tools": 0.056,
-     "total": 6.27
+     "language_detection": 0.038,
+     "classifier": 15.29,
+     "llm": 0.45,
+     "tools": 0.076,
+     "total": 16.42
     },
-    "wall_ms": 6.33,
+    "wall_ms": 16.49,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -6994,9 +7182,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.013599987141788006,
+      "language_detection_ms": 0.025000001187436283,
       "model_load_ms": 0.0,
-      "inference_ms": 5.308799969498068
+      "inference_ms": 14.976599995861761
      }
     },
     "response_handling": {
@@ -7021,7 +7209,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -7055,7 +7245,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": "1000.00",
-     "latency_ms": 0.155
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.251
     },
     "localization": {
      "response_language": "fj",
@@ -7071,7 +7263,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.36,
+  "wall_ms": 16.54,
   "repeat": 1
  },
  {
@@ -7100,12 +7292,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8677,
+     "input_tokens": 8833,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8747,
+     "total_tokens": 8903,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -7114,13 +7306,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.017,
-     "classifier": 1.36,
-     "llm": 0.24,
-     "tools": 0.058,
-     "total": 1.97
+     "language_detection": 0.024,
+     "classifier": 2.03,
+     "llm": 0.42,
+     "tools": 0.093,
+     "total": 3.24
     },
-    "wall_ms": 2.02,
+    "wall_ms": 3.31,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -7145,9 +7337,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.008499948307871819,
+      "language_detection_ms": 0.016299993149004877,
       "model_load_ms": 0.0,
-      "inference_ms": 1.2229999992996454
+      "inference_ms": 1.7406999977538362
      }
     },
     "response_handling": {
@@ -7172,7 +7364,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -7206,7 +7400,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.091
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.308
     },
     "localization": {
      "response_language": "en",
@@ -7236,7 +7432,7 @@
     "usage": null,
     "estimated_cost": null,
     "latency_ms": null,
-    "wall_ms": 0.04,
+    "wall_ms": 0.07,
     "errors": [],
     "disagreements": [],
     "classifier": null,
@@ -7249,7 +7445,9 @@
      "recovery_usage": null,
      "recovery_estimated_cost": null,
      "recovery_latency_ms": null,
-     "upgraded_to_navigation": null
+     "upgraded_to_navigation": null,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -7277,12 +7475,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5732,
+     "input_tokens": 5836,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 37,
      "reasoning_tokens": 0,
-     "total_tokens": 5769,
+     "total_tokens": 5873,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -7291,13 +7489,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.017,
-     "classifier": 1.0,
-     "llm": 0.17,
-     "tools": 0.016,
-     "total": 1.43
+     "language_detection": 0.026,
+     "classifier": 1.88,
+     "llm": 0.27,
+     "tools": 0.018,
+     "total": 3.02
     },
-    "wall_ms": 1.47,
+    "wall_ms": 3.08,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -7322,9 +7520,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.00879995059221983,
+      "language_detection_ms": 0.0168999977177009,
       "model_load_ms": 0.0,
-      "inference_ms": 0.8715000003576279
+      "inference_ms": 1.666199997998774
      }
     },
     "response_handling": {
@@ -7349,7 +7547,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -7383,7 +7583,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.077
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.138
     },
     "localization": {
      "response_language": "en",
@@ -7399,7 +7601,7 @@
   ],
   "customer_steps": 2,
   "executions": 1,
-  "wall_ms": 3.58,
+  "wall_ms": 6.53,
   "repeat": 1
  },
  {
@@ -7428,12 +7630,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8692,
+     "input_tokens": 8848,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8762,
+     "total_tokens": 8918,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -7442,13 +7644,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.02,
-     "classifier": 5.23,
-     "llm": 0.27,
-     "tools": 0.056,
-     "total": 5.9
+     "language_detection": 0.028,
+     "classifier": 14.18,
+     "llm": 0.45,
+     "tools": 0.09,
+     "total": 15.27
     },
-    "wall_ms": 5.95,
+    "wall_ms": 15.34,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -7473,9 +7675,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.010399962775409222,
+      "language_detection_ms": 0.019099999917671084,
       "model_load_ms": 0.0,
-      "inference_ms": 5.03449997631833
+      "inference_ms": 13.912900001741946
      }
     },
     "response_handling": {
@@ -7500,7 +7702,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -7534,7 +7738,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.121
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.194
     },
     "localization": {
      "response_language": "fj",
@@ -7564,7 +7770,7 @@
     "usage": null,
     "estimated_cost": null,
     "latency_ms": null,
-    "wall_ms": 0.04,
+    "wall_ms": 0.07,
     "errors": [],
     "disagreements": [],
     "classifier": null,
@@ -7577,7 +7783,9 @@
      "recovery_usage": null,
      "recovery_estimated_cost": null,
      "recovery_latency_ms": null,
-     "upgraded_to_navigation": null
+     "upgraded_to_navigation": null,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -7605,12 +7813,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5766,
+     "input_tokens": 5870,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 37,
      "reasoning_tokens": 0,
-     "total_tokens": 5803,
+     "total_tokens": 5907,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -7619,13 +7827,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.019,
-     "classifier": 5.11,
-     "llm": 0.19,
-     "tools": 0.02,
-     "total": 5.63
+     "language_detection": 0.027,
+     "classifier": 12.39,
+     "llm": 0.47,
+     "tools": 0.019,
+     "total": 13.7
     },
-    "wall_ms": 5.67,
+    "wall_ms": 13.77,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -7650,9 +7858,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.010800024028867483,
+      "language_detection_ms": 0.01930000144056976,
       "model_load_ms": 0.0,
-      "inference_ms": 4.924299952108413
+      "inference_ms": 12.131000010413118
      }
     },
     "response_handling": {
@@ -7677,7 +7885,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -7711,7 +7921,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.11
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.177
     },
     "localization": {
      "response_language": "fj",
@@ -7727,7 +7939,7 @@
   ],
   "customer_steps": 2,
   "executions": 1,
-  "wall_ms": 11.7,
+  "wall_ms": 29.25,
   "repeat": 1
  },
  {
@@ -7756,12 +7968,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8701,
+     "input_tokens": 8856,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8771,
+     "total_tokens": 8926,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -7770,13 +7982,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.021,
-     "classifier": 5.3,
-     "llm": 0.29,
-     "tools": 0.068,
-     "total": 6.06
+     "language_detection": 0.029,
+     "classifier": 14.57,
+     "llm": 0.84,
+     "tools": 0.085,
+     "total": 16.15
     },
-    "wall_ms": 6.12,
+    "wall_ms": 16.23,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -7801,9 +8013,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.011199968867003918,
+      "language_detection_ms": 0.01990000600926578,
       "model_load_ms": 0.0,
-      "inference_ms": 5.076800007373095
+      "inference_ms": 14.033700004802085
      }
     },
     "response_handling": {
@@ -7828,7 +8040,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -7862,7 +8076,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.142
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.199
     },
     "localization": {
      "response_language": "fj",
@@ -7892,7 +8108,7 @@
     "usage": null,
     "estimated_cost": null,
     "latency_ms": null,
-    "wall_ms": 0.04,
+    "wall_ms": 0.06,
     "errors": [],
     "disagreements": [],
     "classifier": null,
@@ -7905,7 +8121,9 @@
      "recovery_usage": null,
      "recovery_estimated_cost": null,
      "recovery_latency_ms": null,
-     "upgraded_to_navigation": null
+     "upgraded_to_navigation": null,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -7933,12 +8151,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5762,
+     "input_tokens": 5866,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 37,
      "reasoning_tokens": 0,
-     "total_tokens": 5799,
+     "total_tokens": 5903,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -7947,13 +8165,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.022,
-     "classifier": 5.31,
-     "llm": 0.19,
-     "tools": 0.02,
-     "total": 5.81
+     "language_detection": 0.029,
+     "classifier": 12.79,
+     "llm": 0.29,
+     "tools": 0.034,
+     "total": 13.54
     },
-    "wall_ms": 5.85,
+    "wall_ms": 13.6,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -7978,9 +8196,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.011200027074664831,
+      "language_detection_ms": 0.0185999961104244,
       "model_load_ms": 0.0,
-      "inference_ms": 5.091499944683164
+      "inference_ms": 12.526799997431226
      }
     },
     "response_handling": {
@@ -8005,7 +8223,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -8039,7 +8259,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.102
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.161
     },
     "localization": {
      "response_language": "fj",
@@ -8055,7 +8277,7 @@
   ],
   "customer_steps": 2,
   "executions": 1,
-  "wall_ms": 12.06,
+  "wall_ms": 29.96,
   "repeat": 1
  },
  {
@@ -8081,12 +8303,12 @@
     "iterations": 1,
     "usage": {
      "calls": 1,
-     "input_tokens": 2816,
+     "input_tokens": 2868,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 42,
      "reasoning_tokens": 0,
-     "total_tokens": 2858,
+     "total_tokens": 2910,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -8095,13 +8317,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.022,
-     "classifier": 1.29,
-     "llm": 0.1,
+     "language_detection": 0.031,
+     "classifier": 2.58,
+     "llm": 0.14,
      "tools": 0,
-     "total": 1.62
+     "total": 3.08
     },
-    "wall_ms": 1.67,
+    "wall_ms": 3.14,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -8126,9 +8348,9 @@
      ],
      "routing_action": "ASK_TO_REPHRASE_OR_HELP",
      "latency_ms": {
-      "language_detection_ms": 0.01079996582120657,
+      "language_detection_ms": 0.021100000594742596,
       "model_load_ms": 0.0,
-      "inference_ms": 1.1386999976821244
+      "inference_ms": 2.3548000026494265
      }
     },
     "response_handling": {
@@ -8153,7 +8375,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -8187,7 +8411,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.09
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.145
     },
     "localization": {
      "response_language": "en",
@@ -8203,7 +8429,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 1.7,
+  "wall_ms": 3.17,
   "repeat": 1
  },
  {
@@ -8229,12 +8455,12 @@
     "iterations": 1,
     "usage": {
      "calls": 1,
-     "input_tokens": 2834,
+     "input_tokens": 2886,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 42,
      "reasoning_tokens": 0,
-     "total_tokens": 2876,
+     "total_tokens": 2928,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -8243,13 +8469,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.018,
-     "classifier": 5.45,
-     "llm": 0.12,
+     "language_detection": 0.027,
+     "classifier": 13.05,
+     "llm": 0.15,
      "tools": 0,
-     "total": 5.8
+     "total": 13.5
     },
-    "wall_ms": 5.85,
+    "wall_ms": 13.56,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -8274,9 +8500,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.010200019460171461,
+      "language_detection_ms": 0.019500002963468432,
       "model_load_ms": 0.0,
-      "inference_ms": 5.204800050705671
+      "inference_ms": 12.776000003213994
      }
     },
     "response_handling": {
@@ -8301,7 +8527,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -8339,7 +8567,9 @@
      },
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.066
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.101
     },
     "localization": {
      "response_language": "fj",
@@ -8355,7 +8585,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 5.88,
+  "wall_ms": 13.6,
   "repeat": 1
  },
  {
@@ -8381,12 +8611,12 @@
     "iterations": 1,
     "usage": {
      "calls": 1,
-     "input_tokens": 2808,
+     "input_tokens": 2859,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 42,
      "reasoning_tokens": 0,
-     "total_tokens": 2850,
+     "total_tokens": 2901,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -8395,13 +8625,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.024,
-     "classifier": 5.44,
-     "llm": 0.12,
+     "language_detection": 0.031,
+     "classifier": 16.31,
+     "llm": 0.17,
      "tools": 0,
-     "total": 5.85
+     "total": 16.89
     },
-    "wall_ms": 5.91,
+    "wall_ms": 16.95,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -8426,9 +8656,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.012500036973506212,
+      "language_detection_ms": 0.022299995180219412,
       "model_load_ms": 0.0,
-      "inference_ms": 5.190900003071874
+      "inference_ms": 16.016099994885735
      }
     },
     "response_handling": {
@@ -8453,7 +8683,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -8487,7 +8719,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.125
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.189
     },
     "localization": {
      "response_language": "fj",
@@ -8503,7 +8737,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 5.93,
+  "wall_ms": 16.99,
   "repeat": 1
  },
  {
@@ -8529,12 +8763,12 @@
     "iterations": 1,
     "usage": {
      "calls": 1,
-     "input_tokens": 2851,
+     "input_tokens": 2903,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 40,
      "reasoning_tokens": 0,
-     "total_tokens": 2891,
+     "total_tokens": 2943,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -8543,13 +8777,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.02,
-     "classifier": 1.2,
-     "llm": 0.11,
+     "language_detection": 0.032,
+     "classifier": 2.39,
+     "llm": 0.23,
      "tools": 0,
-     "total": 1.57
+     "total": 3.1
     },
-    "wall_ms": 1.62,
+    "wall_ms": 3.17,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -8574,9 +8808,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.009200011845678091,
+      "language_detection_ms": 0.018600010662339628,
       "model_load_ms": 0.0,
-      "inference_ms": 1.0602999827824533
+      "inference_ms": 2.157800001441501
      }
     },
     "response_handling": {
@@ -8601,7 +8835,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -8638,7 +8874,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.123
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.204
     },
     "localization": {
      "response_language": "en",
@@ -8654,7 +8892,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 1.63,
+  "wall_ms": 3.2,
   "repeat": 1
  },
  {
@@ -8680,12 +8918,12 @@
     "iterations": 1,
     "usage": {
      "calls": 1,
-     "input_tokens": 2856,
+     "input_tokens": 2908,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 40,
      "reasoning_tokens": 0,
-     "total_tokens": 2896,
+     "total_tokens": 2948,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -8694,13 +8932,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.02,
-     "classifier": 5.66,
-     "llm": 0.12,
+     "language_detection": 0.032,
+     "classifier": 14.6,
+     "llm": 0.18,
      "tools": 0,
-     "total": 6.1
+     "total": 15.29
     },
-    "wall_ms": 6.14,
+    "wall_ms": 15.36,
     "errors": [],
     "disagreements": [
      {
@@ -8732,9 +8970,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.011200027074664831,
+      "language_detection_ms": 0.021299987565726042,
       "model_load_ms": 0.0,
-      "inference_ms": 5.4642000468447804
+      "inference_ms": 14.035699990927242
      }
     },
     "response_handling": {
@@ -8759,7 +8997,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -8796,7 +9036,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.165
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.284
     },
     "localization": {
      "response_language": "fj",
@@ -8812,7 +9054,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.17,
+  "wall_ms": 15.39,
   "repeat": 1
  },
  {
@@ -8838,12 +9080,12 @@
     "iterations": 1,
     "usage": {
      "calls": 1,
-     "input_tokens": 2853,
+     "input_tokens": 2904,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 40,
      "reasoning_tokens": 0,
-     "total_tokens": 2893,
+     "total_tokens": 2944,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -8852,13 +9094,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.02,
-     "classifier": 5.1,
-     "llm": 0.1,
+     "language_detection": 0.029,
+     "classifier": 13.12,
+     "llm": 0.15,
      "tools": 0,
-     "total": 5.48
+     "total": 13.65
     },
-    "wall_ms": 5.52,
+    "wall_ms": 13.73,
     "errors": [],
     "disagreements": [
      {
@@ -8890,9 +9132,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.01090002479031682,
+      "language_detection_ms": 0.02139998832717538,
       "model_load_ms": 0.0,
-      "inference_ms": 4.898699990008026
+      "inference_ms": 12.857099995017052
      }
     },
     "response_handling": {
@@ -8917,7 +9159,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -8953,7 +9197,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.128
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.174
     },
     "localization": {
      "response_language": "fj",
@@ -8969,7 +9215,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 5.54,
+  "wall_ms": 13.77,
   "repeat": 1
  },
  {
@@ -8995,12 +9241,12 @@
     "iterations": 1,
     "usage": {
      "calls": 1,
-     "input_tokens": 2818,
+     "input_tokens": 2876,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 42,
      "reasoning_tokens": 0,
-     "total_tokens": 2860,
+     "total_tokens": 2918,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -9009,13 +9255,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.02,
-     "classifier": 1.2,
-     "llm": 0.08,
+     "language_detection": 0.029,
+     "classifier": 2.38,
+     "llm": 0.13,
      "tools": 0,
-     "total": 1.49
+     "total": 2.95
     },
-    "wall_ms": 1.53,
+    "wall_ms": 3.02,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -9040,9 +9286,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.010200019460171461,
+      "language_detection_ms": 0.018699996871873736,
       "model_load_ms": 0.0,
-      "inference_ms": 1.0621999972499907
+      "inference_ms": 2.1505000040633604
      }
     },
     "response_handling": {
@@ -9067,7 +9313,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -9101,7 +9349,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.083
+     "cancel_request": false,
+     "other_person": "Jone",
+     "latency_ms": 0.145
     },
     "localization": {
      "response_language": "en",
@@ -9117,7 +9367,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 1.55,
+  "wall_ms": 3.05,
   "repeat": 1
  },
  {
@@ -9143,12 +9393,12 @@
     "iterations": 1,
     "usage": {
      "calls": 1,
-     "input_tokens": 2827,
+     "input_tokens": 2884,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 42,
      "reasoning_tokens": 0,
-     "total_tokens": 2869,
+     "total_tokens": 2926,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -9157,13 +9407,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.02,
-     "classifier": 5.65,
-     "llm": 0.1,
+     "language_detection": 0.029,
+     "classifier": 12.83,
+     "llm": 0.14,
      "tools": 0,
-     "total": 6.0
+     "total": 13.33
     },
-    "wall_ms": 6.05,
+    "wall_ms": 13.4,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -9188,9 +9438,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.012300035450607538,
+      "language_detection_ms": 0.02030000905506313,
       "model_load_ms": 0.0,
-      "inference_ms": 5.444600014016032
+      "inference_ms": 12.562900010379963
      }
     },
     "response_handling": {
@@ -9215,7 +9465,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -9249,7 +9501,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.113
+     "cancel_request": false,
+     "other_person": "Jone",
+     "latency_ms": 0.179
     },
     "localization": {
      "response_language": "fj",
@@ -9265,7 +9519,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.07,
+  "wall_ms": 13.43,
   "repeat": 1
  },
  {
@@ -9291,12 +9545,12 @@
     "iterations": 1,
     "usage": {
      "calls": 1,
-     "input_tokens": 2822,
+     "input_tokens": 2879,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 42,
      "reasoning_tokens": 0,
-     "total_tokens": 2864,
+     "total_tokens": 2921,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -9305,13 +9559,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.024,
-     "classifier": 5.2,
-     "llm": 0.09,
+     "language_detection": 0.027,
+     "classifier": 12.5,
+     "llm": 0.14,
      "tools": 0,
-     "total": 5.52
+     "total": 13.01
     },
-    "wall_ms": 5.57,
+    "wall_ms": 13.08,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -9336,9 +9590,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.011500029359012842,
+      "language_detection_ms": 0.019499988411553204,
       "model_load_ms": 0.0,
-      "inference_ms": 4.995699971914291
+      "inference_ms": 12.227899991557933
      }
     },
     "response_handling": {
@@ -9363,7 +9617,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -9397,7 +9653,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.091
+     "cancel_request": false,
+     "other_person": "Jone",
+     "latency_ms": 0.187
     },
     "localization": {
      "response_language": "fj",
@@ -9413,7 +9671,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 5.6,
+  "wall_ms": 13.12,
   "repeat": 1
  },
  {
@@ -9441,12 +9699,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5666,
+     "input_tokens": 5770,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 37,
      "reasoning_tokens": 0,
-     "total_tokens": 5703,
+     "total_tokens": 5807,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -9455,13 +9713,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.017,
-     "classifier": 1.36,
-     "llm": 0.17,
-     "tools": 0.019,
-     "total": 1.81
+     "language_detection": 0.024,
+     "classifier": 1.93,
+     "llm": 0.43,
+     "tools": 0.028,
+     "total": 2.79
     },
-    "wall_ms": 1.87,
+    "wall_ms": 2.86,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -9486,9 +9744,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.008800008799880743,
+      "language_detection_ms": 0.016200006939470768,
       "model_load_ms": 0.0,
-      "inference_ms": 1.2083000037819147
+      "inference_ms": 1.7117000097641721
      }
     },
     "response_handling": {
@@ -9513,7 +9771,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -9547,7 +9807,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.085
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.135
     },
     "localization": {
      "response_language": "en",
@@ -9578,12 +9840,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5815,
+     "input_tokens": 5919,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 72,
      "reasoning_tokens": 0,
-     "total_tokens": 5887,
+     "total_tokens": 5991,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -9592,13 +9854,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.021,
-     "classifier": 5.63,
-     "llm": 0.21,
-     "tools": 0.026,
-     "total": 6.23
+     "language_detection": 0.031,
+     "classifier": 13.22,
+     "llm": 0.87,
+     "tools": 0.033,
+     "total": 14.69
     },
-    "wall_ms": 6.28,
+    "wall_ms": 14.76,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -9623,9 +9885,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.011800031643360853,
+      "language_detection_ms": 0.020700012100860476,
       "model_load_ms": 0.0,
-      "inference_ms": 5.411599995568395
+      "inference_ms": 12.92769999417942
      }
     },
     "response_handling": {
@@ -9650,7 +9912,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -9684,7 +9948,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.136
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.223
     },
     "localization": {
      "response_language": "fj",
@@ -9715,12 +9981,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5925,
+     "input_tokens": 6029,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 59,
      "reasoning_tokens": 0,
-     "total_tokens": 5984,
+     "total_tokens": 6088,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -9729,13 +9995,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.013,
-     "classifier": 5.41,
-     "llm": 0.24,
-     "tools": 0.054,
-     "total": 6.03
+     "language_detection": 0.019,
+     "classifier": 14.86,
+     "llm": 0.92,
+     "tools": 0.096,
+     "total": 16.57
     },
-    "wall_ms": 6.08,
+    "wall_ms": 16.66,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -9760,9 +10026,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.006099988240748644,
+      "language_detection_ms": 0.012699994840659201,
       "model_load_ms": 0.0,
-      "inference_ms": 5.193899967707694
+      "inference_ms": 14.532999994116835
      }
     },
     "response_handling": {
@@ -9787,7 +10053,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -9821,7 +10089,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.083
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.132
     },
     "localization": {
      "response_language": "fj",
@@ -9854,12 +10124,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 6119,
+     "input_tokens": 6285,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 59,
      "reasoning_tokens": 0,
-     "total_tokens": 6178,
+     "total_tokens": 6344,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -9868,13 +10138,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.017,
-     "classifier": 1.15,
-     "llm": 0.22,
-     "tools": 0.059,
-     "total": 1.78
+     "language_detection": 0.032,
+     "classifier": 2.44,
+     "llm": 1.23,
+     "tools": 0.092,
+     "total": 4.48
     },
-    "wall_ms": 1.83,
+    "wall_ms": 4.57,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -9899,9 +10169,9 @@
      ],
      "routing_action": "ASK_TO_REPHRASE_OR_HELP",
      "latency_ms": {
-      "language_detection_ms": 0.008400005754083395,
+      "language_detection_ms": 0.02030000905506313,
       "model_load_ms": 0.0,
-      "inference_ms": 1.006700040306896
+      "inference_ms": 2.1140000026207417
      }
     },
     "response_handling": {
@@ -9926,7 +10196,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -9960,7 +10232,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.088
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.197
     },
     "localization": {
      "response_language": "en",
@@ -9976,7 +10250,7 @@
   ],
   "customer_steps": 4,
   "executions": 0,
-  "wall_ms": 16.15,
+  "wall_ms": 39.01,
   "repeat": 1
  },
  {
@@ -10004,12 +10278,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5688,
+     "input_tokens": 5790,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 37,
      "reasoning_tokens": 0,
-     "total_tokens": 5725,
+     "total_tokens": 5827,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -10018,13 +10292,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.019,
-     "classifier": 6.39,
-     "llm": 0.18,
-     "tools": 0.019,
-     "total": 6.89
+     "language_detection": 0.036,
+     "classifier": 19.76,
+     "llm": 0.5,
+     "tools": 0.043,
+     "total": 21.03
     },
-    "wall_ms": 6.94,
+    "wall_ms": 21.14,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -10049,9 +10323,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.010899966582655907,
+      "language_detection_ms": 0.02479999966453761,
       "model_load_ms": 0.0,
-      "inference_ms": 6.188499974086881
+      "inference_ms": 19.342200001119636
      }
     },
     "response_handling": {
@@ -10076,7 +10350,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -10110,7 +10386,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.123
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.303
     },
     "localization": {
      "response_language": "fj",
@@ -10141,12 +10419,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 6243,
+     "input_tokens": 6347,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 46,
      "reasoning_tokens": 0,
-     "total_tokens": 6289,
+     "total_tokens": 6393,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -10155,13 +10433,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.017,
-     "classifier": 1.15,
-     "llm": 0.2,
-     "tools": 0.034,
-     "total": 1.83
+     "language_detection": 0.042,
+     "classifier": 4.04,
+     "llm": 0.43,
+     "tools": 0.076,
+     "total": 5.55
     },
-    "wall_ms": 1.88,
+    "wall_ms": 5.65,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -10186,9 +10464,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.008000002708286047,
+      "language_detection_ms": 0.024599998141638935,
       "model_load_ms": 0.0,
-      "inference_ms": 1.0161999962292612
+      "inference_ms": 3.684600000269711
      }
     },
     "response_handling": {
@@ -10213,7 +10491,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -10247,7 +10527,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.075
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.176
     },
     "localization": {
      "response_language": "en",
@@ -10263,7 +10545,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 8.85,
+  "wall_ms": 26.87,
   "repeat": 1
  },
  {
@@ -10291,12 +10573,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5693,
+     "input_tokens": 5797,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 53,
      "reasoning_tokens": 0,
-     "total_tokens": 5746,
+     "total_tokens": 5850,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -10305,13 +10587,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.02,
-     "classifier": 5.5,
-     "llm": 0.19,
-     "tools": 0.021,
-     "total": 5.99
+     "language_detection": 0.212,
+     "classifier": 23.57,
+     "llm": 0.76,
+     "tools": 0.047,
+     "total": 25.72
     },
-    "wall_ms": 6.04,
+    "wall_ms": 26.05,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -10336,9 +10618,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.011699972674250603,
+      "language_detection_ms": 0.03360000846441835,
       "model_load_ms": 0.0,
-      "inference_ms": 5.2964999922551215
+      "inference_ms": 23.125200008507818
      }
     },
     "response_handling": {
@@ -10363,7 +10645,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -10397,7 +10681,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.103
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.276
     },
     "localization": {
      "response_language": "fj",
@@ -10428,12 +10714,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5863,
+     "input_tokens": 6044,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 59,
      "reasoning_tokens": 0,
-     "total_tokens": 5922,
+     "total_tokens": 6103,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -10442,13 +10728,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.016,
-     "classifier": 5.19,
-     "llm": 0.18,
-     "tools": 0.052,
-     "total": 5.74
+     "language_detection": 0.047,
+     "classifier": 21.61,
+     "llm": 0.55,
+     "tools": 0.103,
+     "total": 22.9
     },
-    "wall_ms": 5.79,
+    "wall_ms": 23.01,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -10473,9 +10759,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.007800001185387373,
+      "language_detection_ms": 0.027700007194653153,
       "model_load_ms": 0.0,
-      "inference_ms": 4.983799997717142
+      "inference_ms": 21.130399996764027
      }
     },
     "response_handling": {
@@ -10500,7 +10786,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -10534,7 +10822,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.098
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.193
     },
     "localization": {
      "response_language": "fj",
@@ -10550,7 +10840,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 11.87,
+  "wall_ms": 49.3,
   "repeat": 1
  },
  {
@@ -10578,12 +10868,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5759,
+     "input_tokens": 5863,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 72,
      "reasoning_tokens": 0,
-     "total_tokens": 5831,
+     "total_tokens": 5935,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -10592,13 +10882,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.021,
-     "classifier": 5.03,
-     "llm": 0.2,
-     "tools": 0.024,
-     "total": 5.61
+     "language_detection": 0.037,
+     "classifier": 14.97,
+     "llm": 0.31,
+     "tools": 0.028,
+     "total": 15.82
     },
-    "wall_ms": 5.66,
+    "wall_ms": 15.89,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -10623,9 +10913,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.011300027836114168,
+      "language_detection_ms": 0.037999998312443495,
       "model_load_ms": 0.0,
-      "inference_ms": 4.8204000340774655
+      "inference_ms": 14.596099994378164
      }
     },
     "response_handling": {
@@ -10650,7 +10940,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -10684,7 +10976,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.143
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.203
     },
     "localization": {
      "response_language": "fj",
@@ -10715,12 +11009,12 @@
     "iterations": 2,
     "usage": {
      "calls": 2,
-     "input_tokens": 5894,
+     "input_tokens": 5998,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 58,
      "reasoning_tokens": 0,
-     "total_tokens": 5952,
+     "total_tokens": 6056,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -10729,13 +11023,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.012,
-     "classifier": 6.1,
-     "llm": 0.21,
-     "tools": 0.057,
-     "total": 6.76
+     "language_detection": 0.016,
+     "classifier": 14.42,
+     "llm": 0.36,
+     "tools": 0.072,
+     "total": 15.41
     },
-    "wall_ms": 6.81,
+    "wall_ms": 15.48,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -10760,9 +11054,9 @@
      ],
      "routing_action": "SHOW_MENU",
      "latency_ms": {
-      "language_detection_ms": 0.005700043402612209,
+      "language_detection_ms": 0.010899995686486363,
       "model_load_ms": 0.0,
-      "inference_ms": 5.8951000100933015
+      "inference_ms": 14.144600005238317
      }
     },
     "response_handling": {
@@ -10787,7 +11081,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -10821,7 +11117,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.061
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.087
     },
     "localization": {
      "response_language": "fj",
@@ -10839,7 +11137,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 12.52,
+  "wall_ms": 31.44,
   "repeat": 1
  },
  {
@@ -10868,12 +11166,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8697,
+     "input_tokens": 8853,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 72,
      "reasoning_tokens": 0,
-     "total_tokens": 8769,
+     "total_tokens": 8925,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -10882,13 +11180,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.019,
-     "classifier": 1.33,
-     "llm": 0.27,
-     "tools": 0.06,
-     "total": 2.01
+     "language_detection": 0.03,
+     "classifier": 2.34,
+     "llm": 0.56,
+     "tools": 0.098,
+     "total": 3.56
     },
-    "wall_ms": 2.06,
+    "wall_ms": 3.64,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -10913,9 +11211,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.009600014891475439,
+      "language_detection_ms": 0.017400001524947584,
       "model_load_ms": 0.0,
-      "inference_ms": 1.166399975772947
+      "inference_ms": 1.7953000060515478
      }
     },
     "response_handling": {
@@ -10940,7 +11238,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -10974,7 +11274,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.121
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.185
     },
     "localization": {
      "response_language": "en",
@@ -10990,7 +11292,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 2.08,
+  "wall_ms": 3.67,
   "repeat": 1
  },
  {
@@ -11019,12 +11321,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8706,
+     "input_tokens": 8862,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8776,
+     "total_tokens": 8932,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -11033,13 +11335,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.017,
-     "classifier": 5.41,
-     "llm": 0.27,
-     "tools": 0.065,
-     "total": 6.09
+     "language_detection": 0.027,
+     "classifier": 14.98,
+     "llm": 0.59,
+     "tools": 0.099,
+     "total": 16.47
     },
-    "wall_ms": 6.14,
+    "wall_ms": 16.55,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -11064,9 +11366,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.009100011084228754,
+      "language_detection_ms": 0.01789999078027904,
       "model_load_ms": 0.0,
-      "inference_ms": 5.217199970502406
+      "inference_ms": 14.56060000055004
      }
     },
     "response_handling": {
@@ -11091,7 +11393,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -11125,7 +11429,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.113
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.254
     },
     "localization": {
      "response_language": "fj",
@@ -11141,7 +11447,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.18,
+  "wall_ms": 16.59,
   "repeat": 1
  },
  {
@@ -11170,12 +11476,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8709,
+     "input_tokens": 8860,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8779,
+     "total_tokens": 8930,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -11184,13 +11490,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.023,
-     "classifier": 5.55,
-     "llm": 0.27,
-     "tools": 0.061,
-     "total": 6.37
+     "language_detection": 0.032,
+     "classifier": 17.8,
+     "llm": 0.86,
+     "tools": 0.157,
+     "total": 20.09
     },
-    "wall_ms": 6.43,
+    "wall_ms": 20.2,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -11215,9 +11521,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.012500036973506212,
+      "language_detection_ms": 0.021200001356191933,
       "model_load_ms": 0.0,
-      "inference_ms": 5.323799967300147
+      "inference_ms": 17.434299996239133
      }
     },
     "response_handling": {
@@ -11242,12 +11548,14 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
     "language": {
-     "detected_language": "mixed",
+     "detected_language": "fj",
      "certainty": "high",
      "route": "fijian_present",
      "response_language": "fj",
@@ -11276,7 +11584,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.161
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.393
     },
     "localization": {
      "response_language": "fj",
@@ -11292,7 +11602,7 @@
   ],
   "customer_steps": 1,
   "executions": 0,
-  "wall_ms": 6.46,
+  "wall_ms": 20.27,
   "repeat": 1
  },
  {
@@ -11321,12 +11631,12 @@
     "iterations": 3,
     "usage": {
      "calls": 3,
-     "input_tokens": 8692,
+     "input_tokens": 8848,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 70,
      "reasoning_tokens": 0,
-     "total_tokens": 8762,
+     "total_tokens": 8918,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -11335,13 +11645,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.023,
-     "classifier": 5.42,
-     "llm": 0.3,
-     "tools": 0.067,
-     "total": 6.18
+     "language_detection": 0.049,
+     "classifier": 39.05,
+     "llm": 1.05,
+     "tools": 0.219,
+     "total": 41.93
     },
-    "wall_ms": 6.23,
+    "wall_ms": 42.09,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -11366,9 +11676,9 @@
      ],
      "routing_action": "ACCEPT_INTENT",
      "latency_ms": {
-      "language_detection_ms": 0.011199968867003918,
+      "language_detection_ms": 0.0320999970426783,
       "model_load_ms": 0.0,
-      "inference_ms": 5.202900036238134
+      "inference_ms": 38.54199999477714
      }
     },
     "response_handling": {
@@ -11393,7 +11703,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -11427,7 +11739,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.132
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.402
     },
     "localization": {
      "response_language": "fj",
@@ -11456,12 +11770,12 @@
     "iterations": 1,
     "usage": {
      "calls": 1,
-     "input_tokens": 2955,
+     "input_tokens": 3007,
      "cached_input_tokens": 0,
      "cache_write_input_tokens": null,
      "output_tokens": 42,
      "reasoning_tokens": 0,
-     "total_tokens": 2997,
+     "total_tokens": 3049,
      "source": "estimated"
     },
     "estimated_cost": {
@@ -11470,13 +11784,13 @@
      "status": "not_applicable"
     },
     "latency_ms": {
-     "language_detection": 0.013,
-     "classifier": 5.14,
-     "llm": 0.1,
+     "language_detection": 0.041,
+     "classifier": 34.41,
+     "llm": 1.41,
      "tools": 0,
-     "total": 5.47
+     "total": 36.6
     },
-    "wall_ms": 5.51,
+    "wall_ms": 36.75,
     "errors": [],
     "disagreements": [],
     "classifier": {
@@ -11501,9 +11815,9 @@
      ],
      "routing_action": "ASK_TO_REPHRASE_OR_HELP",
      "latency_ms": {
-      "language_detection_ms": 0.006599992047995329,
+      "language_detection_ms": 0.0261999957729131,
       "model_load_ms": 0.0,
-      "inference_ms": 4.932200012262911
+      "inference_ms": 33.76619999471586
      }
     },
     "response_handling": {
@@ -11528,7 +11842,9 @@
       "status": "no_llm_calls"
      },
      "recovery_latency_ms": 0,
-     "upgraded_to_navigation": false
+     "upgraded_to_navigation": false,
+     "amount_guard": null,
+     "other_person_override": null
     },
     "customer_exposure": [],
     "expected_path": null,
@@ -11562,7 +11878,9 @@
      "date_range": null,
      "transaction_count": null,
      "remaining_balance": null,
-     "latency_ms": 0.069
+     "cancel_request": false,
+     "other_person": null,
+     "latency_ms": 0.204
     },
     "localization": {
      "response_language": "fj",
@@ -11578,7 +11896,7 @@
   ],
   "customer_steps": 2,
   "executions": 0,
-  "wall_ms": 11.79,
+  "wall_ms": 79.16,
   "repeat": 1
  }
 ]

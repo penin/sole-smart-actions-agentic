@@ -115,6 +115,16 @@ def _conv(t: ToolContext):
 def search_contacts(t: ToolContext, a: SearchContacts) -> dict:
     matches = t.bank.search_contacts(t.customer, a.search_term)
     c = _conv(t)
+    if not matches:
+        suggestions = t.bank.suggest_contacts(t.customer, a.search_term)
+        if suggestions:
+            # Possible matches only (misspelled or mis-transcribed name): never selected automatically, even if one.
+            c.contact_candidates = [{"contact_id": m["contact_id"], "name": m["name"], "mobile_last4": m["mobile_last4"],
+                                     "suggested": True} for m in suggestions]
+            c.selected_contact = None
+            return {"matches": [], "count": 0, "suggestions": suggestions, "suggestion_count": len(suggestions),
+                    "note": "No contact matches exactly. These are POSSIBLE matches: respond with "
+                            "CONTACT_SELECTION_REQUIRED so the customer chooses one or rejects them all; never pick one."}
     if len(matches) == 1:
         c.selected_contact = {"contact_id": matches[0]["contact_id"], "name": matches[0]["name"]}
         c.contact_candidates = []

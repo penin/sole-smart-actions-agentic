@@ -94,7 +94,7 @@ def tokens(text: str) -> list[str]:
 
 def _split_compound(tok: str) -> list[str]:
     """'twenty-five' -> ['twenty', 'five']; 'rua-sagavulu' -> ['ruasagavulu']."""
-    if "-" not in tok:
+    if "-" not in tok or not tok.strip("-"):           # a lone "-" (e.g. "-50") is not a compound word
         return [tok]
     parts = tok.split("-")
     if len(parts) == 2 and parts[1] == "sagavulu":
@@ -209,6 +209,23 @@ def find_mentions(text: str) -> list[Mention]:
             if end == i + 1 and t in LONE_WORDS_NOT_NUMBERS and not _unit_follows(toks, end):
                 i = end                                   # "the second one", "e dua" (one of them): not an amount
                 continue
+        # Spoken decimals: "fifty point five" = 50.50, "twenty point two five" = 20.25 (more than 2 places: unclear)
+        if cents is not None and issue is None and end < len(toks) and toks[end] == "point":
+            k, frac = end + 1, ""
+            while k < len(toks) and (toks[k] in DIGIT_WORDS or re.fullmatch(r"\d+", toks[k])):
+                frac += DIGIT_WORDS.get(toks[k], toks[k])
+                k += 1
+            if frac:
+                if len(frac) > 2:
+                    issue = "more than two decimal places"
+                else:
+                    cents += int((frac + "0")[:2])
+                end = k
+        # Negative amounts are never accepted ("-50", "minus fifty"); "5-0" (two numbers) stays ambiguous.
+        prev = toks[i - 1] if i > 0 else ""
+        prev2 = toks[i - 2] if i > 1 else ""
+        if prev in ("minus", "negative") or (prev == "-" and not (re.match(r"^\d", prev2) or _word_value(prev2))):
+            issue = "negative amounts are not allowed"
         out.append(_classify(toks, i, end, cents, source, issue))
         i = end
     _merge_cents(out, toks)
@@ -217,6 +234,20 @@ def find_mentions(text: str) -> list[Mention]:
 
 
 LONE_WORDS_NOT_NUMBERS = {"one", "dua"}
+DIGIT_WORDS = {"zero": "0", "oh": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6",
+               "seven": "7", "eight": "8", "nine": "9"}
+_AMOUNT_ONLY_WORDS = ({"$", "fjd", "point", "na", "ka", "and", "or", "se", "e", "a", "please", "kerekere", "just", "only", "mada",
+                       "sagavulu", "drau", "udolu", "hundred", "thousand", "minus", "negative"} | DOLLAR_UNITS | CENT_UNITS)
+
+
+def is_amount_only(text: str) -> bool:
+    """True for a reply that is just an amount ("Fifty.", "$50", "lima na dola", "fifty na dola"): used to keep the
+    conversation's language and context when it answers an amount question."""
+    toks = [t for t in _normalise(tokens(text)) if re.search(r"\w|\$", t)]
+    if not toks:
+        return False
+    ok = all(re.match(r"^\d", t) or _word_value(t) or t in _AMOUNT_ONLY_WORDS or t in FJ_SCALES for t in toks)
+    return ok and any(m.kind in ("money", "bare") for m in find_mentions(text))
 
 
 def _unit_follows(toks, end) -> bool:

@@ -32,7 +32,20 @@ from schemas import (CompareEntry, CompareRequest, Decision, DecideRequest, Mode
 from workflow import build_workflow  # noqa: E402
 
 
-def create_app(registry: ModelRegistry | None = None, router=None, assistant=None) -> FastAPI:
+def build_asr(client=None, settings=None):
+    """Voice input: settings from .env, the faster-whisper service client and the request guard. Nothing speech-related
+    is installed or loaded here: the model lives in the separate ASR service, so the app starts (and typed commands
+    work) without it."""
+    from types import SimpleNamespace
+
+    from sole_smart_actions.speech import AsrGuard, AsrSettings, WhisperClient
+    settings = settings or AsrSettings.from_env()
+    return SimpleNamespace(settings=settings, client=client or WhisperClient(settings),
+                           guard=AsrGuard(max_concurrent=settings.max_concurrent, max_queue=settings.max_queue,
+                                          rate_per_minute=settings.rate_per_minute))
+
+
+def create_app(registry: ModelRegistry | None = None, router=None, assistant=None, asr=None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.registry = registry or build_registry()
@@ -46,6 +59,7 @@ def create_app(registry: ModelRegistry | None = None, router=None, assistant=Non
         else:  # Assignment 2 agent: provider from .env / environment (mock if nothing is configured)
             from sole_smart_actions.execution import SoleAssistant
             app.state.assistant = SoleAssistant(ml_router=app.state.router)
+        app.state.asr = asr or build_asr()
         yield
 
     app = FastAPI(title="Sole Smart Actions demo API", version="2.0.0", lifespan=lifespan)
@@ -53,6 +67,8 @@ def create_app(registry: ModelRegistry | None = None, router=None, assistant=Non
                        allow_methods=["GET", "POST"], allow_headers=["*"])
     from agent_api import router as agent_router
     app.include_router(agent_router)
+    from asr_api import router as asr_router
+    app.include_router(asr_router)
 
     def get_model(request: Request, model_id: str | None):
         try:

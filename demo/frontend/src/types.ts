@@ -346,7 +346,7 @@ export interface AgentResponse {
     draft?: Draft;
     balance?: { available_balance: string; wallet_balance: string; pending_holds: string; currency: string; as_of: string };
     transactions?: { transactions: SoleTransaction[]; returned: number; matching: number; currency: string };
-    options?: { contact_id: string; name: string; position?: number; secondary?: string }[];
+    options?: { contact_id: string; name: string; position?: number; secondary?: string; suggested?: boolean }[];
     choices?: { label: string }[];
     summary?: Record<string, unknown>;
     payment_impact?: Record<string, unknown>;
@@ -393,9 +393,32 @@ export interface AgentTrace {
   response_handling?: ResponseHandling;
   entities?: TraceEntities | null;
   localization?: TraceLocalization;
+  input?: TraceInput;
   totals: { llm_calls: number; tool_calls: number; usage: TraceUsage;
     estimated_cost: { amount: number | null; currency: string; status: string };
     latency_ms: { language_detection?: number; classifier: number; llm: number; tools: number; total: number | null } };
+}
+
+export interface TraceInput {
+  method: "typed" | "voice";
+  submitted_text?: string;
+  asr_provider?: string | null;
+  asr_model?: string | null;
+  asr_device?: string | null;
+  language_mode?: string | null;
+  raw_transcript?: string | null;
+  edited?: boolean | null;
+  audio_duration_s?: number | null;
+  audio_format?: string | null;
+  timings_ms?: Record<string, number> | null;
+  real_time_factor?: number | null;
+  compute_type?: string | null;
+  detected_language?: string | null;
+  language_probability?: number | null;
+  avg_logprob?: number | null;
+  no_speech_prob?: number | null;
+  prompt_used?: boolean | null;
+  quiet_audio?: boolean | null;
 }
 
 export interface TraceEntities {
@@ -435,7 +458,8 @@ export interface ResponseHandling {
   template_fallback: boolean;
   upgraded_to_navigation: boolean;
   navigation: string | null;
-  selection?: { resolved: string; how: string };
+  selection?: { resolved: string | null; how: string };
+  contact_suggestions?: { name: string; contact_id: string }[];
   recovery_llm_calls: number;
   recovery_usage: { input_tokens: number | null; output_tokens: number | null };
   recovery_estimated_cost: { amount: number | null; currency: string; status: string };
@@ -482,4 +506,76 @@ export interface SampleCategory {
   label: string;
   intent_hint: string | null;
   commands: string[];
+}
+
+// ------------------------------------------------------------------ voice input (self-hosted faster-whisper speech recognition)
+export interface AsrStatus {
+  enabled: boolean;
+  ready: boolean;
+  provider: string;
+  model: string;
+  max_audio_seconds: number;
+  max_upload_mb: number;
+  timeout_seconds: number;
+  language_mode: string;
+  accepted_types: string[];
+  prompt_mode?: string;
+  service: {
+    reachable: boolean;
+    ready: boolean;
+    model?: string | null;
+    device?: string | null;
+    compute_type?: string | null;
+    language_modes?: string[] | null;
+    confidence_available?: boolean | null;
+    error?: string | null;
+  } | null;
+}
+
+export interface Transcription {
+  text: string;
+  empty: boolean;
+  provider: string;
+  model: string;
+  device: string;
+  compute_type?: string;
+  language: { requested: string | null; detected: string | null; probability: number | null };
+  prompt_used?: boolean;
+  confidence: number | null;
+  diagnostics?: { avg_logprob: number | null; max_no_speech_prob: number | null; segments: Record<string, number>[] };
+  audio: {
+    duration_s: number;
+    source_format: string;
+    decoder: string;
+    sample_rate: number;
+    channels: number;
+    declared_type?: string;
+    rms_dbfs?: number;
+    quiet?: boolean;
+  };
+  timings_ms: Record<string, number>;
+  backend_timings_ms?: Record<string, number>;
+  real_time_factor: number | null;
+  upload_bytes?: number;
+}
+
+export interface VoiceMeta {
+  method: "typed" | "voice";
+  asr_provider?: string;
+  asr_model?: string;
+  asr_device?: string;
+  language_mode?: string;
+  raw_transcript?: string;
+  edited?: boolean;
+  audio_duration_s?: number;
+  audio_format?: string;
+  timings_ms?: Record<string, number>;
+  real_time_factor?: number | null;
+  compute_type?: string;
+  detected_language?: string | null;
+  language_probability?: number | null;
+  avg_logprob?: number | null;
+  no_speech_prob?: number | null;
+  prompt_used?: boolean;
+  quiet_audio?: boolean;
 }

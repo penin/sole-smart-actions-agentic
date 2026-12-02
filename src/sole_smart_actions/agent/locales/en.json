@@ -45,5 +45,7 @@
   "period_day": "{weekday} {day} {month}",
   "period_month": "{month} {year}",
   "weekdays": "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday",
-  "months": "January,February,March,April,May,June,July,August,September,October,November,December"
+  "months": "January,February,March,April,May,June,July,August,September,October,November,December",
+  "contact_suggestion": "I couldn't find \"{name}\" in your contacts. Did you mean one of these? If not, choose None of these.",
+  "contact_suggestion_amount": "I couldn't find \"{name}\" in your contacts. Did you mean one of these for {amount}? If not, choose None of these."
 }

@@ -1,4 +1,7 @@
 import type {
+  AsrStatus,
+  Transcription,
+  VoiceMeta,
   AgentConfig,
   AgentMode,
   AgentTurnResult,
@@ -85,7 +88,14 @@ export const api = {
     }),
   agentMessage: (
     token: string,
-    body: { text: string; conversation_id: string | null; mode: AgentMode; selected_contact_id?: string | null },
+    body: {
+      text: string;
+      conversation_id: string | null;
+      mode: AgentMode;
+      selected_contact_id?: string | null;
+      none_of_these?: boolean;
+      input_meta?: VoiceMeta | null;
+    },
   ) => request<AgentTurnResult>("/api/agent/message", { method: "POST", headers: { "X-Session": token }, body: JSON.stringify(body) }),
   agentConfirm: (token: string, draftId: string, version: number) =>
     request<Draft>(`/api/agent/drafts/${encodeURIComponent(draftId)}/confirm`, {
@@ -106,4 +116,16 @@ export const api = {
       body: JSON.stringify({ conversation_id: conversationId }),
     }),
   agentReset: () => request<{ ok: boolean }>("/api/agent/reset", { method: "POST" }),
+  // Voice input: the recorded audio goes to the Sole backend, which forwards it to the self-hosted ASR service.
+  asrStatus: () => request<AsrStatus>("/api/asr/status"),
+  asrTranscribe: (token: string, audio: Blob, mimeType: string, lang: string | null, captureInfo?: Record<string, unknown>) =>
+    request<Transcription>(`/api/asr/transcribe${lang ? `?lang=${encodeURIComponent(lang)}` : ""}`, {
+      method: "POST",
+      headers: {
+        "X-Session": token,
+        "Content-Type": mimeType || "application/octet-stream",
+        ...(captureInfo ? { "X-Capture-Info": JSON.stringify(captureInfo).slice(0, 480) } : {}),
+      },
+      body: audio,
+    }),
 };

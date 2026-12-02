@@ -142,6 +142,19 @@ The same agent, tools, backend and confirmation flow serve all three languages (
   (17 scenarios × 3 languages + switching cases; `--live` for Parley).
 - **All iTaukei text is a draft pending fluent-speaker review.**
 
+## Voice input: self-hosted Whisper (Assignment 2, step 4, optional)
+
+A microphone beside the Sole Assistant textbox records audio (standard `MediaRecorder`) and uploads it to the Sole
+backend, which forwards it to a private, self-hosted **Whisper** service (faster-whisper, `large-v3-turbo`, native
+Windows on the GPU, or CPU). The transcript fills the textbox for the customer to edit and send; nothing is submitted
+automatically, the PIN dialog has no microphone, and no audio is stored or sent to the LLM. Misheard iTaukei names
+("Joan" for Jone) lead to contact **suggestions** the customer must choose from.
+
+**Voice is optional:** the core application needs none of the speech packages (they live in
+`asr_service/requirements.txt` and their own `.venv-asr`). Without the ASR service the app runs normally with typed
+English, iTaukei and mixed commands, and the microphone reports that voice input is unavailable. Setup, results and
+limitations: [docs/asr_service.md](docs/asr_service.md), [docs/voice_input.md](docs/voice_input.md).
+
 ## Planned for Assignment 2
 
 - ~~Integration of existing English, Fijian and mixed-language intent classification models~~ (done: see above)

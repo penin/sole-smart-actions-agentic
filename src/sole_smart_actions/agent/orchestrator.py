@@ -43,6 +43,8 @@ from .tools.banking import Respond
 from .tools.registry import ToolContext, ToolRegistry, ToolResult
 
 SYSTEM_PROMPT = (Path(__file__).resolve().parent / "system_prompt.md").read_text(encoding="utf-8").strip()
+NONE_OF_THESE = re.compile(r"\b(none of (these|them|those)|neither|not (any|one) of (these|them)|"
+                           r"sega ni dua vei ira|sega vei ira kece)\b", re.I)
 NUMBER = re.compile(r"(?<![\w.])\$?\d[\d,]*(?:\.\d+)?")
 INTENT_OF_TYPE = {"NAVIGATE_TO_TRANSFER_CONFIRMATION": "TRANSFER_MONEY", "NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION": "BILL_PAY",
                   "SHOW_BALANCE": "CHECK_BALANCE", "SHOW_TRANSACTIONS": "VIEW_TRANSACTIONS"}
@@ -98,6 +100,10 @@ class AgentOrchestrator:
         rh = trace.response_handling
         user_text = self._apply_selection(conv, text, selection, trace)
         amount_entity = (entities or {}).get("amount") or {}
+        pending = self._pending_amount(conv, text, amount_entity)       # answer to "how much?" (or a correction)
+        if pending:
+            user_text += pending["note"]
+            rh["pending_amount"] = {k: v for k, v in pending.items() if k != "note"}
         typed_amount = amount_entity.get("value") if entities is not None else amount_from_customer_text(text)
         trace._agent_entities = entities or {}
         system = self.context_block(conv, hint, language, response_language,
@@ -241,6 +247,7 @@ class AgentOrchestrator:
         elif rh["final_source"] == "llm_recovery":
             rh["recovery_outcome"] = "recovered_with_llm"
         final = self._upgrade_to_navigation(final, seen, conv, rh)
+        final = self._complete_pending_amount(final, pending, conv, tctx, seen, trace, response_language)
         final = self._other_person_override(final, trace)
         self._remember_amount(final, conv, typed_amount, seen)
         response = self._build(final, conv, ctx, response_language, trace, seen)
@@ -267,9 +274,22 @@ class AgentOrchestrator:
                     "it again: respond with the matching NAVIGATE_TO_* type and that draft_id.")
         return ""
 
+    @staticmethod
+    def _suggested(conv) -> bool:
+        return bool(conv.contact_candidates) and all(c.get("suggested") for c in conv.contact_candidates)
+
     def _apply_selection(self, conv, text, selection, trace) -> str:
         """Resolve a click or a typed choice ('Jone Ratu', 'Ratu', 'the second one') against pending candidates."""
         chosen, how = None, ""
+        if conv.contact_candidates and (selection or {}).get("none_of_these") or (
+                conv.contact_candidates and NONE_OF_THESE.search(text or "")):
+            rejected = [c["name"] for c in conv.contact_candidates]
+            conv.contact_candidates, conv.selected_contact = [], None
+            conv.awaiting = "recipient"
+            trace.notes.append(f"customer rejected all offered contacts ({', '.join(rejected)})")
+            trace.response_handling["selection"] = {"resolved": None, "how": "rejected all options"}
+            return (f"{text}\n[The customer rejected all offered contacts ({', '.join(rejected)}). Ask who they want to "
+                    "send money to; do not suggest those contacts again.]")
         if selection and selection.get("contact_id"):
             chosen = next((c for c in conv.contact_candidates if c["contact_id"] == selection["contact_id"]), None)
             how = "clicked option"
@@ -308,7 +328,7 @@ class AgentOrchestrator:
                 cand = Respond(response_type=kind, message="", draft_id=d["draft_id"])
                 if self._check_final(cand, conv) is None:
                     return cand
-        if "search_contacts" in ok and len(conv.contact_candidates) >= 2:
+        if "search_contacts" in ok and (len(conv.contact_candidates) >= 2 or self._suggested(conv)):
             return Respond(response_type="CONTACT_SELECTION_REQUIRED", message="", awaiting="contact_selection",
                            intent="TRANSFER_MONEY")
         if set(ok) == {"get_available_balance"}:
@@ -324,6 +344,13 @@ class AgentOrchestrator:
             if nav is not None and nav.response_type.startswith("NAVIGATE"):
                 rh["upgraded_to_navigation"] = True
                 return nav
+            # Possible contacts found this turn ("Johnny" -> Jone ...): always show them for the customer to choose
+            # or reject, instead of a bare "who do you mean?" (never auto-selected).
+            searched = any(n == "search_contacts" and r.ok for (n, _), r in seen.items())
+            if searched and self._suggested(conv) and f.awaiting in (None, "recipient", "contact_selection"):
+                rh["upgraded_to_suggestions"] = True
+                return Respond(response_type="CONTACT_SELECTION_REQUIRED", message="", awaiting="contact_selection",
+                               intent="TRANSFER_MONEY")
         return f
 
     def _remember_amount(self, f: Respond, conv, typed_amount, seen) -> None:
@@ -357,6 +384,65 @@ class AgentOrchestrator:
             trace.response_handling["other_person_override"] = True
             return Respond(response_type="UNSUPPORTED_REQUEST", message="")
         return f
+
+    # ------------------------------------------------------------------ pending amount (clarification answers)
+    CORRECTION_WORDS = ("make it", "change", "actually", "instead", "cakava me", "veisautaka", "sega,", "no,")
+
+    def _pending_amount(self, conv, text: str, amount_entity: dict) -> dict | None:
+        """The customer is answering an amount question for a transfer to a known contact ("How much?" -> "Fifty"),
+        or correcting the amount of the transfer on the confirmation screen ("make it fifty"). The amount comes from
+        the deterministic parser (digits, English and iTaukei number words); the LLM only gets it as a fact."""
+        from ..multilingual.numbers import is_amount_only
+        contact = conv.selected_contact
+        draft = conv.draft if conv.draft and conv.draft.get("status") == "prepared" and conv.draft.get("type") == "transfer" else None
+        asking = conv.awaiting == "amount"
+        correcting = bool(draft) and (is_amount_only(text) or any(w in text.lower() for w in self.CORRECTION_WORDS))
+        if not contact or not (asking or correcting) or conv.intent not in (None, "TRANSFER_MONEY"):
+            return None
+        status = amount_entity.get("status")
+        if status == "unique":
+            if correcting and amount_entity["value"] == draft.get("amount"):
+                return None
+            conv.amount = amount_entity["value"]
+            return {"status": "resolved", "value": amount_entity["value"], "kind": "correction" if correcting else "answer",
+                    "contact_id": contact["contact_id"], "note": (
+                        f"\n[Pending transfer to {contact['name']}: the customer's amount is {amount_entity['value']} FJD "
+                        f"(they wrote \"{amount_entity.get('customer_wrote')}\"). Prepare the transfer with this amount.]")}
+        if status in ("ambiguous", "malformed") and (asking or is_amount_only(text)):
+            return {"status": "unclear", "reason": amount_entity.get("reason"), "kind": "answer",
+                    "note": "\n[The amount is unclear; ask the customer for the amount again. Do not prepare anything.]"}
+        return None
+
+    def _complete_pending_amount(self, f: Respond, pending, conv, tctx, seen, trace, lang) -> Respond:
+        """Deterministic completion: a clear amount answer always reaches the confirmation screen (via the normal,
+        validated prepare_transfer tool and backend checks), and an unclear one always gets a clarification question,
+        whatever the LLM replied."""
+        if not pending:
+            return f
+        rh = trace.response_handling
+        if pending["status"] == "unclear":
+            if f.response_type.startswith("NAVIGATE"):
+                return f                                  # cannot happen: the amount guard blocks unclear amounts
+            rh["pending_amount"]["outcome"] = "asked again (unclear amount)"
+            conv.awaiting = "amount"
+            return Respond(response_type="CLARIFICATION_REQUIRED", message=render("amount_unclear", lang)[0],
+                           awaiting="amount", intent="TRANSFER_MONEY")
+        if f.response_type in ("NAVIGATE_TO_TRANSFER_CONFIRMATION", "UNSUPPORTED_REQUEST"):
+            return f
+        if any(n == "prepare_transfer" for (n, _) in seen):
+            return f                                      # the model already tried; its result (e.g. limits) stands
+        args = {"contact_id": pending["contact_id"], "amount": pending["value"]}
+        result = self.registry.execute("prepare_transfer", args, tctx)
+        seen[("prepare_transfer", json.dumps(args, sort_keys=True))] = result
+        trace.add_tool_call(result)
+        trace.tool_calls[-1]["deterministic"] = True
+        rh["pending_amount"]["outcome"] = "draft prepared deterministically" if result.ok else f"backend refused: {result.error}"
+        trace.notes.append("amount answer resolved deterministically (the model had not prepared the transfer)")
+        if result.ok:
+            return Respond(response_type="NAVIGATE_TO_TRANSFER_CONFIRMATION", message="", draft_id=result.data["draft_id"],
+                           intent="TRANSFER_MONEY")
+        message = (result.data or {}).get("message", "") + " Nothing was prepared."
+        return Respond(response_type="MESSAGE", message=message.strip(), intent="TRANSFER_MONEY")
 
     # ------------------------------------------------------------------ amounts the customer wrote
     @staticmethod
@@ -501,7 +587,7 @@ class AgentOrchestrator:
             if live["status"] != "prepared":
                 return f"draft is {live['status']}; prepare a new one"
         if f.response_type == "CONTACT_SELECTION_REQUIRED":
-            if len(conv.contact_candidates) < 2:
+            if len(conv.contact_candidates) < 2 and not self._suggested(conv):
                 return "no contact candidates to choose from (call search_contacts first)"
             if f.contact_ids and not set(f.contact_ids) <= {c["contact_id"] for c in conv.contact_candidates}:
                 return "contact_ids must come from the search_contacts results"
@@ -542,6 +628,10 @@ class AgentOrchestrator:
             term = next((json.loads(k)["search_term"] for (n, k), r in reversed(list(seen.items()))
                          if n == "search_contacts" and r.ok), None) or conv.contact_candidates[0]["name"].split()[0]
             key = "contact_selection_amount" if conv.amount else "contact_selection_named"
+            if self._suggested(conv):
+                key = "contact_suggestion_amount" if conv.amount else "contact_suggestion"
+                trace.response_handling["contact_suggestions"] = [
+                    {"name": c["name"], "contact_id": c["contact_id"]} for c in conv.contact_candidates]
             msg, fb = render(key, lang, count=len(conv.contact_candidates), name=term,
                              amount=_short_amount(conv.amount) if conv.amount else "")
             trace.localization.update(template_key=key, deterministic_template=True)
@@ -575,6 +665,7 @@ class AgentOrchestrator:
         for c in candidates:
             counts[c["name"]] = counts.get(c["name"], 0) + 1
         return [{"position": i + 1, "contact_id": c["contact_id"], "name": c["name"],
+                 **({"suggested": True} if c.get("suggested") else {}),
                  **({"secondary": f"mobile ending {c['mobile_last4']}"} if counts[c["name"]] > 1 and c.get("mobile_last4") else {})}
                 for i, c in enumerate(candidates)]
 

@@ -101,3 +101,22 @@ checkpoints/
 wandb/
 mlruns/
 lightning_logs/
+
+# ---------------------------------------------------------------- Voice input / ASR
+# Speech recognition service: its own venv and any local model cache (Whisper weights default to the
+# Hugging Face cache in the user profile, outside the repository)
+.venv-asr/
+asr_cache/
+# Audio: never commit recordings (consented evaluation audio is shared outside Git; see evaluation/asr/README.md)
+evaluation/asr/audio/
+*.webm
+*.m4a
+*.ogg
+*.opus
+*.wav
+*.flac
+results/asr/**/audio/
+asr_service/.env
+
+# Opt-in ASR debug capture (consented test speech only; delete after use)
+asr_debug_recordings/

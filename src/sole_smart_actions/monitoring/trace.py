@@ -48,6 +48,7 @@ class Trace:
     provider: dict | None = None
     total_ms: float | None = None
     language_ms: float = 0.0
+    input: dict = field(default_factory=lambda: {"method": "typed"})
     entities: dict | None = None
     localization: dict = field(default_factory=lambda: {
         "response_language": None, "template_key": None, "deterministic_template": False, "template_review": None,
@@ -90,7 +91,7 @@ class Trace:
         return {"request_id": self.request_id, "original_input": self.original_input, "mode": self.mode,
                 "path": self.path, "routing_reason": self.routing_reason, "fast_path": self.fast_path,
                 "language": self.language, "classifier": self.classifier, "provider": self.provider,
-                "entities": self.entities, "localization": self.localization,
+                "entities": self.entities, "localization": self.localization, "input": self.input,
                 "llm_invoked": bool(self.llm_calls), "llm_calls": self.llm_calls, "tool_calls": self.tool_calls,
                 "iterations": self.iterations, "final_response_type": self.final_response_type, "errors": self.errors,
                 "notes": self.notes, "disagreements": self.disagreements, "response_handling": rh,

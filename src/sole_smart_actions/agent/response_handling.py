@@ -191,6 +191,15 @@ AMOUNT_LIKE = re.compile(r"\$|\bfjd\b|\bdollars?\b|\bdola\b|\bdoller\b|\d+\.\d")
 def resolve_contact_choice(text: str, candidates: list[dict]) -> tuple[dict | None, str]:
     """Resolve a reply such as 'Jone Ratu', 'Ratu', 'the second one', '2' or 'I mean Jone Ratu' against the pending
     candidates (in the order they were shown). Returns (candidate or None, reason). Never guesses."""
+    if len(candidates) == 1 and candidates[0].get("suggested"):
+        # A single SUGGESTED contact ("Mary" -> Mere Tawake): needs an explicit yes, its name or "the first one".
+        c = candidates[0]
+        low = re.sub(r"[^\w\s']", " ", text.lower())
+        if c["name"].lower() in low or set(c["name"].lower().split()) & set(low.split()):
+            return c, "confirmed suggested contact by name"
+        if re.match(r"^\s*(yes|yeah|yep|correct|that's (him|her|right)|that one|io|ia|the first( one)?|1)\b", low):
+            return c, "confirmed suggested contact"
+        return None, "suggestion not confirmed"
     if len(candidates) < 2:
         return None, "no pending choice"
     amount_like = bool(AMOUNT_LIKE.search(text.lower()))

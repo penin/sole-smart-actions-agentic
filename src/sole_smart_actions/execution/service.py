@@ -96,7 +96,7 @@ class SoleAssistant:
     # ------------------------------------------------------------------ main entry point
     def handle(self, customer_id: str, text: str, *, conversation_id: str | None = None, mode: str | None = None,
                language: str = "auto", preferred_language: str | None = None, selection: dict | None = None,
-               session_id: str = "session") -> dict:
+               session_id: str = "session", input_meta: dict | None = None) -> dict:
         mode = (mode or self.settings.execution_mode).upper()
         if mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}")
@@ -105,6 +105,10 @@ class SoleAssistant:
         conv, is_new = self.store.get_or_create(customer_id, conversation_id, preferred_language)
         trace = Trace(request_id=f"REQ-{uuid.uuid4().hex[:10]}", original_input=text, mode=mode)
         trace.provider = self.provider.describe() if self.provider else {"error": self.provider_error}
+        # Typed or voice: a voice command is the customer's reviewed text, processed exactly like typed text.
+        trace.input = {"method": "typed", **(input_meta or {}), "submitted_text": text}
+        if trace.input.get("method") == "voice" and trace.input.get("edited") is None and trace.input.get("raw_transcript"):
+            trace.input["edited"] = trace.input["raw_transcript"].strip() != text.strip()
         pref = preferred_language or conv.preferred_language
         names = self._contact_names(customer_id)
 
@@ -142,6 +146,12 @@ class SoleAssistant:
                                "previous_response_language": conv.preferred_language,
                                "switch": switch, "response_language": response_language,
                                "follow_up": self._is_follow_up(conv, text)})
+        from ..multilingual.numbers import is_amount_only
+        if pref and response_language != pref and conv.active() and is_amount_only(text):
+            # "Lima na dola" / "Fifty" answering "how much?": an amount is not a language switch.
+            trace.notes.append(f"amount-only reply in an active task: response language kept as '{pref}'")
+            response_language = pref
+            trace.language["switch"] = {"detected": True, "applied": False}
         conv.preferred_language = response_language            # follows clear switches; kept for short replies
         trace.language["response_language"] = response_language
 

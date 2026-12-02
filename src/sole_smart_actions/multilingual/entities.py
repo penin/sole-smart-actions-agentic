@@ -30,7 +30,7 @@ PRONOUNS_AFTER_VEI = {"au", "iko", "koya", "keimami", "keitou", "keirau", "kemun
 NAME_STOP = {"to", "from", "for", "and", "or", "the", "my", "me", "please", "today", "now", "this", "that", "kei",
              "ka", "mai", "ena", "na", "e", "o", "me", "mada", "kerekere", "vinaka", "nikua", "with", "on", "at",
              "dollars", "dola", "doller", "fjd"}
-BILLERS = {"efl": "EFL", "waf": "WAF", "vodafone": "VODAFONE", "digicel": "DIGICEL", "telecom": "TELECOM"}
+BILLERS = {"efl": "EFL", "waf": "WAF", "vodafone": "VODAFONE", "digicel": "DIGICEL", "telecom": "TELECOM", "tltb": "TLTB"}
 BILL_CATEGORIES = {"electricity": "electricity", "power": "electricity", "livaliva": "electricity",
                    "water": "water", "wai": "water", "phone": "mobile", "mobile": "mobile", "talevoni": "mobile",
                    "internet": "internet", "initaneti": "internet", "broadband": "internet"}
@@ -170,7 +170,10 @@ def extract_entities(text: str, *, today: dt.date, pending_amount_question: bool
                                           transaction_context=pending_amount_question
                                           or ttype in ("transfer", "bill_payment", "withdrawal")
                                           or bool(re.search(r"\bmake it\b|\bcakava me\b", text, re.I)))
-    biller = next((BILLERS[t] for t in toks if t in BILLERS), None)
+    # Spoken-form acronyms from speech recognition ("e f l", "w a f") are joined before matching billers.
+    spelled = re.sub(r"\b([a-z])\s+([a-z])\s+([a-z])(?:\s+([a-z]))?\b",
+                     lambda m: "".join(g for g in m.groups() if g), " ".join(toks))
+    biller = next((BILLERS[t] for t in spelled.split() if t in BILLERS), None)
     category = None
     for t in toks:
         if t in BILL_CATEGORIES and (t not in ("wai", "phone", "mobile") or tokset & {"bili", "bill", "bills"}):

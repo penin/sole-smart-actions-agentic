@@ -1,0 +1,17 @@
+id,audio_file,category,language,reference_text,expected_recipient,expected_amount,expected_biller,expected_response_type,speaker,consent,asr_lang,notes
+syn-en-01,audio/synthetic/syn-en-01.wav,synthetic_en_standard,en,check my balance,,,,SHOW_BALANCE,synthetic_tts_zira,n/a (machine voice),en,Windows TTS en-US voice: plumbing check only
+syn-en-02,audio/synthetic/syn-en-02.wav,synthetic_en_fijian_names,en,send fifty dollars to jone,Jone,50.00,,CONTACT_SELECTION_REQUIRED,synthetic_tts_zira,n/a (machine voice),en,TTS reads Jone with English rules
+syn-en-03,audio/synthetic/syn-en-03.wav,synthetic_en_fijian_names,en,transfer twenty dollars to mere,Mere,20.00,,NAVIGATE_TO_TRANSFER_CONFIRMATION,synthetic_tts_zira,n/a (machine voice),en,
+syn-en-04,audio/synthetic/syn-en-04.wav,synthetic_en_fijian_names,en,send thirty dollars to jone waqainabete,Jone Waqainabete,30.00,,NAVIGATE_TO_TRANSFER_CONFIRMATION,synthetic_tts_zira,n/a (machine voice),en,
+syn-en-05,audio/synthetic/syn-en-05.wav,synthetic_en_standard,en,show my recent transactions,,,,SHOW_TRANSACTIONS,synthetic_tts_zira,n/a (machine voice),en,
+syn-en-06,audio/synthetic/syn-en-06.wav,synthetic_en_local_terms,en,pay my efl bill,,,EFL,NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION,synthetic_tts_zira,n/a (machine voice),en,TTS text spelled E F L
+syn-en-07,audio/synthetic/syn-en-07.wav,synthetic_en_fijian_names,en,can i afford to send one hundred dollars to peni,Peni,100.00,,,synthetic_tts_zira,n/a (machine voice),en,
+syn-fj-01,audio/synthetic/syn-fj-01.wav,synthetic_fj_read_by_english_voice,fj,au via kila na noqu vo ni ilavo,,,,SHOW_BALANCE,synthetic_tts_zira,n/a (machine voice),auto,NOT Fijian pronunciation: English voice reading iTaukei text
+syn-fj-02,audio/synthetic/syn-fj-02.wav,synthetic_fj_read_by_english_voice,fj,au via vakauta e lima na dola vei jone,Jone,5.00,,CONTACT_SELECTION_REQUIRED,synthetic_tts_zira,n/a (machine voice),auto,NOT Fijian pronunciation
+syn-fj-03,audio/synthetic/syn-fj-03.wav,synthetic_fj_read_by_english_voice,fj,vakauta tolusagavulu na dola vei jone kerekere,Jone,30.00,,CONTACT_SELECTION_REQUIRED,synthetic_tts_zira,n/a (machine voice),auto,NOT Fijian pronunciation
+syn-fj-04,audio/synthetic/syn-fj-04.wav,synthetic_fj_read_by_english_voice,fj,au via vakauta e ruasagavulu na dola vei mere,Mere,20.00,,NAVIGATE_TO_TRANSFER_CONFIRMATION,synthetic_tts_zira,n/a (machine voice),auto,NOT Fijian pronunciation
+syn-fj-05,audio/synthetic/syn-fj-05.wav,synthetic_fj_read_by_english_voice,fj,au via sauma na noqu bili ni efl,,,EFL,NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION,synthetic_tts_zira,n/a (machine voice),auto,NOT Fijian pronunciation
+syn-mx-01,audio/synthetic/syn-mx-01.wav,synthetic_mixed_read_by_english_voice,mixed,au via check taka na noqu balance,,,,SHOW_BALANCE,synthetic_tts_zira,n/a (machine voice),,NOT Fijian pronunciation
+syn-mx-02,audio/synthetic/syn-mx-02.wav,synthetic_mixed_read_by_english_voice,mixed,au via send taka e twenty dollars vei mere,Mere,20.00,,NAVIGATE_TO_TRANSFER_CONFIRMATION,synthetic_tts_zira,n/a (machine voice),,NOT Fijian pronunciation
+syn-mx-03,audio/synthetic/syn-mx-03.wav,synthetic_mixed_read_by_english_voice,mixed,kerekere transfer taka e fifty dollars vei jone,Jone,50.00,,CONTACT_SELECTION_REQUIRED,synthetic_tts_zira,n/a (machine voice),,NOT Fijian pronunciation
+syn-mx-04,audio/synthetic/syn-mx-04.wav,synthetic_mixed_read_by_english_voice,mixed,au via pay taka na noqu efl bill,,,EFL,NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION,synthetic_tts_zira,n/a (machine voice),,NOT Fijian pronunciation

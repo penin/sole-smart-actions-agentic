@@ -138,6 +138,18 @@ class MockSoleBank:
         hits = [k for k in c["contacts"] if all(w in k["name"].lower() for w in words)]
         return [{"contact_id": k["id"], "name": k["name"], "mobile_last4": k["mobile"][-4:]} for k in hits]
 
+    def suggest_contacts(self, ctx, term: str, limit: int = 4) -> list[dict]:
+        """Possible matches when nothing matches exactly ("Johnny" -> Jone ...). Only this customer's contacts; the
+        caller must let the customer choose (suggestions are never selected automatically)."""
+        from .contact_matching import suggest
+        c = self._customer(ctx)
+        out = []
+        for s in suggest(term, c["contacts"], limit=limit):
+            k = s["contact"]
+            out.append({"contact_id": k["id"], "name": k["name"], "mobile_last4": k["mobile"][-4:], "match": "suggested",
+                        "match_score": s["score"], "match_rule": s["rule"], "matched": s["matched"]})
+        return out
+
     def _contact(self, c, contact_id) -> dict:
         found = next((k for k in c["contacts"] if k["id"] == contact_id), None)
         if found is None:      # unknown OR belongs to another customer: same answer (no disclosure)
