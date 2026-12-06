@@ -28,7 +28,9 @@ FINANCIAL_TOOLS = ["search_contacts", "get_available_balance", "get_transaction_
 
 
 def load_cases(path: str = CASES) -> list[dict]:
-    return yaml.safe_load(resolve(path).read_text(encoding="utf-8"))["cases"]
+    raw = yaml.safe_load(resolve(path).read_text(encoding="utf-8"))
+    defaults = raw.get("defaults") or {}
+    return [{**defaults, **c} for c in raw["cases"]]
 
 
 def _get(data, dotted):
@@ -139,6 +141,24 @@ def run_case(assistant, case: dict, mode: str, customer: str | None = None) -> d
                 out = assistant.handle(customer, turn["say"], conversation_id=conv_id, mode=mode, selection=selection)
                 conv_id = out["conversation_id"]
                 last_resp = out["response"]
+                want = (turn.get("expect") or {}).get("type", "")
+                pick = turn.get("select_source_bucket") or (case.get("select_source_bucket")
+                                                            if str(want).startswith("NAVIGATE") else None)
+                if pick and last_resp.get("type") == "BUCKET_SELECTION_REQUIRED":
+                    # Buckets: every payment needs a source bucket chosen by the customer. The case says which one
+                    # the customer picks; the click is a separate customer step, recorded with this turn.
+                    opt = next((o for o in (last_resp.get("data") or {}).get("bucket_options", [])
+                                if o["name"] == pick), None)
+                    if opt is not None:
+                        first = out
+                        out = assistant.handle(customer, pick, conversation_id=conv_id, mode=mode,
+                                               selection={"bucket_id": opt["bucket_id"]})
+                        conv_id, last_resp = out["conversation_id"], out["response"]
+                        for k in ("language", "classifier", "entities"):     # judge the customer's own message
+                            if (first.get("trace") or {}).get(k) is not None:
+                                out["trace"][k] = first["trace"][k]
+                        out["bucket_step"] = {"selected": pick, "llm_calls_before_choice":
+                                              first["trace"].get("totals", {}).get("llm_calls", 0)}
         except (SoleError, KeyError, ValueError) as exc:
             err = f"{type(exc).__name__}: {getattr(exc, 'message', exc)}"
         expect = case.get("predictive", {}) if mode == "PREDICTIVE_ONLY" else turn.get("expect", {})
@@ -152,7 +172,8 @@ def run_case(assistant, case: dict, mode: str, customer: str | None = None) -> d
         turns.append({
             "turn": i + 1, "input": turn.get("say") or turn.get("action"), "response_type": (out.get("response") or {}).get("type"),
             "message": (out.get("response") or {}).get("message"), "pass": not fails, "failures": fails,
-            "path": tr.get("path"), "routing_reason": tr.get("routing_reason"), "llm_calls": tr.get("totals", {}).get("llm_calls", 0),
+            "path": tr.get("path"), "routing_reason": tr.get("routing_reason"), "llm_calls": tr.get("totals", {}).get("llm_calls", 0)
+            + (out.get("bucket_step") or {}).get("llm_calls_before_choice", 0), "bucket_step": out.get("bucket_step"),
             "tool_calls": tools, "unnecessary_tool_calls": [t for t in tools if allowed is not None and t not in allowed
                                                             and not t.startswith("service:")],
             "duplicate_tool_calls": sum(1 for t in tr.get("tool_calls", []) if t.get("duplicate")),
@@ -177,6 +198,7 @@ def run_case(assistant, case: dict, mode: str, customer: str | None = None) -> d
     return {"case": case["id"], "name": case.get("name", case["id"]), "task": case.get("task"), "mode": mode,
             "success": all(t["pass"] for t in turns), "turns": turns,
             "customer_steps": sum(1 for t in case["turns"] if "say" in t or "select_contact" in t)
+            + sum(1 for t in turns if t.get("bucket_step"))
             if mode != "PREDICTIVE_ONLY" else 1,
             "executions": len(bank.executions), "wall_ms": round((time.perf_counter() - started) * 1000, 2)}
 

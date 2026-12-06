@@ -61,8 +61,8 @@ def test_schemas_reject_unknown_fields_bad_amounts_and_dates(bank):
     assert reg.execute("get_recent_transactions", {"start_date": "last tuesday"}, t).error == "INVALID_ARGUMENTS"
     assert reg.execute("get_recent_transactions", {"max_results": 5000}, t).error == "INVALID_ARGUMENTS"
     assert reg.execute("execute_transfer", {"draft_id": "x"}, t).error == "UNKNOWN_TOOL"
-    ok = reg.execute("prepare_transfer", {"contact_id": "CON-103", "amount": 50}, t)
-    assert ok.ok and ok.data["amount"] == "50.00" and ok.arguments == {"contact_id": "CON-103", "amount": "50.00"}
+    ok = reg.execute("prepare_transfer", {"contact_id": "CON-103", "amount": 50, "source_bucket_id": "BKT-101"}, t)
+    assert ok.ok and ok.data["amount"] == "50.00" and ok.arguments == {"contact_id": "CON-103", "amount": "50.00", "source_bucket_id": "BKT-101"}
 
 
 def test_tools_are_customer_scoped(bank):
@@ -75,7 +75,7 @@ def test_tools_are_customer_scoped(bank):
 
 # ------------------------------------------------------------------ orchestrator safeguards
 def test_navigation_with_the_prepared_draft(bank):
-    provider = ScriptedProvider([[("prepare_transfer", {"contact_id": "CON-103", "amount": "50"})]])
+    provider = ScriptedProvider([[("prepare_transfer", {"contact_id": "CON-103", "amount": "50", "source_bucket_id": "BKT-101"})]])
     orch = AgentOrchestrator(provider, build_registry(), bank)
     conv = ConversationStore().new("CUST-001")
     trace = Trace("t")

@@ -120,3 +120,13 @@ asr_service/.env
 
 # Opt-in ASR debug capture (consented test speech only; delete after use)
 asr_debug_recordings/
+
+# ---------------------------------------------------------------- Customer support knowledge base (RAG)
+# Private Sole FAQ content (internal source documents) and everything produced at runtime: FAQ version history,
+# knowledge-gap logs (customer questions), website snapshots, the review queue, backups and support logs.
+# Only the sanitised public demo knowledge base (knowledge_base/demo/) and the README are committed.
+knowledge_base/*
+!knowledge_base/README.md
+!knowledge_base/demo/
+knowledge_base/demo/*.private.json
+results/support/live/

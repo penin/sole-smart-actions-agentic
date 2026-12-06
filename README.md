@@ -99,8 +99,8 @@ UI → language routing → classifier (advisory hint) → execution routing ─
   - `cancel_pending_draft`.
 
   There is no execution tool. Confirmation and simulated authorisation are separate endpoints the agent cannot reach.
-- **Mock Sole backend:** synthetic FJD data for two customers (contacts include two called Jone; billers EFL, WAF,
-  Vodafone and Digicel). Amounts are integer cents. The FJD 0.25 transfer fee and the limits are illustrative. The
+- **Mock Sole backend:** synthetic FJD data for four customers with buckets (contacts include two called Jone; billers
+  EFL, WAF, Vodafone, Digicel and FHUT). Amounts are integer cents. The FJD 0.25 transfer fee and the limits are illustrative. The
   bank resets to a known state.
 - **Providers:** MIT Parley, either OpenAI-compatible (e.g. Llama 4 Maverick) or Anthropic Messages (e.g. Claude
   Sonnet 5); OpenAI (implemented, not run live); and a mock. Switching is configuration only (`.env`).
@@ -155,15 +155,155 @@ automatically, the PIN dialog has no microphone, and no audio is stored or sent 
 English, iTaukei and mixed commands, and the microphone reports that voice input is unavailable. Setup, results and
 limitations: [docs/asr_service.md](docs/asr_service.md), [docs/voice_input.md](docs/voice_input.md).
 
+## Customer support with RAG (Assignment 2, step 5)
+
+The Sole Assistant also answers **how-to and product questions** from Sole's FAQ knowledge base (Retrieval-Augmented
+Generation), next to the financial actions. Full documentation: **[docs/support_rag.md](docs/support_rag.md)**.
+
+```mermaid
+flowchart LR
+  TXT[Typed question] --> LD
+  MIC[Speech] --> ASR["Whisper ASR (self-hosted)"] --> LD[Language detection<br/>en / fj / mixed]
+  LD --> CL["Intent classifiers<br/>TF-IDF + LR (en) · Goldfish (fj, mixed)"]
+  CL --> GATE{Support gate<br/>in code}
+  GATE -- "How do I ...?" --> CTX[Context resolution<br/>new topic / follow-up / unclear]
+  CTX --> RET[search_support_knowledge<br/>TF-IDF · semantic · hybrid]
+  RET <--> KB[(FAQ knowledge base)]
+  RET -- clear approved match --> DIRECT[Direct FAQ answer, no LLM]
+  RET -- wording / translation / follow-up --> LLMS["LLM agent (support tool only)"]
+  RET -- no reliable answer --> ESC[Escalate to Sole support]
+  GATE -- "Where is my money?" --> ESC
+  ESC --> GAPS[(Knowledge gaps)]
+  GATE -- "Send / Pay / Check, or: do it for me" --> AGENT[LLM agent + financial tools] --> CONF[Confirmation + PIN]
+  WEB[Website monitor<br/>sole-fintech.com] --> QUEUE[(Review queue)]
+  ADMIN[Knowledge Base admin<br/>staff, local] <--> KB
+  ADMIN <--> QUEUE
+  ADMIN <--> GAPS
+```
+
+- **Retrieval, three modes:** TF-IDF (words + character n-grams), **semantic** (local sentence-transformers
+  all-MiniLM-L6-v2 embeddings, stored locally, only changed FAQs re-embedded) and **hybrid** (default: reciprocal rank
+  fusion of both, with calibrated relevance rejection). Each mode has its own threshold tuned on validation data only;
+  scores are similarities, never probabilities. Staff-editable Sole terminology (`config/support_synonyms.yaml`: "add
+  funds" → deposit, "group account" → GroupWealth, ...) is added to the customer's words. Independent of the intent
+  classifiers (nothing is retrained); no paid API or vector database. Development switch between modes in the admin
+  page and the assistant's technical panel. Comparison: `results/support/retrieval_comparison/`.
+- **Conversation context:** every question gets a fresh retrieval; a question that names its own topic is searched as
+  asked (a previous GroupWealth answer never carries over), while follow-ups ("What documents do I need?") are rewritten
+  into a standalone query ("... for GroupWealth?"); unclear first questions get a clarifying question.
+- **Instructions vs actions, enforced in code:** "How do I send $50 to Jone?" gets instructions; "Send $50 to Jone"
+  starts the transfer workflow. In an instructions turn only the support tool is offered and the tool registry refuses
+  every financial tool. "Can you do it for me?" after an answer uses the existing workflow (draft → confirmation → PIN).
+- **Grounded answers:** answers come only from retrieved records (cited FAQ ids checked, no numbers that are not in the
+  records, never a PIN request), with source references; conflicting, unapproved or
+  missing information is escalated, never guessed. Retrieved text is treated as data.
+- **Content policy:** production mode uses approved records only; **academic demonstration mode**
+  (`SUPPORT_ACADEMIC_DEMO_MODE=true`) also uses non-sensitive drafts; the app then shows one *Academic Demo Mode* indicator at the top, and approval
+  status stays visible in the technical panel and the admin page.
+  Blocked records are never used; fees, bank details and account recovery always need approval.
+- **Escalation:** no / low / unapproved / conflicting match, possible fraud, missing or delayed payments, account access.
+  Contact details only from the knowledge base; no ticket is ever claimed.
+- **Bilingual knowledge base:** every record can carry a prepared iTaukei version (`translations.fj`: question,
+  answer, iTaukei / mixed aliases, its own approval status, provenance, source type, audit-only original source text).
+  English questions get the English answer and iTaukei / mixed questions the prepared iTaukei answer (directly, no LLM
+  call, when the match is clear and its status allows it); a blocked record is blocked in every language and a blocked
+  iTaukei answer is never replaced by a runtime translation. Imports merge by FAQ id without losing local edits or
+  granting approval (`scripts/import_kb.py`). The admin page edits and approves each language separately. Details,
+  routing limits and the embedding-model assessment: [docs/support_rag.md §6](docs/support_rag.md),
+  [results/support/bilingual/](results/support/bilingual/). **iTaukei content and test questions are not yet reviewed
+  by fluent speakers.**
+- **Cost:** clear questions are answered from the record with **no LLM call**; account problems and unsupported
+  questions escalate with no LLM call; otherwise usually one LLM call with the records already in the context; cache
+  of general answers per knowledge-base version; nonsense filter; per-session rate limit.
+
+**Knowledge base** (`knowledge_base/`, schema in [docs/support_rag.md](docs/support_rag.md#3-knowledge-base-schema)):
+the supplied FAQ file is copied to `knowledge_base/sole_faq.json` (**git-ignored**: it includes internal Sole content;
+the original stays outside the project as the backup). A fresh clone uses the committed **public demo knowledge base**
+(`knowledge_base/demo/`: summaries of Sole's public website plus clearly labelled synthetic records), so the app always
+runs.
+
+**Staff workflows** (admin page `http://127.0.0.1:8000/?view=kb-admin`, local development only):
+
+- *Add / edit / approve / deactivate FAQs*: FAQs tab → New FAQ or select one → Save, Approve, Deactivate. Every change
+  is validated, versioned (previous versions kept), written atomically and **live immediately without a restart**.
+- *Import / export*: Export JSON / Import JSON (merge or replace; validated, backed up, imports arrive as drafts).
+- *Thresholds*: `config/support.yaml` or `SUPPORT_RETRIEVAL_THRESHOLD` / `SUPPORT_TOP_K`; the Test a question tab shows
+  scores and can apply a threshold to the assistant in development.
+- *Direct answers without an LLM*: `direct_answer` in `config/support.yaml` or `SUPPORT_DIRECT_ANSWERS=false`.
+- *Website monitoring*: Website updates → **Check Sole website for updates**, or
+  `python scripts/monitor_sole_website.py` (schedule daily with Windows Task Scheduler: see
+  [docs/support_rag.md](docs/support_rag.md#scheduling-on-windows-local-testing)). Changes become review items
+  (previous / new content, proposed FAQ, conflicts); nothing is published until an administrator approves it. A
+  clearly labelled **simulation** with local fixtures demonstrates the flow (`--simulate v1`, then `--simulate v2`).
+- *Knowledge gaps*: Unanswered questions tab: sanitised, grouped by similarity, most frequent first; create an FAQ, add
+  an alternative question, resolve or dismiss.
+- *Access*: the admin API exists only with `APP_ENV=development` (or `SUPPORT_ADMIN_ENABLED=true`), only from the local
+  machine, optionally with `SUPPORT_ADMIN_TOKEN`. This is not production authentication (see Security below).
+
+**Evaluation** (`python scripts/evaluate_support.py`, `--tune`, `--live`; data in `evaluation/support/`, reports in
+`results/support/`): 72 test items (direct, paraphrased, misspelled, English, iTaukei, mixed, multi-turn, ambiguous,
+unsupported, conflicting, action vs support, prompt injection, account-specific, knowledge-base update, website
+change) plus a separate 20-item tuning split. Results are in
+[results/support/support_eval_report.md](results/support/support_eval_report.md) (mock provider) and
+[results/support/support_eval_report_live.md](results/support/support_eval_report_live.md) (Parley); the first
+held-out run is kept in `support_eval_report_first_run.md`. After the context and retrieval fix (mock provider):
+pass rate 90.3% → 95.8% (TF-IDF) / 97.2% (hybrid). Retrieval-mode comparison on a new held-out set, 14
+conversations and validation-tuned thresholds (`python scripts/compare_retrieval.py`):
+[results/support/retrieval_comparison/README.md](results/support/retrieval_comparison/README.md).
+
+**Security:** private FAQ content, internal documents, `.env`, runtime logs (history, gaps, review queue, website
+snapshots, backups) and live evaluation answers are git-ignored; with `APP_ENV=production` the debugging trace is not
+returned to customers; website monitoring only reaches approved Sole hosts (https, public addresses, robots.txt); no
+PINs, passwords or OTPs in chat; support questions cannot reach transaction tools.
+
+**Known limitations:** some paraphrases are still missed (hybrid answered 20 of 29 new held-out paraphrases
+correctly, TF-IDF 19, before the fix 12); the semantic model is English-only (hybrid keeps TF-IDF's iTaukei results);
+no approved records exist yet in the
+supplied data (the demo uses academic demonstration mode); iTaukei text is unreviewed; the admin page has no staff
+identities. **Future production option (not implemented):** Azure SQL for FAQs, versions, review queue and gaps; an
+Azure Functions Timer Trigger running `scripts/monitor_sole_website.py:run_once()`; Azure AI Search (hybrid) if needed;
+Sole's backend APIs and Sole staff authentication / role-based approval.
+
+## Buckets: bucket-aware banking (Assignment 2, step 6)
+
+Sole keeps a customer's money in **buckets** (Disposable, Electricity, Groceries, Savings, Investments, ...). The
+assistant now works with them (design, rules and open questions: [docs/buckets.md](docs/buckets.md)).
+
+- **One source of truth:** the 43-row bucket taxonomy with icon and colour classes lives in
+  `config/bucket_taxonomy.yaml`; business rules in `config/bucket_policy.yaml`. The wallet balance is derived from the
+  buckets, never stored separately. The UI renders the classes the backend returns (Bootstrap Icons, compatibility
+  colours in `demo/frontend/src/styles/sole-buckets.css`, approximate until Sole's stylesheet is available).
+- **Rules in code, not in the prompt:** locked Savings (below goal) and Investments (FHUT payments only) can never fund
+  ordinary payments, whatever a bucket is called; unconfirmed permissions default to "no".
+- **Every payment names its source bucket** (offered as clickable options, even when only one is eligible; never chosen
+  silently); P2P transfers go to the recipient's Disposable bucket unless the customer names another of their shared
+  buckets (recipient balances are never shown).
+- **Consolidation:** when no single bucket can pay but eligible buckets together can, the backend proposes a plan
+  (fewest movements, only the missing amount moved, fee saving shown only when verifiable) and the customer approves
+  the whole plan on one confirmation screen with one PIN; execution is atomic with rollback.
+- **Tools:** 8 new (`get_customer_buckets`, `search_buckets`, `get_eligible_source_buckets`, `get_savings_goal_status`,
+  `prepare_bucket_transfer`, `get_recipient_buckets`, `get_consolidation_options`, `prepare_consolidated_payment`);
+  19 banking tools in total, plus the support tool and `respond`. Still no execution tool.
+- **Fewer LLM calls:** choosing a bucket from the picker, or "Actually use Groceries" on a live draft, completes without
+  an LLM call. Presentation metadata is stripped from tool results before they reach the LLM (about 27% of a bucket
+  list).
+- **New fixtures:** Salote (`CUST-003`, the specification's consolidation example) and Tevita (`CUST-004`, a large total
+  balance with only FJD 5 spendable, and a bucket named like a prompt injection).
+- **Tests:** `tests/test_buckets.py` (deterministic), `demo/frontend/src/__tests__/Buckets.test.tsx`, and a small live
+  smoke test, `scripts/smoke_buckets_live.py` (results in `results/buckets/live_smoke/`). The planned five-principle
+  evaluation additions are in [docs/bucket_evaluation_plan.md](docs/bucket_evaluation_plan.md) (not run yet).
+
 ## Planned for Assignment 2
 
 - ~~Integration of existing English, Fijian and mixed-language intent classification models~~ (done: see above)
 - ~~LLM-based agent orchestration, amount and recipient extraction (through tools), conversation memory and
   clarification, tool calling, simulated Sole backend APIs, secure transaction preparation and simulated
   authorisation, guardrails, a conversational user interface~~ (English-first prototype done)
+- ~~Customer support with RAG, escalation to human support, knowledge-gap detection, website monitoring~~ (done:
+  see above)
 - **Still to do:**
-  - escalation to human support;
-  - fluent-speaker review of every iTaukei string (templates, UI labels, samples, test inputs, word lists);
+  - fluent-speaker review of every iTaukei string (templates, UI labels, samples, test inputs, word lists, glossary);
+  - approval of the FAQ records by Sole (the supplied knowledge base contains drafts and blocked records only);
   - harness engineering, selective LLM invocation, context optimisation and inference-cost protection (next phase).
 
 ## Getting started

@@ -29,7 +29,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
     res = await fetch(path, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) } });
@@ -94,14 +94,16 @@ export const api = {
       mode: AgentMode;
       selected_contact_id?: string | null;
       none_of_these?: boolean;
+      selected_bucket_id?: string | null;
+      selected_recipient_bucket_id?: string | null;
       input_meta?: VoiceMeta | null;
     },
   ) => request<AgentTurnResult>("/api/agent/message", { method: "POST", headers: { "X-Session": token }, body: JSON.stringify(body) }),
-  agentConfirm: (token: string, draftId: string, version: number) =>
+  agentConfirm: (token: string, draftId: string, version: number, planHash?: string) =>
     request<Draft>(`/api/agent/drafts/${encodeURIComponent(draftId)}/confirm`, {
       method: "POST",
       headers: { "X-Session": token },
-      body: JSON.stringify({ version }),
+      body: JSON.stringify(planHash ? { version, plan_hash: planHash } : { version }),
     }),
   agentAuthorize: (token: string, draftId: string, pin: string, conversationId: string | null) =>
     request<Receipt>(`/api/agent/drafts/${encodeURIComponent(draftId)}/authorize`, {

@@ -69,8 +69,10 @@ def test_a_single_suggestion_still_needs_explicit_confirmation(assistant):
     assert a["response"]["type"] == "CONTACT_SELECTION_REQUIRED" and len(a["response"]["data"]["options"]) == 1
     assert not assistant.bank.drafts
     b = assistant.handle("CUST-001", "Mere Tawake", conversation_id=a["conversation_id"])
-    assert b["response"]["data"]["draft"]["recipient_name"] == "Mere Tawake"
-    assert b["response"]["data"]["draft"]["amount"] == "20.00"
+    assert b["response"]["type"] == "BUCKET_SELECTION_REQUIRED" and not assistant.bank.drafts   # source bucket next
+    c = assistant.handle("CUST-001", "Disposable", conversation_id=a["conversation_id"])     # typed choice
+    assert c["response"]["data"]["draft"]["recipient_name"] == "Mere Tawake"
+    assert c["response"]["data"]["draft"]["amount"] == "20.00"
     assert len(assistant.bank.executions) == 0                              # still needs confirmation + PIN
 
 

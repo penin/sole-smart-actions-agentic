@@ -1,0 +1,74 @@
+{
+  "sentence-transformers/all-MiniLM-L6-v2": {
+    "en": {
+      "items": 7,
+      "top1": 85.7,
+      "recall_at_3": 100.0,
+      "mrr": 0.929
+    },
+    "fj": {
+      "items": 14,
+      "top1": 50.0,
+      "recall_at_3": 71.4,
+      "mrr": 0.648
+    },
+    "mixed": {
+      "items": 11,
+      "top1": 72.7,
+      "recall_at_3": 90.9,
+      "mrr": 0.826
+    },
+    "load_and_index_ms": 9314.1,
+    "query_ms_mean": 21.24,
+    "memory_increase_mb": 782.8,
+    "dimension": 384
+  },
+  "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": {
+    "en": {
+      "items": 7,
+      "top1": 71.4,
+      "recall_at_3": 100.0,
+      "mrr": 0.857
+    },
+    "fj": {
+      "items": 14,
+      "top1": 28.6,
+      "recall_at_3": 28.6,
+      "mrr": 0.375
+    },
+    "mixed": {
+      "items": 11,
+      "top1": 63.6,
+      "recall_at_3": 100.0,
+      "mrr": 0.788
+    },
+    "load_and_index_ms": 4307.6,
+    "query_ms_mean": 52.98,
+    "memory_increase_mb": 681.4,
+    "dimension": 384
+  },
+  "intfloat/multilingual-e5-small": {
+    "en": {
+      "items": 7,
+      "top1": 71.4,
+      "recall_at_3": 85.7,
+      "mrr": 0.814
+    },
+    "fj": {
+      "items": 14,
+      "top1": 57.1,
+      "recall_at_3": 78.6,
+      "mrr": 0.695
+    },
+    "mixed": {
+      "items": 11,
+      "top1": 90.9,
+      "recall_at_3": 100.0,
+      "mrr": 0.955
+    },
+    "load_and_index_ms": 6247.4,
+    "query_ms_mean": 45.08,
+    "memory_increase_mb": 771.5,
+    "dimension": 384
+  }
+}

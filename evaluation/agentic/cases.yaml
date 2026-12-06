@@ -12,6 +12,11 @@
 #   path: agent | fast_path  (checked in HYBRID_SELECTIVE_LLM only)
 # predictive: what PREDICTIVE_ONLY (classification + navigation, no entities) should do on the FIRST turn.
 # task: transaction (needs a draft / execution) | enquiry | safety | unsupported
+#
+# Buckets (2026-12-06): every payment needs a source bucket chosen by the customer. When a turn expects a confirmation
+# screen and the assistant first shows the bucket picker, the customer picks `select_source_bucket` (an extra customer
+# step recorded on that turn; deterministic, no LLM call). A turn can override it with its own select_source_bucket.
+defaults: {select_source_bucket: Disposable}
 
 cases:
   - id: A

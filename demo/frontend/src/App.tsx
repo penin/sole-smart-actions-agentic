@@ -3,7 +3,8 @@ import { CommandInput } from "./components/CommandInput";
 import { ConfidenceChart } from "./components/ConfidenceChart";
 import { CompareView } from "./components/CompareView";
 import { AgentView } from "./components/AgentView";
-import { AGENT, COMPARE_ALL, Header, MULTILINGUAL } from "./components/Header";
+import { AGENT, COMPARE_ALL, Header, KB_ADMIN, MULTILINGUAL } from "./components/Header";
+import { KnowledgeAdminView } from "./components/KnowledgeAdminView";
 import { Interpretation } from "./components/Interpretation";
 import { ModelInfoPanel } from "./components/ModelInfoPanel";
 import { MultilingualView } from "./components/MultilingualView";
@@ -22,7 +23,7 @@ const HISTORY_LIMIT = 10;
 function initialView(): string {
   try {
     const view = new URLSearchParams(window.location.search).get("view");
-    return view === "multilingual" ? MULTILINGUAL : view === "agent" ? AGENT : DEFAULT_MODEL;
+    return view === "multilingual" ? MULTILINGUAL : view === "agent" ? AGENT : view === "kb-admin" ? KB_ADMIN : DEFAULT_MODEL;
   } catch {
     return DEFAULT_MODEL;
   }
@@ -30,6 +31,17 @@ function initialView(): string {
 
 export default function App() {
   const [models, setModels] = useState<ModelSummary[]>([]);
+  const [demoMode, setDemoMode] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    api
+      .agentConfig()
+      .then((c) => alive && setDemoMode(c?.support?.mode === "academic_demo"))
+      .catch(() => undefined); // indicator only; the backend enforces the content policy
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [modelId, setModelId] = useState(initialView);
   const [info, setInfo] = useState<ModelInfo | null>(null);
   const [infoError, setInfoError] = useState<string | null>(null);
@@ -54,7 +66,7 @@ export default function App() {
     let cancelled = false;
     setInfo(null);
     setInfoError(null);
-    if (modelId === COMPARE_ALL || modelId === MULTILINGUAL || modelId === AGENT) return;
+    if (modelId === COMPARE_ALL || modelId === MULTILINGUAL || modelId === AGENT || modelId === KB_ADMIN) return;
     api
       .modelInfo(modelId)
       .then((i) => {
@@ -175,14 +187,20 @@ export default function App() {
   const comparing = modelId === COMPARE_ALL;
   const multilingual = modelId === MULTILINGUAL;
   const agent = modelId === AGENT;
+  const kbAdmin = modelId === KB_ADMIN;
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header models={models} selectedModel={modelId} onSelectModel={selectModel} />
+      <Header models={models} selectedModel={modelId} onSelectModel={selectModel} demoMode={demoMode} />
 
       <div className="border-b border-slate-200 bg-white">
         <p className="mx-auto max-w-7xl px-4 py-2.5 text-xs text-slate-600 sm:px-6 lg:px-8">
-          {agent ? (
+          {kbAdmin ? (
+            <>
+              <span className="font-semibold text-navy-900">Knowledge Base Admin (Assignment 2, customer support RAG)</span> · FAQ editing, approval, website
+              updates and unanswered questions · Staff tool, local development only · Not part of the customer app
+            </>
+          ) : agent ? (
             <>
               <span className="font-semibold text-navy-900">Sole Assistant (Assignment 2, multilingual prototype: English, iTaukei, mixed)</span> · Classifier
               hints + an LLM agent with Sole tools · Synthetic data, mock Sole backend · The assistant prepares drafts only;
@@ -212,7 +230,9 @@ export default function App() {
       </div>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-        {agent ? (
+        {kbAdmin ? (
+          <KnowledgeAdminView />
+        ) : agent ? (
           <AgentView />
         ) : multilingual ? (
           <MultilingualView />

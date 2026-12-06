@@ -48,7 +48,7 @@ def test_selective_mode_routing_metrics(assistant):
 
 def test_secure_flow_is_outside_the_agent(assistant):
     assistant.reset()
-    out = assistant.handle("CUST-001", "Send $50 to Mere", mode="HYBRID_ALWAYS_LLM")
+    out = assistant.handle("CUST-001", "Send $50 to Mere from my Disposable bucket", mode="HYBRID_ALWAYS_LLM")
     d = out["response"]["data"]["draft"]
     with pytest.raises(SoleError):
         assistant.authorize("CUST-001", d["draft_id"], "2468")            # must confirm first
@@ -74,7 +74,7 @@ def test_customers_and_conversations_are_isolated(assistant):
 
 def test_trace_reports_the_fields_the_panel_needs(assistant):
     assistant.reset()
-    out = assistant.handle("CUST-001", "Send $50 to Mere", mode="HYBRID_ALWAYS_LLM")
+    out = assistant.handle("CUST-001", "Send $50 to Mere from my Disposable bucket", mode="HYBRID_ALWAYS_LLM")
     t = out["trace"]
     for key in ("original_input", "language", "classifier", "mode", "path", "routing_reason", "llm_invoked", "provider",
                 "tool_calls", "iterations", "final_response_type", "totals"):
@@ -93,7 +93,7 @@ def test_llm_only_does_not_run_the_classifier(assistant):
 def test_missing_provider_configuration_does_not_break_other_paths():
     a = SoleAssistant(Settings(provider="parley", parley_api_key=None, parley_model=""))
     assert a.provider is None and "API key" in a.provider_error
-    agent = a.handle("CUST-001", "Send $50 to Mere", mode="HYBRID_ALWAYS_LLM")
+    agent = a.handle("CUST-001", "Send $50 to Mere from my Disposable bucket", mode="HYBRID_ALWAYS_LLM")
     assert agent["response"]["type"] == "ERROR"
     fast = a.handle("CUST-001", "Show my recent transactions", mode="HYBRID_SELECTIVE_LLM")
     assert fast["response"]["type"] == "SHOW_TRANSACTIONS"

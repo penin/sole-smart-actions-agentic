@@ -30,7 +30,8 @@ PRONOUNS_AFTER_VEI = {"au", "iko", "koya", "keimami", "keitou", "keirau", "kemun
 NAME_STOP = {"to", "from", "for", "and", "or", "the", "my", "me", "please", "today", "now", "this", "that", "kei",
              "ka", "mai", "ena", "na", "e", "o", "me", "mada", "kerekere", "vinaka", "nikua", "with", "on", "at",
              "dollars", "dola", "doller", "fjd"}
-BILLERS = {"efl": "EFL", "waf": "WAF", "vodafone": "VODAFONE", "digicel": "DIGICEL", "telecom": "TELECOM", "tltb": "TLTB"}
+BILLERS = {"efl": "EFL", "waf": "WAF", "vodafone": "VODAFONE", "digicel": "DIGICEL", "telecom": "TELECOM", "tltb": "TLTB",
+           "fhut": "FHUT"}
 BILL_CATEGORIES = {"electricity": "electricity", "power": "electricity", "livaliva": "electricity",
                    "water": "water", "wai": "water", "phone": "mobile", "mobile": "mobile", "talevoni": "mobile",
                    "internet": "internet", "initaneti": "internet", "broadband": "internet"}
@@ -67,6 +68,7 @@ class Entities:
     remaining_balance: str | None = None         # balance the customer wants to keep
     cancel_request: bool = False                 # asks to cancel the pending transaction
     other_person: str | None = None              # asks about someone else's account (never allowed)
+    bucket_references: dict = field(default_factory=dict)   # bucket mentions as written (resolved by the backend)
     mentions: list[dict] = field(default_factory=list)
 
     def to_dict(self) -> dict:
@@ -180,12 +182,20 @@ def extract_entities(text: str, *, today: dt.date, pending_amount_question: bool
             category = BILL_CATEGORIES[t]
             break
     acct = ACCOUNT_REF.search(text)
+    from ..mock_sole.buckets import bucket_references
+    refs = bucket_references(text)
+    recipient = _recipient(text) if ttype in (None, "transfer") else None
+    if refs.get("destination_owner") == "recipient":
+        recipient = refs.get("destination_recipient")      # "to Jone's Education bucket" -> Jone; "his ..." -> state
+    elif recipient and refs.get("destination") and recipient.lower() == refs["destination"].lower()             and refs.get("source") and not re.search(r"\b(send|give|vakauta|solia)\b", text, re.I):
+        recipient = None                                   # "Move $10 from Disposable to Groceries": a bucket
     currency = "FJD" if (amount.status == "unique" or tokset & {"fjd", "dola", "doller", "dollars", "dollar", "$"}) else None
     return Entities(
-        amount=amount.to_dict(), recipient=_recipient(text) if ttype in (None, "transfer") else None,
+        amount=amount.to_dict(), recipient=recipient,
         biller=biller, bill_category=category, currency=currency, transaction_type=ttype,
         account_reference=acct.group(1) if acct else None, date_range=_date_range(toks, text, today),
         transaction_count=transaction_count(mentions), remaining_balance=remaining_balance(mentions),
         cancel_request=bool(CANCEL.search(text)),
         other_person=next((m.group(1) for rx in OTHER_PERSON if (m := rx.search(text))), None),
+        bucket_references=refs,
         mentions=[m.to_dict() for m in mentions])

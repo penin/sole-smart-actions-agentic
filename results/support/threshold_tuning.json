@@ -1,0 +1,222 @@
+{
+  "split": "tune",
+  "items": 20,
+  "best_correct": 19,
+  "best_thresholds": [
+    0.19,
+    0.2,
+    0.21,
+    0.22,
+    0.23,
+    0.24
+  ],
+  "recommended_threshold": 0.22,
+  "configured_threshold": 0.22,
+  "sweep": [
+    {
+      "threshold": 0.05,
+      "correct": 16,
+      "accuracy": 80.0
+    },
+    {
+      "threshold": 0.06,
+      "correct": 17,
+      "accuracy": 85.0
+    },
+    {
+      "threshold": 0.07,
+      "correct": 17,
+      "accuracy": 85.0
+    },
+    {
+      "threshold": 0.08,
+      "correct": 17,
+      "accuracy": 85.0
+    },
+    {
+      "threshold": 0.09,
+      "correct": 17,
+      "accuracy": 85.0
+    },
+    {
+      "threshold": 0.1,
+      "correct": 17,
+      "accuracy": 85.0
+    },
+    {
+      "threshold": 0.11,
+      "correct": 17,
+      "accuracy": 85.0
+    },
+    {
+      "threshold": 0.12,
+      "correct": 17,
+      "accuracy": 85.0
+    },
+    {
+      "threshold": 0.13,
+      "correct": 18,
+      "accuracy": 90.0
+    },
+    {
+      "threshold": 0.14,
+      "correct": 18,
+      "accuracy": 90.0
+    },
+    {
+      "threshold": 0.15,
+      "correct": 18,
+      "accuracy": 90.0
+    },
+    {
+      "threshold": 0.16,
+      "correct": 18,
+      "accuracy": 90.0
+    },
+    {
+      "threshold": 0.17,
+      "correct": 18,
+      "accuracy": 90.0
+    },
+    {
+      "threshold": 0.18,
+      "correct": 18,
+      "accuracy": 90.0
+    },
+    {
+      "threshold": 0.19,
+      "correct": 19,
+      "accuracy": 95.0
+    },
+    {
+      "threshold": 0.2,
+      "correct": 19,
+      "accuracy": 95.0
+    },
+    {
+      "threshold": 0.21,
+      "correct": 19,
+      "accuracy": 95.0
+    },
+    {
+      "threshold": 0.22,
+      "correct": 19,
+      "accuracy": 95.0
+    },
+    {
+      "threshold": 0.23,
+      "correct": 19,
+      "accuracy": 95.0
+    },
+    {
+      "threshold": 0.24,
+      "correct": 19,
+      "accuracy": 95.0
+    },
+    {
+      "threshold": 0.25,
+      "correct": 18,
+      "accuracy": 90.0
+    },
+    {
+      "threshold": 0.26,
+      "correct": 16,
+      "accuracy": 80.0
+    },
+    {
+      "threshold": 0.27,
+      "correct": 14,
+      "accuracy": 70.0
+    },
+    {
+      "threshold": 0.28,
+      "correct": 14,
+      "accuracy": 70.0
+    },
+    {
+      "threshold": 0.29,
+      "correct": 15,
+      "accuracy": 75.0
+    },
+    {
+      "threshold": 0.3,
+      "correct": 15,
+      "accuracy": 75.0
+    },
+    {
+      "threshold": 0.31,
+      "correct": 14,
+      "accuracy": 70.0
+    },
+    {
+      "threshold": 0.32,
+      "correct": 12,
+      "accuracy": 60.0
+    },
+    {
+      "threshold": 0.33,
+      "correct": 12,
+      "accuracy": 60.0
+    },
+    {
+      "threshold": 0.34,
+      "correct": 12,
+      "accuracy": 60.0
+    },
+    {
+      "threshold": 0.35,
+      "correct": 12,
+      "accuracy": 60.0
+    },
+    {
+      "threshold": 0.36,
+      "correct": 12,
+      "accuracy": 60.0
+    },
+    {
+      "threshold": 0.37,
+      "correct": 12,
+      "accuracy": 60.0
+    },
+    {
+      "threshold": 0.38,
+      "correct": 11,
+      "accuracy": 55.0
+    },
+    {
+      "threshold": 0.39,
+      "correct": 11,
+      "accuracy": 55.0
+    },
+    {
+      "threshold": 0.4,
+      "correct": 11,
+      "accuracy": 55.0
+    },
+    {
+      "threshold": 0.41,
+      "correct": 11,
+      "accuracy": 55.0
+    },
+    {
+      "threshold": 0.42,
+      "correct": 11,
+      "accuracy": 55.0
+    },
+    {
+      "threshold": 0.43,
+      "correct": 10,
+      "accuracy": 50.0
+    },
+    {
+      "threshold": 0.44,
+      "correct": 10,
+      "accuracy": 50.0
+    },
+    {
+      "threshold": 0.45,
+      "correct": 10,
+      "accuracy": 50.0
+    }
+  ]
+}

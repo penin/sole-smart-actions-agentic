@@ -1,8 +1,24 @@
+import os
+import shutil
 import sys
+import tempfile
 import warnings
 from pathlib import Path
 
 import pytest
+
+# Support tests use a temporary copy of the PUBLIC demo knowledge base and a temporary runtime folder (never the
+# private FAQ file or the real knowledge-gap / history logs).
+_SUPPORT_TMP = Path(tempfile.mkdtemp(prefix="sole_support_api_tests_"))
+shutil.copy(Path(__file__).resolve().parents[3] / "knowledge_base" / "demo" / "sole_faq_public_demo.json",
+            _SUPPORT_TMP / "kb.json")
+os.environ["SUPPORT_KB_PATH"] = str(_SUPPORT_TMP / "kb.json")
+os.environ["SUPPORT_RUNTIME_DIR"] = str(_SUPPORT_TMP / "runtime")
+os.environ["SUPPORT_ACADEMIC_DEMO_MODE"] = "true"
+os.environ["APP_ENV"] = "development"
+# TF-IDF by default (fast, no model); semantic / hybrid tests switch the mode explicitly.
+os.environ["SUPPORT_RETRIEVAL_MODE"] = "tfidf"
+os.environ.pop("SUPPORT_ADMIN_TOKEN", None)
 
 BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))

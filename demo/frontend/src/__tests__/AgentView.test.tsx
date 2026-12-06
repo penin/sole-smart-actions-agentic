@@ -248,7 +248,15 @@ describe("multilingual interaction components", () => {
     const user = userEvent.setup();
     await ready();
     const tabs = within(screen.getByRole("tablist", { name: "Sample command languages" })).getAllByRole("tab");
-    expect(tabs.map((t) => t.textContent)).toEqual(["English", "iTaukei (Fijian)", "Mixed iTaukei-English"]);
+    expect(tabs.map((t) => t.textContent)).toEqual([
+      "English",
+      "iTaukei (Fijian)",
+      "Mixed iTaukei-English",
+      "Buckets",
+      "Support: English",
+      "Support: iTaukei",
+      "Support: mixed",
+    ]);
     await user.click(tabs[1]);
     expect(within(screen.getByLabelText("Sample commands")).getByRole("button", { name: /E vica na ilavo e tiko ena noqu akaude/ })).toBeInTheDocument();
     expect(screen.getByText("iTaukei wording pending fluent-speaker review.")).toBeInTheDocument();

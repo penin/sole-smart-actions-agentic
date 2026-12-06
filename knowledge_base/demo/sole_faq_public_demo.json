@@ -1,0 +1,517 @@
+{
+  "schema_version": 2,
+  "prepared": "2026-12-04",
+  "_notice": "PUBLIC DEMONSTRATION knowledge base for the MIT AI Edge Assignment 2 prototype. Records FAQ-030 to FAQ-042 summarise Sole's PUBLIC website (sole-fintech.com). Records FAQ-901 onwards are SYNTHETIC demonstration content written by the project team and are NOT Sole's official procedures. No internal Sole documents are included. All records are drafts or blocked: run with SUPPORT_ACADEMIC_DEMO_MODE=true to see them used (labelled as unverified).",
+  "sources": {
+    "english": {
+      "url": "https://sole-fintech.com/wp-content/uploads/2022/12/Sole-FAQ-English-.pdf"
+    },
+    "fijian": {
+      "url": "https://sole-fintech.com/wp-content/uploads/2022/12/Sole-FAQ-Fijian-.pdf",
+      "note": "Text extraction damaged; parallel source only, native-language review needed."
+    },
+    "fees": {
+      "url": "https://sole-fintech.com/learn-more/fees/"
+    },
+    "contact": {
+      "url": "https://sole-fintech.com/contact-us/"
+    },
+    "guides": {
+      "url": "https://sole-fintech.com/how-to-sole/",
+      "note": "Guide index only; videos not transcribed."
+    },
+    "synthetic_demo": {
+      "type": "synthetic",
+      "title": "Synthetic demonstration content (MIT AI Edge prototype)",
+      "note": "Written by the project team for demonstrations. Not Sole's official guidance."
+    }
+  },
+  "entries": [
+    {
+      "id": "FAQ-030",
+      "category": "account",
+      "question": "How do I install Sole?",
+      "aliases": [],
+      "answer": "Visit https://app.sole-fintech.com, register and sign in; follow the home-screen installation prompt.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "english",
+          "section": "1,7"
+        },
+        {
+          "id": "fijian",
+          "section": "parallel FAQ; verify alignment"
+        }
+      ],
+      "review_note": "Verify current app-store availability separately.",
+      "query_variants_fj_draft": [
+        "Au na download vakacava na Sole?"
+      ]
+    },
+    {
+      "id": "FAQ-031",
+      "category": "account",
+      "question": "How do I register for Sole?",
+      "aliases": [],
+      "answer": "Open the Sole web app, select Sign Up, complete the requested information and submit valid identification and a clear selfie.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "english",
+          "section": "2"
+        },
+        {
+          "id": "fijian",
+          "section": "parallel FAQ; verify alignment"
+        }
+      ],
+      "review_note": "",
+      "query_variants_fj_draft": [
+        "Au na dolava vakacava na noqu akaude?"
+      ]
+    },
+    {
+      "id": "FAQ-032",
+      "category": "account",
+      "question": "How do I activate my account?",
+      "aliases": [],
+      "answer": "Complete contact, address, identity and selfie requirements. If verification fails, follow the emailed resubmission instructions.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "english",
+          "section": "3"
+        },
+        {
+          "id": "fijian",
+          "section": "parallel FAQ; verify alignment"
+        }
+      ],
+      "review_note": "",
+      "query_variants_fj_draft": [
+        "Au na activate vakacava na noqu akaude?"
+      ]
+    },
+    {
+      "id": "FAQ-033",
+      "category": "account",
+      "question": "Why does Sole need my ID?",
+      "aliases": [],
+      "answer": "Identity verification is part of customer identification procedures.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "english",
+          "section": "9"
+        },
+        {
+          "id": "fijian",
+          "section": "parallel FAQ; verify alignment"
+        }
+      ],
+      "review_note": ""
+    },
+    {
+      "id": "FAQ-034",
+      "category": "deposits",
+      "question": "When can I start depositing?",
+      "aliases": [],
+      "answer": "After account activation.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "english",
+          "section": "8"
+        },
+        {
+          "id": "fijian",
+          "section": "parallel FAQ; verify alignment"
+        }
+      ],
+      "review_note": ""
+    },
+    {
+      "id": "FAQ-035",
+      "category": "deposits",
+      "question": "Can I transfer from mPaisa or MyCash?",
+      "aliases": [],
+      "answer": "The older FAQ says mPaisa transfers were unavailable.",
+      "language": "en",
+      "status": "blocked",
+      "version": 1,
+      "sources": [
+        {
+          "id": "english",
+          "section": "6"
+        },
+        {
+          "id": "fijian",
+          "section": "parallel FAQ; verify alignment"
+        }
+      ],
+      "review_note": "Verify current interoperability; MyCash not established by answer."
+    },
+    {
+      "id": "FAQ-037",
+      "category": "merchants",
+      "question": "Does Sole support multivendor platforms?",
+      "aliases": [],
+      "answer": "The older FAQ describes integration as not yet implemented.",
+      "language": "en",
+      "status": "blocked",
+      "version": 1,
+      "sources": [
+        {
+          "id": "english",
+          "section": "10"
+        }
+      ],
+      "review_note": "Verify current capability."
+    },
+    {
+      "id": "FAQ-038",
+      "category": "fees",
+      "question": "What are individual transaction fees?",
+      "aliases": [],
+      "answer": "Website lists free deposits, own-bucket transfers, merchant QR and bill payments; FJD 0.25 for member transfers and individual QR; FJD 0.70 for withdrawals.",
+      "language": "en",
+      "status": "blocked",
+      "version": 1,
+      "sources": [
+        {
+          "id": "fees",
+          "section": "individuals"
+        }
+      ],
+      "review_note": "Finance approval required; channel-specific charges may differ."
+    },
+    {
+      "id": "FAQ-039",
+      "category": "fees",
+      "question": "What are bucket unlock fees?",
+      "aliases": [],
+      "answer": "Website lists FJD 1, 3, 5 and 10 for increasing bucket amount bands.",
+      "language": "en",
+      "status": "blocked",
+      "version": 1,
+      "sources": [
+        {
+          "id": "fees",
+          "section": "individuals"
+        }
+      ],
+      "review_note": "Verify exact bands, overlapping FJD 100 boundary and current rates."
+    },
+    {
+      "id": "FAQ-040",
+      "category": "fees",
+      "question": "What are merchant fees?",
+      "aliases": [],
+      "answer": "Website lists FJD 0.25 for receiving QR payments, 0.70 for withdrawals and 1.00 for automatic sweep.",
+      "language": "en",
+      "status": "blocked",
+      "version": 1,
+      "sources": [
+        {
+          "id": "fees",
+          "section": "merchants"
+        }
+      ],
+      "review_note": ""
+    },
+    {
+      "id": "FAQ-041",
+      "category": "support",
+      "question": "How do I contact Sole?",
+      "aliases": [],
+      "answer": "Email info@sole-fintech.com.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "contact",
+          "section": "general enquiries"
+        }
+      ],
+      "review_note": ""
+    },
+    {
+      "id": "FAQ-042",
+      "category": "withdrawals",
+      "question": "Can I withdraw from locked buckets?",
+      "aliases": [],
+      "answer": "The older FAQ excludes utilities, savings and investment buckets from ordinary withdrawals.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "english",
+          "section": "5"
+        },
+        {
+          "id": "fijian",
+          "section": "parallel FAQ; verify alignment"
+        }
+      ],
+      "review_note": "Verify unlocking rules and current restrictions."
+    },
+    {
+      "id": "FAQ-901",
+      "category": "groups",
+      "question": "How do I create a GroupWealth account?",
+      "aliases": [
+        "start a group account"
+      ],
+      "answer": "[Synthetic demo answer] In this demonstration: open the GroupWealth section, choose to create a new group, enter the group's name and purpose, add the administrator and members, then submit the group for review.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "synthetic_demo"
+        }
+      ],
+      "review_note": "Synthetic demonstration record: not Sole's official procedure.",
+      "synthetic": true
+    },
+    {
+      "id": "FAQ-902",
+      "category": "groups",
+      "question": "What is GroupWealth?",
+      "aliases": [],
+      "answer": "[Synthetic demo answer] GroupWealth is Sole's shared account for families, churches, clubs and community groups, managed by appointed administrators.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "synthetic_demo"
+        }
+      ],
+      "review_note": "Synthetic demonstration record: not Sole's official procedure.",
+      "synthetic": true
+    },
+    {
+      "id": "FAQ-903",
+      "category": "groups",
+      "question": "What is the GroupWealth minimum balance?",
+      "aliases": [],
+      "answer": "[Synthetic demo answer] Two demonstration sources disagree on this value, so it must not be shown to customers until it is verified.",
+      "language": "en",
+      "status": "blocked",
+      "version": 1,
+      "sources": [
+        {
+          "id": "synthetic_demo"
+        }
+      ],
+      "review_note": "Synthetic conflict example: kept blocked to demonstrate that conflicting records are never used.",
+      "synthetic": true
+    },
+    {
+      "id": "FAQ-904",
+      "category": "bills",
+      "question": "How do I pay a bill such as EFL or WAF?",
+      "aliases": [
+        "pay electricity bill",
+        "pay water bill"
+      ],
+      "answer": "[Synthetic demo answer] Open Bill Pay, choose your registered biller, enter the amount, review the details and authorise the payment on the secure PIN screen.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "synthetic_demo"
+        }
+      ],
+      "review_note": "Synthetic demonstration record: not Sole's official procedure.",
+      "synthetic": true
+    },
+    {
+      "id": "FAQ-905",
+      "category": "transfers",
+      "question": "How do I send money to another Sole member?",
+      "aliases": [],
+      "answer": "[Synthetic demo answer] Open Transfers, choose the Sole member from your contacts, enter the amount, review the details and authorise on the secure PIN screen.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "synthetic_demo"
+        }
+      ],
+      "review_note": "Synthetic demonstration record: not Sole's official procedure.",
+      "synthetic": true
+    },
+    {
+      "id": "FAQ-906",
+      "category": "account",
+      "question": "How do I reset my password?",
+      "aliases": [
+        "forgot password"
+      ],
+      "answer": "[Synthetic demo answer] On the sign-in screen choose Forgot Password and follow the instructions sent to your registered email address.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "synthetic_demo"
+        }
+      ],
+      "review_note": "Synthetic demonstration record: not Sole's official procedure.",
+      "synthetic": true
+    },
+    {
+      "id": "FAQ-907",
+      "category": "security",
+      "question": "What if I forget my PIN?",
+      "aliases": [],
+      "answer": "[Synthetic demo answer] PIN recovery needs identity checks by Sole support. Never share your PIN in chat.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "synthetic_demo"
+        }
+      ],
+      "review_note": "Synthetic sensitive record (account recovery): needs approval even in demonstration mode.",
+      "synthetic": true
+    },
+    {
+      "id": "FAQ-908",
+      "category": "contacts",
+      "question": "How do I add a contact?",
+      "aliases": [],
+      "answer": "[Synthetic demo answer] Open Contacts, choose Add, enter the person's Sole customer number and check the name shown before saving.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "synthetic_demo"
+        }
+      ],
+      "review_note": "Synthetic demonstration record: not Sole's official procedure.",
+      "synthetic": true
+    },
+    {
+      "id": "FAQ-909",
+      "category": "buckets",
+      "question": "How do I budget my money with buckets?",
+      "aliases": [
+        "plan my spending",
+        "savings pot",
+        "sub account",
+        "special-purpose bucket"
+      ],
+      "answer": "[Synthetic demo answer] In this demonstration: open Buckets, create a bucket for each purpose (for example savings or bills) and choose what share of each deposit goes to it.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "synthetic_demo"
+        }
+      ],
+      "review_note": "Synthetic demonstration record: not Sole's official procedure.",
+      "synthetic": true
+    },
+    {
+      "id": "FAQ-910",
+      "category": "deposits",
+      "question": "How do I deposit money into my Sole account?",
+      "aliases": [
+        "add funds",
+        "top up my account",
+        "local deposit"
+      ],
+      "answer": "[Synthetic demo answer] In this demonstration: open Deposit, choose one of the deposit methods listed in the app and follow the instructions shown, using your Sole customer number as the reference.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "synthetic_demo"
+        }
+      ],
+      "review_note": "Synthetic demonstration record: not Sole's official procedure.",
+      "synthetic": true
+    },
+    {
+      "id": "FAQ-911",
+      "category": "withdrawals",
+      "question": "How do I withdraw cash?",
+      "aliases": [
+        "cash out",
+        "cash withdrawal"
+      ],
+      "answer": "[Synthetic demo answer] In this demonstration: open Withdraw, choose a bucket you are allowed to withdraw from and one of the withdrawal options shown, then authorise on the secure PIN screen.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "synthetic_demo"
+        }
+      ],
+      "review_note": "Synthetic demonstration record: not Sole's official procedure.",
+      "synthetic": true
+    },
+    {
+      "id": "FAQ-912",
+      "category": "groups",
+      "question": "What documents does a GroupWealth group need?",
+      "aliases": [
+        "group account documents"
+      ],
+      "answer": "[Synthetic demo answer] In this demonstration: the group's constitution and a resolution naming its administrator and signatories.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "synthetic_demo"
+        }
+      ],
+      "review_note": "Synthetic demonstration record: not Sole's official procedure.",
+      "synthetic": true
+    },
+    {
+      "id": "FAQ-913",
+      "category": "groups",
+      "question": "Who approves GroupWealth payments?",
+      "aliases": [
+        "approve a group payment",
+        "group transaction approval"
+      ],
+      "answer": "[Synthetic demo answer] In this demonstration: the group's signatories approve payments from Pending Approvals in the group menu.",
+      "language": "en",
+      "status": "draft",
+      "version": 1,
+      "sources": [
+        {
+          "id": "synthetic_demo"
+        }
+      ],
+      "review_note": "Synthetic demonstration record: not Sole's official procedure.",
+      "synthetic": true
+    }
+  ]
+}

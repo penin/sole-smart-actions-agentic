@@ -4,7 +4,9 @@ import { api, ApiError } from "../lib/api";
 import { localiseError, UI, uiLang, type UiLang } from "../lib/i18n";
 import type { AudioRecorder, RecordingSupport } from "../lib/recorder";
 import { useVoiceInput, type Transcriber, type VoiceResult } from "../lib/useVoiceInput";
-import type { AgentConfig, AgentMode, AgentResponse, AgentTrace, AgentTurnResult, AsrStatus, Draft, Receipt, VoiceMeta } from "../types";
+import type { AgentConfig, AgentMode, AgentResponse, AgentTrace, AgentTurnResult, AsrStatus, Bucket, Draft, Receipt, VoiceMeta } from "../types";
+import { BucketList, BucketPicker, DraftBucketDetails, fmtMoney, ReceiptBuckets, SavingsProgress } from "./Buckets";
+import { RetrievalModeSelector } from "./RetrievalModeSelector";
 import { TechnicalPanel } from "./TechnicalPanel";
 import { MicButton, VoiceStatus } from "./VoiceInput";
 
@@ -15,7 +17,7 @@ const MODE_LABEL: Record<AgentMode, string> = {
   HYBRID_SELECTIVE_LLM: "Hybrid: selective LLM (fast path)",
 };
 
-type SampleGroup = { id: string; label: string; review: string; commands: { id: string; topic: string; text: string }[] };
+type SampleGroup = { id: string; label: string; review: string; kind?: string; commands: { id: string; topic: string; text: string }[] };
 export const AGENT_SAMPLE_GROUPS: SampleGroup[] = samples.groups;
 export const AGENT_SAMPLES = AGENT_SAMPLE_GROUPS[0].commands;
 
@@ -50,19 +52,37 @@ function ConfirmationCard({
 }) {
   const t = UI[lang];
   const transfer = draft.type === "transfer";
+  const internal = draft.type === "internal_transfer";
+  const composite = !!draft.composite;
   // Customer-facing: names and amounts only (no draft, contact or bill identifiers); account number masked.
   const masked = draft.account_ref ? `${t.accountEnding} ${draft.account_ref.slice(-4)}` : null;
+  const title = composite ? t.confirmConsolidation : internal ? t.confirmMove : transfer ? t.confirmTransfer : t.confirmBill;
+  const button = composite
+    ? transfer
+      ? t.confirmConsolidationTransfer
+      : t.confirmConsolidationPayment
+    : internal
+      ? t.confirmMoveButton
+      : transfer
+        ? t.confirmTransferButton
+        : t.confirmPaymentButton;
   return (
-    <div className="mt-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm" data-testid="confirmation-card" lang={lang === "fj" ? "fj" : "en"}>
-      <h3 className="text-base font-semibold text-navy-900">{transfer ? t.confirmTransfer : t.confirmBill}</h3>
-      <p className="mt-2 text-xs text-slate-500">{transfer ? t.sendingTo : t.paying}</p>
-      <p className="text-base font-semibold text-navy-900" data-testid="confirm-recipient">
-        {draft.recipient_name}
-      </p>
+    <div className="mt-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm" data-testid="confirmation-card" data-composite={composite ? "true" : "false"} lang={lang === "fj" ? "fj" : "en"}>
+      <h3 className="text-base font-semibold text-navy-900">{title}</h3>
+      {composite && draft.movements && (
+        <DraftBucketDetails draft={{ ...draft, source_bucket: undefined, destination_bucket: undefined, resulting_balances: undefined, fee_savings: undefined, composite: true }} lang={lang} section="movements" />
+      )}
+      {!internal && <p className="mt-2 text-xs text-slate-500">{transfer ? t.sendingTo : t.paying}</p>}
+      {!internal && (
+        <p className="text-base font-semibold text-navy-900" data-testid="confirm-recipient">
+          {draft.recipient_name}
+        </p>
+      )}
       {masked && <p className="text-[11px] text-slate-500">{masked}</p>}
+      <DraftBucketDetails draft={draft} lang={lang} section="parties" />
       <dl className="mt-3 space-y-1 text-sm">
         <div className="flex justify-between gap-3">
-          <dt className="text-slate-500">{transfer ? t.transferAmount : t.paymentAmount}</dt>
+          <dt className="text-slate-500">{transfer || internal ? t.transferAmount : t.paymentAmount}</dt>
           <dd data-testid="confirm-amount">
             <Money v={draft.amount} c={draft.currency} />
           </dd>
@@ -80,10 +100,12 @@ function ConfirmationCard({
           </dd>
         </div>
       </dl>
+      {composite && <DraftBucketDetails draft={draft} lang={lang} section="summary" />}
+      {composite && <p className="mt-2 text-[11px] text-slate-600">{t.oneConfirmation}</p>}
       {live ? (
         <div className="mt-3 flex gap-2">
-          <button type="button" onClick={() => onConfirm(draft)} className="flex-1 rounded-lg bg-navy-900 px-3 py-2 text-sm font-semibold text-white">
-            {transfer ? t.confirmTransferButton : t.confirmPaymentButton}
+          <button type="button" onClick={() => onConfirm(draft)} className="flex-1 rounded-lg bg-navy-900 px-3 py-2 text-sm font-semibold text-white" data-testid="confirm-button">
+            {button}
           </button>
           <button type="button" onClick={() => onCancel(draft)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700">
             {t.cancel}
@@ -159,6 +181,7 @@ function AssistantBubble({
   r,
   liveDraftId,
   onPick,
+  onPickBucket,
   onChoose,
   onConfirm,
   onCancel,
@@ -166,6 +189,7 @@ function AssistantBubble({
   r: AgentResponse;
   liveDraftId: string | null;
   onPick: (id: string, name: string) => void;
+  onPickBucket: (b: Bucket, recipient: boolean) => void;
   onChoose: (label: string) => void;
   onConfirm: (d: Draft) => void;
   onCancel: (d: Draft) => void;
@@ -173,12 +197,52 @@ function AssistantBubble({
   const lang = uiLang(r.language);
   const t = UI[lang];
   const tone =
-    r.type === "ERROR" ? "bg-red-50 text-red-900" : r.type === "UNSUPPORTED_REQUEST" ? "bg-amber-50 text-amber-900" : "bg-slate-100 text-navy-900";
+    r.type === "ERROR"
+      ? "bg-red-50 text-red-900"
+      : r.type === "UNSUPPORTED_REQUEST" || r.type === "SUPPORT_ESCALATION"
+        ? "bg-amber-50 text-amber-900"
+        : r.type === "SUPPORT_ANSWER"
+          ? "bg-teal-50 text-navy-900 ring-1 ring-teal-600/15"
+          : "bg-slate-100 text-navy-900";
+  const sup = r.data.support;
   return (
     <div className="max-w-[85%] self-start" data-testid="assistant-message" data-type={r.type} data-language={r.language}>
-      <div className={`rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm ${tone}`} data-testid="assistant-text" lang={lang}>
+      <div className={`whitespace-pre-line rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm ${tone}`} data-testid="assistant-text" lang={lang}>
         {customerText(r.message, lang)}
       </div>
+      {sup?.sources && sup.sources.length > 0 && (
+        <div className="mt-1 text-[11px] text-slate-600" data-testid="support-sources">
+          <span className="font-semibold">{t.supportSources}:</span>{" "}
+          {sup.sources.map((s, i) => (
+            <span key={s.faq_id}>
+              {i > 0 && " · "}
+              {s.question}
+              {s.sources
+                .filter((x) => x.url || x.title)
+                .slice(0, 2)
+                .map((x) =>
+                  x.url ? (
+                    <a key={x.url} href={x.url} target="_blank" rel="noopener noreferrer" className="ml-1 text-teal-700 underline">
+                      {x.title || "source"}
+                    </a>
+                  ) : (
+                    <span key={x.title} className="ml-1 text-slate-500">
+                      ({x.title})
+                    </span>
+                  ),
+                )}
+              {s.synthetic && <span className="ml-1 text-amber-700">[{t.supportSynthetic}]</span>}
+            </span>
+          ))}
+          {sup.translation === "llm_translation_unverified" && <span className="block text-amber-700">{t.supportTranslated}</span>}
+          {sup.translation === "original_untranslated" && <span className="block text-amber-700">{t.supportUntranslated}</span>}
+        </div>
+      )}
+      {r.type === "SUPPORT_ESCALATION" && (
+        <p className="mt-1 text-[11px] text-slate-600" data-testid="support-escalation">
+          {t.supportHandedOver}
+        </p>
+      )}
       {r.data.options && r.type === "CONTACT_SELECTION_REQUIRED" && (
         <ol className="mt-2 flex flex-col gap-1.5" aria-label={t.chooseContact}>
           {r.data.options.map((o, i) => (
@@ -208,7 +272,31 @@ function AssistantBubble({
           ))}
         </div>
       )}
-      {r.data.draft && (r.type === "NAVIGATE_TO_TRANSFER_CONFIRMATION" || r.type === "NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION") && (
+      {r.data.bucket_options && r.type === "BUCKET_SELECTION_REQUIRED" && (
+        <BucketPicker options={r.data.bucket_options} ineligible={r.data.bucket_selection?.ineligible ?? []} lang={lang} onPick={(b) => onPickBucket(b, false)} />
+      )}
+      {r.data.recipient_bucket_options && r.type === "RECIPIENT_BUCKET_SELECTION_REQUIRED" && (
+        <BucketPicker options={r.data.recipient_bucket_options} lang={lang} recipient onPick={(b) => onPickBucket(b, true)} />
+      )}
+      {r.data.buckets && <BucketList buckets={r.data.buckets} totals={r.data.bucket_totals} lang={lang} />}
+      {r.data.savings && <SavingsProgress rows={r.data.savings.savings_buckets} lang={lang} />}
+      {r.data.funding && (
+        <dl className="mt-2 grid grid-cols-3 gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs" data-testid="insufficient-funds">
+          <div>
+            <dt className="text-slate-600">{t.needed}</dt>
+            <dd className="font-semibold tabular-nums">{fmtMoney(r.data.funding.required)}</dd>
+          </div>
+          <div>
+            <dt className="text-slate-600">{t.eligibleFunds}</dt>
+            <dd className="font-semibold tabular-nums">{fmtMoney(r.data.funding.eligible)}</dd>
+          </div>
+          <div>
+            <dt className="text-slate-600">{t.shortfall}</dt>
+            <dd className="font-semibold tabular-nums">{fmtMoney(r.data.funding.shortfall)}</dd>
+          </div>
+        </dl>
+      )}
+      {r.data.draft && r.type.startsWith("NAVIGATE_TO_") && (
         <ConfirmationCard draft={r.data.draft} live={r.data.draft.draft_id === liveDraftId} lang={lang} onConfirm={onConfirm} onCancel={onCancel} />
       )}
       {r.data.balance && (
@@ -220,6 +308,11 @@ function AssistantBubble({
           <p className="text-[11px] text-slate-500">
             {t.wallet} {r.data.balance.wallet_balance} · {t.holds} {r.data.balance.pending_holds} · {t.asOf} {r.data.balance.as_of}
           </p>
+          {r.data.balance.unrestricted_funds !== undefined && (
+            <p className="mt-1 text-[11px] text-slate-700" data-testid="balance-breakdown">
+              {t.unrestricted} {r.data.balance.unrestricted_funds} · {t.lockedSavings} {r.data.balance.locked_savings} · {t.investments} {r.data.balance.restricted_investments}
+            </p>
+          )}
         </div>
       )}
       {r.data.transactions && (
@@ -372,7 +465,7 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
   }, [entries]);
 
   const send = useCallback(
-    async (text: string, selected?: { id: string; name: string }) => {
+    async (text: string, selected?: { id: string; name: string; kind?: "contact" | "bucket" | "recipient_bucket" }) => {
       if (!token || !text.trim()) return;
       voice.reset(); // a recording in progress is discarded; only the submitted text is used
       const meta = selected ? null : voiceMeta;
@@ -387,7 +480,9 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
           text,
           conversation_id: conversationId,
           mode,
-          selected_contact_id: selected && selected.id !== NONE_OF_THESE ? selected.id : null,
+          selected_contact_id: selected && (selected.kind ?? "contact") === "contact" && selected.id !== NONE_OF_THESE ? selected.id : null,
+          selected_bucket_id: selected?.kind === "bucket" ? selected.id : null,
+          selected_recipient_bucket_id: selected?.kind === "recipient_bucket" ? selected.id : null,
           none_of_these: selected?.id === NONE_OF_THESE || undefined,
           input_meta: meta ? { ...meta, edited: (meta.raw_transcript ?? "").trim() !== text.trim() } : null,
         });
@@ -410,7 +505,7 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
   const confirm = async (d: Draft) => {
     if (!token) return;
     try {
-      await api.agentConfirm(token, d.draft_id, d.version);
+      await api.agentConfirm(token, d.draft_id, d.version, d.plan_hash);
       setPinError(null);
       setPinFor(d);
     } catch (e) {
@@ -514,7 +609,9 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
             Sole Assistant
           </h2>
           <div className="mt-3 flex min-h-[16rem] flex-col gap-3 overflow-y-auto" aria-live="polite" data-testid="chat-log">
-            {entries.length === 0 && <p className="text-sm text-slate-500">Ask about your balance, transactions or bills, or send money to a saved contact.</p>}
+            {entries.length === 0 && (
+              <p className="text-sm text-slate-500">Ask about your buckets, balance, transactions or bills, send money to a saved contact, move money between buckets, or ask how something in Sole works.</p>
+            )}
             {entries.map((e, i) =>
               e.kind === "user" ? (
                 <div key={i} className="max-w-[80%] self-end rounded-2xl rounded-tr-sm bg-navy-900 px-4 py-2.5 text-sm text-white" data-testid="user-message">
@@ -526,6 +623,7 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
                     r={e.result.response}
                     liveDraftId={liveDraftId}
                     onPick={(id, name) => void send(name, { id, name })}
+                    onPickBucket={(b, recipient) => void send(b.name, { id: b.bucket_id, name: b.name, kind: recipient ? "recipient_bucket" : "bucket" })}
                     onChoose={(label) => void send(label)}
                     onConfirm={(d) => void confirm(d)}
                     onCancel={(d) => void cancel(d)}
@@ -544,6 +642,12 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
                     {UI[e.lang].amount} {e.receipt.amount} + {UI[e.lang].feeShort} {e.receipt.fee} · {e.receipt.receipt_id} · {UI[e.lang].newBalance}{" "}
                     {e.receipt.new_available_balance}
                   </p>
+                  {e.receipt.composite && e.receipt.total_wallet_deduction && (
+                    <p className="text-xs text-slate-600">
+                      {UI[e.lang].walletDeduction}: {e.receipt.total_wallet_deduction}
+                    </p>
+                  )}
+                  <ReceiptBuckets receipt={e.receipt} lang={e.lang} />
                 </div>
               ) : (
                 <p key={i} className="self-center text-xs text-slate-500">
@@ -601,7 +705,15 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
                 role="tab"
                 aria-selected={sampleGroup === g.id}
                 onClick={() => setSampleGroup(g.id)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium ${sampleGroup === g.id ? "bg-navy-900 text-white" : "border border-slate-300 text-slate-700"}`}
+                className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
+                  sampleGroup === g.id
+                    ? g.kind === "support"
+                      ? "bg-teal-700 text-white"
+                      : "bg-navy-900 text-white"
+                    : g.kind === "support"
+                      ? "border border-teal-600 text-teal-800"
+                      : "border border-slate-300 text-slate-700"
+                }`}
               >
                 {g.label}
               </button>
@@ -611,9 +723,23 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
             const g = AGENT_SAMPLE_GROUPS.find((x) => x.id === sampleGroup) ?? AGENT_SAMPLE_GROUPS[0];
             return (
               <>
-                <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Sample commands" role="tabpanel">
+                {g.kind === "support" && (
+                  <p className="mt-2 text-[11px] text-teal-800" data-testid="support-samples-note">
+                    Customer support questions: answered from Sole's FAQ knowledge base with sources. Asking how to do something never moves money.
+                  </p>
+                )}
+                <div className="mt-2 flex flex-wrap gap-1.5" aria-label={g.kind === "support" ? "Sample support questions" : "Sample commands"} role="tabpanel">
                   {g.commands.map((s) => (
-                    <button key={`${g.id}-${s.id}`} type="button" title={s.topic} disabled={busy || !token} onClick={() => void send(s.text)} className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700 hover:bg-slate-200 disabled:opacity-60">
+                    <button
+                      key={`${g.id}-${s.id}`}
+                      type="button"
+                      title={s.topic}
+                      disabled={busy || !token}
+                      onClick={() => void send(s.text)}
+                      className={`rounded-full px-3 py-1 text-xs disabled:opacity-60 ${
+                        g.kind === "support" ? "border border-teal-600/40 bg-white text-teal-900 hover:bg-teal-50" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      }`}
+                    >
                       <span className="font-semibold text-slate-500">{s.id}</span> {s.text}
                     </button>
                   ))}
@@ -627,8 +753,11 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
           </p>
         </section>
       </div>
-      {showTech && (
+      {showTech && config?.debug_visible !== false && (
         <aside className="min-w-0 lg:sticky lg:top-6 lg:col-span-5">
+          {config?.support?.available && config.support.admin_enabled && config.support.retrieval_mode && (
+            <RetrievalModeSelector initial={config.support.retrieval_mode} available={config.support.available_retrieval_modes ?? ["tfidf"]} />
+          )}
           <TechnicalPanel trace={trace} />
         </aside>
       )}

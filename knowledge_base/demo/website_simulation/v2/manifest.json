@@ -1,0 +1,13 @@
+{
+  "_comment": "SIMULATED Sole website (synthetic content) for the labelled website-monitoring demonstration and tests.",
+  "_start": [
+    "https://sole-fintech.com/support/faq/"
+  ],
+  "https://sole-fintech.com/robots.txt": "robots.txt",
+  "https://sole-fintech.com/sitemap.xml": "sitemap.xml",
+  "https://sole-fintech.com/support/faq/": "faq.html",
+  "https://sole-fintech.com/support/guides/savings-guide.pdf": "savings-guide.pdf",
+  "https://sole-fintech.com/help/": {
+    "redirect": "/support/faq/"
+  }
+}

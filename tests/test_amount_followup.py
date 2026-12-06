@@ -21,7 +21,8 @@ def stubborn_llm(extra=()):
     return ScriptedProvider([[("search_contacts", {"search_term": "Mere"})], ASK, ASK, *extra])
 
 
-def ask_then(answer, provider=None, first="Send money to Mere", **kw):
+def ask_then(answer, provider=None, first="Send money to Mere from my Disposable bucket", **kw):
+    """Buckets: the customer names the source bucket up front, so a clear amount completes the transfer."""
     a = SoleAssistant(Settings(provider="mock"), provider=provider or stubborn_llm())
     o1 = a.handle("CUST-001", first)
     assert o1["response"]["type"] == "CLARIFICATION_REQUIRED" and o1["conversation_state"]["awaiting"] == "amount"
@@ -90,16 +91,17 @@ def test_insufficient_funds_for_a_word_amount():
     p = ScriptedProvider([[("search_contacts", {"search_term": "Ana"})],
                           [("respond", {**ASK[0][1], "message": "How much?"})], [("respond", {**ASK[0][1], "message": "How much?"})]])
     a = SoleAssistant(Settings(provider="mock"), provider=p)
-    o1 = a.handle("CUST-002", "Send money to Ana")
+    o1 = a.handle("CUST-002", "Send money to Ana from my Disposable bucket")
     o2 = a.handle("CUST-002", "Five hundred", conversation_id=o1["conversation_id"])
-    assert o2["response"]["type"] == "MESSAGE" and "not enough" in o2["response"]["message"] and not a.bank.drafts
+    assert o2["response"]["type"] == "INSUFFICIENT_ELIGIBLE_FUNDS" and "enough eligible funds" in o2["response"]["message"]
+    assert not a.bank.drafts
 
 
 def test_language_is_kept_when_the_amount_is_said_in_the_other_language():
     _, _, o2 = ask_then("Lima na dola")                                         # English conversation, iTaukei amount
     assert o2["response"]["language"] == "en" and o2["trace"]["language"]["switch"]["applied"] is False
     p = ScriptedProvider([[("search_contacts", {"search_term": "Mere"})], ASK, ASK])
-    a, o1, o3 = ask_then("Fifty", provider=p, first="Au via vakauta na ilavo vei Mere")   # iTaukei conversation
+    a, o1, o3 = ask_then("Fifty", provider=p, first="Au via vakauta na ilavo vei Mere mai na noqu Disposable")
     assert o1["response"]["language"] == "fj" and o3["response"]["language"] == "fj"
     assert o3["response"]["data"]["draft"]["amount"] == "50.00"
 
@@ -116,7 +118,7 @@ def test_a_full_sentence_in_the_other_language_still_switches():
                                               ("Sega, cakava me lima na dola", "5.00")])
 def test_corrections_on_the_confirmation_screen_prepare_a_new_draft(correction, value):
     p = ScriptedProvider([[("search_contacts", {"search_term": "Mere"})],
-                          [("prepare_transfer", {"contact_id": "CON-103", "amount": "30.00"})],
+                          [("prepare_transfer", {"contact_id": "CON-103", "amount": "30.00", "source_bucket_id": "BKT-101"})],
                           [("respond", {"response_type": "MESSAGE", "message": "ok"})],
                           [("respond", {"response_type": "MESSAGE", "message": "What amount would you like?"})]])
     a = SoleAssistant(Settings(provider="mock"), provider=p)
@@ -136,8 +138,9 @@ def test_voice_originated_answers_are_handled_like_typed_ones():
 
 def test_initial_commands_with_word_amounts_still_work():
     a = SoleAssistant(Settings(provider="mock"))
-    for text, value in [("Send fifty dollars to Mere", "50.00"), ("Au via vakauta e lima na dola vei Mere", "5.00"),
-                        ("Send one hundred na dola to Mere", "100.00")]:
+    for text, value in [("Send fifty dollars to Mere from my Disposable bucket", "50.00"),
+                        ("Au via vakauta e lima na dola vei Mere mai na noqu Disposable bucket", "5.00"),
+                        ("Send one hundred na dola to Mere from my Disposable bucket", "100.00")]:
         a.reset()
         assert a.handle("CUST-001", text)["response"]["data"]["draft"]["amount"] == value
 

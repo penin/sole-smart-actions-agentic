@@ -7,11 +7,14 @@ and authorisation are separate endpoints that the agent cannot call.
 
 from __future__ import annotations
 
+import collections
+import os
 import secrets
 import threading
+import time
 from typing import Literal
 
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field, field_validator
 
 from sole_smart_actions.mock_sole import SoleError
@@ -19,6 +22,7 @@ from sole_smart_actions.mock_sole import SoleError
 router = APIRouter(prefix="/api/agent")
 _sessions: dict[str, str] = {}
 _lock = threading.Lock()
+_rate: dict[str, collections.deque] = collections.defaultdict(collections.deque)
 Mode = Literal["PREDICTIVE_ONLY", "LLM_ONLY", "HYBRID_ALWAYS_LLM", "HYBRID_SELECTIVE_LLM"]
 
 
@@ -63,6 +67,8 @@ class Turn(BaseModel):
     language: Literal["auto", "en", "fj", "mixed"] = "auto"
     selected_contact_id: str | None = Field(None, max_length=20)
     none_of_these: bool = False                      # the customer rejected every offered contact
+    selected_bucket_id: str | None = Field(None, max_length=20)             # a clicked source bucket option
+    selected_recipient_bucket_id: str | None = Field(None, max_length=20)   # a clicked recipient bucket option
     input_meta: VoiceMeta | None = None              # typed or voice (diagnostics only)
 
     @field_validator("text")
@@ -75,6 +81,7 @@ class Turn(BaseModel):
 
 class Confirm(BaseModel):
     version: int = Field(..., ge=1)
+    plan_hash: str | None = Field(None, max_length=40)     # the plan shown on the confirmation screen
 
 
 class Authorize(BaseModel):
@@ -111,6 +118,12 @@ def config(request: Request):
     d = a.describe()
     # Demo only: synthetic customers and their SIMULATED PINs (not credentials; never sent to the model).
     d["customers"] = [{**c, "simulated_demo_pin": a.bank.data[c["customer_id"]]["simulated_pin"]} for c in d["customers"]]
+    sup = getattr(a, "support", None)
+    d["support"] = ({"available": True, "mode": sup.mode, "kb_version": sup.kb.snapshot.version,
+                     "kb_source": sup.kb.snapshot.source_kind, "admin_enabled": sup.settings.admin_enabled,
+                     "retrieval_mode": sup.retrieval_mode, "available_retrieval_modes": sup.available_modes()}
+                    if sup else {"available": False, "error": getattr(a, "support_error", None)})
+    d["debug_visible"] = not _production()
     return d
 
 
@@ -126,16 +139,42 @@ def sign_in(body: SignIn, request: Request):
             "name": a.bank.data[body.customer_id]["profile"]["name"]}
 
 
+def _rate_limit(request: Request, session: str) -> None:
+    """Per-session sliding window on assistant messages (protects the LLM budget and the service)."""
+    sup = getattr(_assistant(request), "support", None)
+    limit = int(sup.settings.cfg.get("rate_limit", {}).get("messages_per_minute", 30)) if sup else 30
+    now = time.monotonic()
+    with _lock:
+        hits = _rate[session]
+        while hits and now - hits[0] > 60:
+            hits.popleft()
+        if len(hits) >= limit:
+            raise HTTPException(429, {"error": "RATE_LIMITED", "message": "Too many messages. Please wait a moment."})
+        hits.append(now)
+
+
+def _production() -> bool:
+    return (os.environ.get("APP_ENV") or "development").strip().lower() == "production"
+
+
 @router.post("/message")
 def message(body: Turn, request: Request, x_session: str | None = Header(None)):
     a = _assistant(request)
     cid = _customer(x_session)
+    _rate_limit(request, x_session or "")
     selection = ({"contact_id": body.selected_contact_id} if body.selected_contact_id
-                 else {"none_of_these": True} if body.none_of_these else None)
+                 else {"none_of_these": True} if body.none_of_these
+                 else {"bucket_id": body.selected_bucket_id} if body.selected_bucket_id
+                 else {"recipient_bucket_id": body.selected_recipient_bucket_id} if body.selected_recipient_bucket_id
+                 else None)
     try:
-        return a.handle(cid, body.text, conversation_id=body.conversation_id, mode=body.mode, language=body.language,
-                        selection=selection, session_id=x_session[:8],
-                        input_meta=body.input_meta.model_dump() if body.input_meta else None)
+        out = a.handle(cid, body.text, conversation_id=body.conversation_id, mode=body.mode, language=body.language,
+                       selection=selection, session_id=x_session[:8],
+                       input_meta=body.input_meta.model_dump() if body.input_meta else None)
+        if _production():
+            # Internal debugging information (retrieval scores, prompts, tool calls, tokens) is not shown to customers.
+            out = {**out, "trace": None}
+        return out
     except SoleError as exc:
         raise HTTPException(400, exc.to_dict())
     except ValueError as exc:
@@ -146,14 +185,26 @@ def message(body: Turn, request: Request, x_session: str | None = Header(None)):
 def confirm(draft_id: str, body: Confirm, request: Request, x_session: str | None = Header(None)):
     a = _assistant(request)
     cid = _customer(x_session)
-    return _sole(lambda: a.confirm(cid, draft_id, body.version))
+    return _sole(lambda: a.confirm(cid, draft_id, body.version, plan_hash=body.plan_hash))
 
 
 @router.post("/drafts/{draft_id}/authorize")
 def authorize(draft_id: str, body: Authorize, request: Request, x_session: str | None = Header(None)):
     a = _assistant(request)
     cid = _customer(x_session)
-    return _sole(lambda: a.authorize(cid, draft_id, body.simulated_pin, body.conversation_id))
+    receipt = _sole(lambda: a.authorize(cid, draft_id, body.simulated_pin, body.conversation_id))
+    if _production():
+        receipt = {k: v for k, v in receipt.items() if k != "audit"}     # accounting audit: diagnostics only
+    return receipt
+
+
+@router.get("/bucket-config")
+def bucket_config(request: Request, response: Response):
+    """Bucket taxonomy and presentation metadata (static; cacheable by version). Balances are never cached."""
+    cfg = _assistant(request).bank.bucket_cfg.public()
+    response.headers["Cache-Control"] = f"private, max-age={int(cfg['cache_seconds'])}"
+    response.headers["ETag"] = f'"{cfg["version"]}"'
+    return cfg
 
 
 @router.post("/drafts/{draft_id}/cancel")

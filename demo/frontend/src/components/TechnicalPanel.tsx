@@ -1,5 +1,5 @@
 import { pct } from "../lib/format";
-import type { AgentTrace } from "../types";
+import type { AgentTrace, RetrieverDiagnostics, SupportResolution, TraceBuckets, TraceSupport } from "../types";
 
 function Row({ label, children, testid }: { label: string; children: React.ReactNode; testid?: string }) {
   return (
@@ -150,6 +150,8 @@ export function TechnicalPanel({ trace }: { trace: AgentTrace | null }) {
             <span className="block text-[11px] text-slate-500">translation layer: none (deterministic normalisation and templates)</span>
           </Row>
         )}
+        {trace.support && <SupportRows s={trace.support} />}
+        {trace.buckets && <BucketRows b={trace.buckets} />}
         <Row label="Mode / path" testid="tech-path">
           {trace.mode} → <span className="font-semibold">{trace.path}</span>
           <span className="block text-[11px] text-slate-500">{trace.routing_reason}</span>
@@ -270,5 +272,222 @@ export function TechnicalPanel({ trace }: { trace: AgentTrace | null }) {
         )}
       </dl>
     </section>
+  );
+}
+
+const OUTCOME: Record<string, string> = { grounded_answer: "Grounded answer (FAQ knowledge base)", escalated: "Escalated to Sole support" };
+const SOURCE: Record<string, string> = {
+  direct_faq: "direct FAQ answer (no LLM call)",
+  record_text_no_llm: "FAQ record text (no LLM: predictive mode or no provider)",
+  record_text_llm_unavailable: "FAQ record text (LLM unavailable)",
+  record_text_llm_unusable: "FAQ record text (LLM reply unusable; no extra correction call)",
+  record_text_after_check: "FAQ record text (LLM reply failed the grounding check)",
+  cache: "cached answer (same knowledge-base version, no LLM call)",
+  llm: "composed by the LLM from the retrieved records",
+  record_text_translation_not_allowed: "English FAQ record (the iTaukei answer may not be used, so it is not translated at runtime either)",
+};
+
+/** Customer support (RAG): gate, retrieval, decision and grounding. Similarity scores are NOT probabilities. */
+const MODE_LABEL: Record<string, string> = {
+  tfidf: "TF-IDF",
+  semantic: "semantic embeddings",
+  hybrid: "hybrid (TF-IDF + semantic, RRF)",
+  hybrid_tfidf_relevance: "hybrid ranking, TF-IDF relevance (iTaukei / mixed question: embedding model not validated for this language)",
+};
+const SCORE_MEANING: Record<string, string> = {
+  tfidf: "score = TF-IDF word + character cosine similarity (vocabulary overlap, not a probability)",
+  semantic: "score = embedding cosine similarity (meaning, not a probability)",
+  hybrid: "score = calibrated relevance (mean of each score ÷ its threshold; 1.0 = at threshold); ranked by reciprocal rank fusion",
+  hybrid_tfidf_relevance: "score = TF-IDF score ÷ TF-IDF threshold (1.0 = at threshold); ranked by reciprocal rank fusion",
+};
+const RESOLUTION_LABEL: Record<SupportResolution["kind"], string> = {
+  independent: "independent question (fresh retrieval, previous topic not used)",
+  follow_up: "follow-up (rewritten into a standalone query with the previous topic)",
+  follow_up_candidate: "possible follow-up",
+  ambiguous: "ambiguous (clarifying question asked, no retrieval)",
+  action_transition: "support → financial action (secure workflow; support topic cleared)",
+};
+
+function ResolutionRow({ r }: { r: SupportResolution }) {
+  return (
+    <Row label="Question type" testid="tech-support-resolution">
+      <span className="font-semibold">{RESOLUTION_LABEL[r.kind] ?? r.kind}</span>
+      <span className="block text-slate-500">previous topic: {r.previous_topic ?? "none"}</span>
+      {r.resolved_query && <span className="block">standalone retrieval query: “{r.resolved_query}”</span>}
+      {r.reason && <span className="block text-slate-500">{r.reason}</span>}
+    </Row>
+  );
+}
+
+function RetrieverComparison({ d }: { d: RetrieverDiagnostics }) {
+  const fmt = (xs?: { faq_id: string; score: number }[] | null) =>
+    xs && xs.length ? xs.map((x) => `${x.faq_id} ${x.score.toFixed(3)}`).join(" · ") : "–";
+  return (
+    <Row label="Retrievers" testid="tech-support-retrievers">
+      <span className="block">TF-IDF: {fmt(d.tfidf)}</span>
+      <span className="block">semantic: {d.semantic ? fmt(d.semantic) : d.note ?? "–"}</span>
+      {d.hybrid && (
+        <span className="block">
+          hybrid (RRF): {d.hybrid.map((x) => `${x.faq_id} ${x.score.toFixed(2)} (ranks ${x.tfidf_rank}/${x.semantic_rank})`).join(" · ")}
+        </span>
+      )}
+      <span className="block text-slate-500">top results of each retriever for the final query (development view; not shown in production)</span>
+    </Row>
+  );
+}
+
+function SupportRows({ s }: { s: TraceSupport }) {
+  const lk = s.lookups?.[s.lookups.length - 1];
+  return (
+    <>
+      <Row label="Support gate" testid="tech-support-gate">
+        <span className="font-semibold">{s.gate?.kind ?? "–"}</span> · {s.gate?.reason}
+        {s.gate?.note && <span className="block text-slate-500">{s.gate.note}</span>}
+        <span className="block text-slate-500">
+          intent classifier: {s.classifier_intent ?? "–"}
+          {s.classifier_confidence != null ? ` (classification confidence ${pct(s.classifier_confidence)})` : ""} · knowledge base {s.kb_version} · mode{" "}
+          {s.mode === "academic_demo" ? "academic demonstration (drafts allowed; customers see one Academic Demo Mode indicator)" : "production (approved records only)"}
+        </span>
+      </Row>
+      {(lk?.resolution || s.resolution) && <ResolutionRow r={(lk?.resolution ?? s.resolution)!} />}
+      {lk && (
+        <Row label="Retrieval" testid="tech-support-retrieval">
+          <span className="block">original: “{lk.original_query}”</span>
+          {lk.normalization.synonyms && lk.normalization.synonyms.length > 0 && (
+            <span className="block" data-testid="tech-support-synonyms">
+              Sole terminology added: {lk.normalization.synonyms.map((x) => `${x.phrase} → ${x.canonical}`).join(", ")}
+            </span>
+          )}
+          {lk.normalization.normalized_query && <span className="block">normalized query: “{lk.normalization.normalized_query}”</span>}
+          {lk.normalization.tool_query_guard && <span className="block text-amber-700">{lk.normalization.tool_query_guard.note}</span>}
+          <span className="block">
+            retrieval query: “{lk.retrieval_query}” ({lk.normalization.variant}
+            {lk.normalization.glossary_words.length ? `; iTaukei glossary: ${lk.normalization.glossary_words.join(", ")} (draft)` : ""}
+            {lk.normalization.llm_translation ? `; LLM translation: “${lk.normalization.llm_translation}”` : ""}
+            {lk.normalization.spelling_corrections ? `; spelling: ${Object.entries(lk.normalization.spelling_corrections).map(([k, v]) => `${k}→${v}`).join(", ")}` : ""}
+            {lk.normalization.cleaned ? `; amounts / contact names removed` : ""})
+          </span>
+          <span className="block text-slate-500" data-testid="tech-support-mode">
+            mode <span className="font-semibold text-navy-900">{MODE_LABEL[lk.retrieval_mode ?? "tfidf"]}</span> · threshold {lk.threshold} · top-k{" "}
+            {lk.top_k} · retrieval {lk.latency_ms} ms · {SCORE_MEANING[lk.retrieval_mode ?? "tfidf"]}
+            {lk.category_filter ? ` · category filter: ${lk.category_filter}` : " · no category filter"}
+            {s.cache ? ` · cache: ${s.cache.used ? "used" : s.cache.eligible ? "not found (stored after this answer)" : "not applicable"}` : ""}
+          </span>
+          {lk.mode_note && <span className="block text-amber-700">{lk.mode_note}</span>}
+          <table className="mt-1 w-full text-[11px]" data-testid="tech-support-hits">
+            <thead>
+              <tr className="text-left text-slate-500">
+                <th className="pr-1 font-medium">FAQ</th>
+                <th className="pr-1 font-medium">score</th>
+                {lk.retrieval_mode === "hybrid" && <th className="pr-1 font-medium">TF-IDF / semantic</th>}
+                <th className="font-medium">status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {lk.candidates.slice(0, 5).map((h) => (
+                <tr key={h.faq_id} className={h.eligible && h.score >= lk.threshold ? "text-navy-900" : "text-slate-400"}>
+                  <td className="pr-1 align-top">
+                    {h.faq_id} {h.question}
+                  </td>
+                  <td className="pr-1 align-top tabular-nums">{h.score.toFixed(3)}</td>
+                  {lk.retrieval_mode === "hybrid" && (
+                    <td className="pr-1 align-top tabular-nums">
+                      {(h.tfidf_score ?? 0).toFixed(3)} / {(h.semantic_score ?? 0).toFixed(3)}
+                    </td>
+                  )}
+                  <td className="align-top">{h.eligible ? (h.demo_content ? "draft (demo)" : "approved") : h.eligibility.split(":")[0]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <span className="block">
+            decision: <span className="font-semibold">{lk.decision}</span> ({lk.reason}) · direct answer: {lk.direct.eligible ? "yes" : "no"} – {lk.direct.why}
+          </span>
+          {lk.withheld_match && <span className="block text-amber-700">best match {lk.withheld_match.faq_id} not usable: {lk.withheld_match.reason}</span>}
+          {lk.conflict && <span className="block text-amber-700">conflict {lk.conflict.faq_ids.join(" / ")}: {lk.conflict.reason}</span>}
+          <span className="block">selected FAQ ids: {lk.hits.length ? lk.hits.map((h) => h.faq_id).join(", ") : "none"}</span>
+        </Row>
+      )}
+      {lk?.diagnostics && lk.diagnostics.tfidf && <RetrieverComparison d={lk.diagnostics} />}
+      {s.answer && (
+        <Row label="Support answer" testid="tech-support-answer">
+          <span className="font-semibold">{s.answer.kind === "prepared_answer" ? "prepared answer (no LLM text)" : "LLM-generated from the FAQ record(s)"}</span>
+          <span className="block">
+            matched FAQ {s.answer.faq_id} · retrieval confidence {s.answer.retrieval_confidence.toFixed(3)} (similarity score, not a probability) · answer
+            language {s.answer.language ?? "–"}
+          </span>
+          <span className="block">
+            provenance: {s.answer.provenance ?? "–"}
+            {s.answer.status ? ` · status ${s.answer.status}` : ""}
+          </span>
+          {s.answer.provenance_note && <span className="block text-slate-500">{s.answer.provenance_note}</span>}
+          {s.answer.prepared_unavailable && <span className="block text-amber-700">prepared answer not used: {s.answer.prepared_unavailable}</span>}
+        </Row>
+      )}
+      {s.outcome && (
+        <Row label="Support outcome" testid="tech-support-outcome">
+          <span className="font-semibold">{OUTCOME[s.outcome] ?? s.outcome}</span>
+          {s.answer_source && <span className="block">source: {SOURCE[s.answer_source] ?? s.answer_source}</span>}
+          {s.faq_ids_used && <span className="block">grounded on: {s.faq_ids_used.join(", ")}{s.demo_content ? " (unverified demo content)" : ""}</span>}
+          {s.translation && <span className="block">translation: {s.translation.replace(/_/g, " ")}</span>}
+          {s.grounding_notes && s.grounding_notes.length > 0 && <span className="block text-amber-700">{s.grounding_notes.join("; ")}</span>}
+          {s.escalation_reason && (
+            <span className="block">
+              escalation reason: {s.escalation_reason.replace(/_/g, " ")} · contact details {s.contact_verified ? "from the knowledge base" : "generic"} · ticket
+              created: no
+            </span>
+          )}
+          {s.knowledge_gap && <span className="block">knowledge gap recorded: {s.knowledge_gap.gap_id}{s.knowledge_gap.stored_text ? "" : " (question withheld)"}</span>}
+        </Row>
+      )}
+    </>
+  );
+}
+
+// Buckets: observable events only (references, resolution, eligibility, consolidation, drafts). Never recipient balances.
+function fmtEvent(e: { event: string } & Record<string, unknown>): string {
+  const skip = new Set(["event"]);
+  const parts = Object.entries(e)
+    .filter(([k, v]) => !skip.has(k) && v !== null && v !== undefined && !(Array.isArray(v) && v.length === 0))
+    .map(([k, v]) => `${k}=${Array.isArray(v) ? v.map((x) => (typeof x === "object" ? JSON.stringify(x) : String(x))).join(", ") : typeof v === "object" ? JSON.stringify(v) : String(v)}`);
+  return `${e.event}${parts.length ? ": " + parts.join(" · ") : ""}`;
+}
+
+function BucketRows({ b }: { b: TraceBuckets }) {
+  const res = (b.resolution ?? {}) as Record<string, { status?: string; name?: string; customer_wrote?: string } | boolean>;
+  return (
+    <>
+      {b.references && Object.keys(b.references).length > 0 && (
+        <Row label="Bucket references" testid="tech-bucket-refs">
+          {Object.entries(res)
+            .filter(([, v]) => typeof v === "object")
+            .map(([k, v]) => {
+              const r = v as { status?: string; name?: string; customer_wrote?: string; recipient?: string };
+              return (
+                <span key={k} className="block">
+                  {k.replace("_", " ")}: “{r.customer_wrote}” → <span className="font-semibold">{r.name ?? r.status ?? (r.recipient ? `recipient ${r.recipient}` : "?")}</span>
+                </span>
+              );
+            })}
+          {res.consolidation_request === true && <span className="block">consolidation requested by the customer</span>}
+        </Row>
+      )}
+      {b.events.length > 0 && (
+        <Row label="Bucket events" testid="tech-bucket-events">
+          <ul className="flex flex-col gap-0.5">
+            {b.events.map((e, i) => (
+              <li key={i} className="font-mono text-[11px]">
+                {fmtEvent(e)}
+              </li>
+            ))}
+          </ul>
+        </Row>
+      )}
+      {typeof b.presentation_chars_kept_from_llm === "number" && b.presentation_chars_kept_from_llm > 0 && (
+        <Row label="Context parsimony" testid="tech-bucket-parsimony">
+          {b.presentation_chars_kept_from_llm} characters of presentation metadata kept out of the LLM context (≈{Math.round(b.presentation_chars_kept_from_llm / 4)} tokens)
+        </Row>
+      )}
+    </>
   );
 }

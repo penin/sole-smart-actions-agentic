@@ -1,0 +1,110 @@
+# Customer support (RAG) configuration. Paths are relative to the project root (portable across machines).
+# Environment variables override some values (see .env.example, "Customer support knowledge base").
+
+knowledge_base:
+  # Private Sole FAQ copy (git-ignored). When it is absent (e.g. a fresh clone by the teaching team), the sanitised
+  # public demo knowledge base is used instead, so the application always starts.
+  path: knowledge_base/sole_faq.json
+  fallback_path: knowledge_base/demo/sole_faq_public_demo.json
+  runtime_dir: knowledge_base/runtime          # history, gaps, review queue, website snapshots (git-ignored)
+  reload_check_seconds: 2                      # how often a request may stat the file for external changes
+  lock_timeout_seconds: 10
+
+# Content policy.
+#   production (default): only APPROVED, active records are used in customer-facing answers.
+#   academic demo mode (SUPPORT_ACADEMIC_DEMO_MODE=true): eligible DRAFT records may also be used; the app shows one
+#   "Academic Demo Mode" indicator at the top (approval status: technical panel, admin page). Blocked and retired
+#   records are never used.
+#   Sensitive records (fees, bank account details, account recovery, financial policies) always need APPROVED status.
+policy:
+  academic_demo_mode: false
+  sensitive_categories: [fees, security]
+  sensitive_patterns:
+    - "\\bfees?\\b|\\bcharges?\\b|\\btariff"
+    - "account number|bank details|bsb|swift"
+    - "recover|identity information|pin delivery"
+
+retrieval:
+  engine: tfidf                    # TF-IDF index built with every knowledge-base version (always available)
+  # Retrieval mode used for answers: tfidf | semantic | hybrid (env SUPPORT_RETRIEVAL_MODE; development-only switch in
+  # the admin page and the assistant's technical panel). semantic / hybrid fall back to tfidf, with a trace note, if
+  # the embedding model cannot be loaded. Comparison: scripts/compare_retrieval.py (results/support/retrieval_comparison).
+  mode: hybrid                     # chosen from the measured comparison (results/support/retrieval_comparison)
+  threshold: 0.22                  # minimum combined cosine similarity to treat a record as relevant. Chosen on the TUNING
+                                   # split only (19/20 correct on the 0.19-0.24 plateau; midpoint): scripts/evaluate_support.py --tune
+  # Per-mode decision parameters. Scores are on different scales per mode (TF-IDF cosine, semantic cosine, hybrid
+  # calibrated relevance where 1.0 = at both retrievers' thresholds), so each mode has its own values.
+  # Thresholds for semantic / hybrid are tuned on the VALIDATION set only (scripts/compare_retrieval.py --tune).
+  modes:
+    tfidf:    {threshold: 0.22, direct_min_score: 0.45, direct_min_margin: 0.10, close_margin: 0.08, withheld_margin: 0.05}
+    semantic: {threshold: 0.65, direct_min_score: 0.75, direct_min_margin: 0.08, close_margin: 0.03, withheld_margin: 0.03}
+    hybrid:   {threshold: 0.88, direct_min_score: 1.40, direct_min_margin: 0.30, close_margin: 0.15, withheld_margin: 0.10}
+  hybrid_rrf_k: 60
+  top_k: 3
+  max_top_k: 5
+  word_weight: 0.6                 # combined score = word_weight * word cosine + (1 - word_weight) * char cosine
+  max_context_chars: 1800          # retrieved FAQ text passed to the LLM per turn
+  follow_up_max_words: 8           # short questions may be read with the previous support topic
+
+embeddings:                        # local sentence-transformers model (free; no paid API, no vector database)
+  model: sentence-transformers/all-MiniLM-L6-v2      # env SUPPORT_EMBEDDING_MODEL; English-only model
+  candidates:                      # for later multilingual evaluation; NOT assumed to handle iTaukei until tested
+    - intfloat/multilingual-e5-small
+    - sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  prefixes:                        # instruction prefixes some models need
+    intfloat/multilingual-e5-small: {query: "query: ", passage: "passage: "}
+  device: cpu
+  allow_download: true             # first use downloads the model once (Hugging Face); afterwards it loads offline
+  answer_chars: 300                # start of the answer embedded together with the question
+  # Languages for which the embedding model may decide relevance. all-MiniLM-L6-v2 was assessed on English only; on
+  # iTaukei it ranked no better than TF-IDF and scored unrelated iTaukei questions above its threshold
+  # (results/support/bilingual/). Other languages: "tfidf" = TF-IDF retrieval; "rrf" = semantic + TF-IDF ranking with
+  # TF-IDF relevance rejection. Chosen on the bilingual VALIDATION set.
+  trusted_languages: [en]
+  untrusted_language_policy: rrf     # rrf 10/10 vs tfidf 9/10 on the bilingual validation set
+  warm_up_on_start: true           # load the model in the background when the demo server starts (semantic / hybrid)
+
+direct_answer:                     # answer straight from one approved FAQ without an LLM call
+  enabled: true
+  min_score: 0.45                  # TF-IDF values; semantic / hybrid use retrieval.modes.<mode>.direct_*
+  min_margin: 0.10                 # over the second-best eligible record
+  languages: [en]                  # iTaukei / mixed questions go through the LLM (translation) or a template preface
+  allow_demo_content: true         # in academic demo mode, draft records may be answered directly (labelled)
+
+cache:
+  enabled: true
+  max_entries: 500
+  ttl_seconds: 86400               # cached general FAQ answers; keys include the knowledge-base version
+
+query_normalization:
+  glossary: true                   # deterministic iTaukei -> English support glossary (draft, pending review)
+  llm_translation: true            # only for iTaukei / mixed questions whose glossary-normalised retrieval stays weak
+  llm_max_output_tokens: 80
+
+gaps:
+  similarity_group_threshold: 0.35
+  max_entries: 2000
+
+rate_limit:
+  messages_per_minute: 30          # per signed-in session, on the assistant message endpoint
+
+admin:
+  # The admin API and page are available only when APP_ENV=development (the default for this local prototype) or
+  # SUPPORT_ADMIN_ENABLED=true, and only from the local machine (loopback). If SUPPORT_ADMIN_TOKEN is set, the
+  # X-Admin-Token header must match. There is no production identity provider in this prototype (see docs).
+  require_loopback: true
+
+website_monitor:
+  allowed_domains: [sole-fintech.com, www.sole-fintech.com]
+  start_urls: []                   # extra explicitly permitted URLs; source URLs in the FAQ file are always included
+  user_agent: "SoleSupportMonitor/1.0 (academic prototype; contact via sole-fintech.com)"
+  timeout_seconds: 15
+  delay_seconds: 2.0               # between requests (rate limit)
+  max_pages: 40
+  max_bytes: 20000000               # Sole FAQ PDFs are larger than 5 MB
+  max_redirects: 5
+  discover_sitemap: true
+  discover_links: true
+  relevant_path_patterns: ["faq", "help", "support", "learn-more", "how-to", "fees", "contact", "guide", "groupwealth"]
+  removal_confirmations: 2         # 404/410 this many times in a row before a page is "potentially removed"
+  llm_structuring: false           # optionally let the LLM turn detected changes into structured FAQ candidates

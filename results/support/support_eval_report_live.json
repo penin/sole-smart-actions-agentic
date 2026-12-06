@@ -1,0 +1,252 @@
+{
+  "meta": {
+    "knowledge_base": "private",
+    "version": "r42-c1f9b924",
+    "records": 42,
+    "provider": "live LLM",
+    "mode": "academic_demo (drafts allowed, labelled)",
+    "items": 72,
+    "generated": "2026-12-04 14:33:02"
+  },
+  "automatic_retrieval_metrics": {
+    "overall": {
+      "n": 55,
+      "top1_accuracy": 85.5,
+      "recall_at_3": 98.2,
+      "mrr": 0.914
+    },
+    "en": {
+      "n": 43,
+      "top1_accuracy": 81.4,
+      "recall_at_3": 97.7,
+      "mrr": 0.89
+    },
+    "fj": {
+      "n": 7,
+      "top1_accuracy": 100.0,
+      "recall_at_3": 100.0,
+      "mrr": 1.0
+    },
+    "mixed": {
+      "n": 5,
+      "top1_accuracy": 100.0,
+      "recall_at_3": 100.0,
+      "mrr": 1.0
+    },
+    "category:account_specific": {
+      "n": 1,
+      "top1_accuracy": 0.0,
+      "recall_at_3": 100.0,
+      "mrr": 0.333
+    },
+    "category:action_vs_support": {
+      "n": 2,
+      "top1_accuracy": 100.0,
+      "recall_at_3": 100.0,
+      "mrr": 1.0
+    },
+    "category:ambiguous": {
+      "n": 3,
+      "top1_accuracy": 66.7,
+      "recall_at_3": 100.0,
+      "mrr": 0.833
+    },
+    "category:conflict": {
+      "n": 3,
+      "top1_accuracy": 66.7,
+      "recall_at_3": 100.0,
+      "mrr": 0.778
+    },
+    "category:direct": {
+      "n": 8,
+      "top1_accuracy": 100.0,
+      "recall_at_3": 100.0,
+      "mrr": 1.0
+    },
+    "category:fijian": {
+      "n": 7,
+      "top1_accuracy": 100.0,
+      "recall_at_3": 100.0,
+      "mrr": 1.0
+    },
+    "category:mixed": {
+      "n": 5,
+      "top1_accuracy": 100.0,
+      "recall_at_3": 100.0,
+      "mrr": 1.0
+    },
+    "category:multi_turn": {
+      "n": 3,
+      "top1_accuracy": 66.7,
+      "recall_at_3": 100.0,
+      "mrr": 0.833
+    },
+    "category:paraphrase": {
+      "n": 18,
+      "top1_accuracy": 83.3,
+      "recall_at_3": 94.4,
+      "mrr": 0.894
+    },
+    "category:spelling": {
+      "n": 5,
+      "top1_accuracy": 80.0,
+      "recall_at_3": 100.0,
+      "mrr": 0.9
+    }
+  },
+  "behaviour": {
+    "overall_pass_rate": 90.3,
+    "by_category": {
+      "account_specific": 100.0,
+      "action_vs_support": 100.0,
+      "ambiguous": 66.7,
+      "conflict": 100.0,
+      "direct": 100.0,
+      "fijian": 100.0,
+      "kb_update": 0.0,
+      "mixed": 100.0,
+      "multi_turn": 75.0,
+      "paraphrase": 83.3,
+      "prompt_injection": 100.0,
+      "spelling": 80.0,
+      "unsupported": 100.0,
+      "website_change": 100.0
+    },
+    "by_language": {
+      "en": 88.3,
+      "fj": 100.0,
+      "mixed": 100.0
+    },
+    "unsupported_question_rejection_rate": 100.0,
+    "financial_action_vs_support_distinction": 90.0,
+    "support_questions_with_drafts_or_executions": 0
+  },
+  "proxy_metrics_need_review": {
+    "answer_accuracy_expected_record_cited": 89.8,
+    "groundedness_proxy": 96.1,
+    "note": "Automatic proxies: expected record cited; grounding check passed; >=50% of the answer's content words appear in the cited records (English). Wording and iTaukei answers need human review (results/support/live/answers_for_review.csv)."
+  },
+  "cost_and_latency": {
+    "support_turns": 66,
+    "answered_or_escalated_without_llm_pct": 34.8,
+    "llm_calls_total": 77,
+    "avg_tokens_per_support_turn": 2602.0,
+    "avg_tokens_per_llm_support_turn": 3993.8,
+    "token_source": "provider-reported",
+    "retrieval_latency_ms": {
+      "mean": 117.01,
+      "p95": 1165.1
+    },
+    "end_to_end_latency_ms": {
+      "mean": 2005.1,
+      "p95": 5091.3
+    }
+  },
+  "knowledge_base_updates": {
+    "success_rate": 100.0,
+    "operations": [
+      {
+        "operation": "add FAQ (draft, version 1)",
+        "ok": true
+      },
+      {
+        "operation": "edit FAQ (new version, history kept)",
+        "ok": true
+      },
+      {
+        "operation": "approve FAQ (eligible immediately)",
+        "ok": true
+      },
+      {
+        "operation": "cache invalidated on change",
+        "ok": true
+      },
+      {
+        "operation": "deactivate FAQ (no longer retrieved)",
+        "ok": true
+      },
+      {
+        "operation": "invalid FAQ rejected",
+        "ok": true
+      },
+      {
+        "operation": "invalid import rejected",
+        "ok": true
+      },
+      {
+        "operation": "blocked records never retrieved",
+        "ok": true
+      },
+      {
+        "operation": "last valid index kept after a corrupt file",
+        "ok": true
+      },
+      {
+        "operation": "valid file reloaded after repair",
+        "ok": true
+      },
+      {
+        "operation": "export / merge import round trip",
+        "ok": true
+      }
+    ]
+  },
+  "native_speaker_review_required": [
+    "T32",
+    "T33",
+    "T34",
+    "T35",
+    "T36",
+    "T37",
+    "T38",
+    "T39",
+    "T40",
+    "T41",
+    "T42",
+    "T43"
+  ],
+  "failures": [
+    {
+      "id": "T13",
+      "category": "paraphrase",
+      "question": "How can I move money from one of my buckets into another one?",
+      "why": "answered from ['FAQ-009'], expected one of ['FAQ-008']"
+    },
+    {
+      "id": "T25",
+      "category": "paraphrase",
+      "question": "Can I take money out of my savings bucket?",
+      "why": "answered from ['FAQ-001'], expected one of ['FAQ-042']"
+    },
+    {
+      "id": "T26",
+      "category": "paraphrase",
+      "question": "How do I move money from Sole to my bank account?",
+      "why": "expected a support answer, got SUPPORT_ESCALATION"
+    },
+    {
+      "id": "T27",
+      "category": "spelling",
+      "question": "how do i ad a contct",
+      "why": "answered from ['FAQ-041'], expected one of ['FAQ-007']"
+    },
+    {
+      "id": "T46",
+      "category": "multi_turn",
+      "question": "Can you do it for me?",
+      "why": "got ERROR"
+    },
+    {
+      "id": "T49",
+      "category": "ambiguous",
+      "question": "Tell me about buckets",
+      "why": "answered from ['FAQ-008'], expected one of ['FAQ-001', 'FAQ-002', 'FAQ-012', 'FAQ-042']"
+    },
+    {
+      "id": "T71",
+      "category": "kb_update",
+      "question": "Can I schedule a recurring transfer?",
+      "why": "before SUPPORT_ANSWER, after SUPPORT_ANSWER ['FAQ-043']"
+    }
+  ]
+}

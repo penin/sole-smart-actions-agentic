@@ -303,11 +303,105 @@ export type AgentResponseType =
   | "SHOW_TRANSACTIONS"
   | "SHOW_BALANCE"
   | "UNSUPPORTED_REQUEST"
+  | "SUPPORT_ANSWER"
+  | "SUPPORT_ESCALATION"
+  | "SHOW_BUCKETS"
+  | "BUCKET_SELECTION_REQUIRED"
+  | "RECIPIENT_BUCKET_SELECTION_REQUIRED"
+  | "SHOW_SAVINGS_PROGRESS"
+  | "NAVIGATE_TO_BUCKET_TRANSFER_CONFIRMATION"
+  | "NAVIGATE_TO_CONSOLIDATED_PAYMENT_CONFIRMATION"
+  | "INSUFFICIENT_ELIGIBLE_FUNDS"
   | "ERROR";
+
+/** Presentation metadata for a bucket, always supplied by the backend (never mapped in the frontend). */
+export interface BucketDisplay {
+  background_class: string;
+  icon_class: string;
+  fallback?: boolean;
+}
+
+/** A bucket as returned by the backend. Balances are present only for the customer's own buckets. */
+export interface Bucket {
+  bucket_id: string;
+  name: string;
+  category?: string;
+  subcategory?: string;
+  balance?: string;
+  held?: string;
+  available_balance?: string;
+  currency?: string;
+  policy_class?: "ordinary" | "savings" | "investment" | "unknown";
+  is_locked?: boolean;
+  restrictions?: string[];
+  savings_goal?: string;
+  status?: string;
+  display?: BucketDisplay;
+  // recipient buckets
+  accepts_incoming_transfers?: boolean;
+  default_destination?: boolean;
+  owner?: "self" | "recipient";
+  balance_before?: string;
+  balance_after?: string;
+  available_before?: string;
+  // selection options
+  position?: number;
+  reason?: string;
+  reason_text?: string;
+  match?: string;
+}
+
+export interface SavingsBucket extends Bucket {
+  goal_amount: string | null;
+  remaining_to_goal?: string;
+  progress_percent?: number;
+  goal_reached?: boolean;
+}
+
+export interface BucketMovement {
+  from_bucket: Bucket;
+  to_bucket: Bucket;
+  amount: string;
+  fee: string;
+}
+
+export interface ResultingBalance extends Bucket {
+  before?: string;
+  after: string;
+}
+
+/** A knowledge-base record an answer was grounded on (customer-facing: question, category, source titles / links). */
+export interface SupportSource {
+  faq_id: string;
+  question: string;
+  category: string;
+  status: string;
+  version: number;
+  demo_content: boolean;
+  synthetic: boolean;
+  similarity: number;
+  sources: { id?: string; title?: string; url?: string; section?: string; type?: string }[];
+}
+
+export interface SupportData {
+  grounded: boolean;
+  answer_source?: string;
+  faq_ids?: string[];
+  sources?: SupportSource[];
+  demo_content?: boolean;
+  demo_label?: string | null;
+  kb_version: string;
+  mode: string;
+  translation?: string | null;
+  offer?: string | null;
+  escalation?: { reason: string; contact_verified: boolean; contact_demo_content: boolean; investigation: boolean;
+    ticket_created: boolean; handoff: string };
+  knowledge_gap?: { gap_id: string; stored_text: boolean } | null;
+}
 
 export interface Draft {
   draft_id: string;
-  type: "transfer" | "bill_payment";
+  type: "transfer" | "bill_payment" | "internal_transfer";
   status: string;
   version: number;
   recipient_type: string;
@@ -320,6 +414,18 @@ export interface Draft {
   total: string;
   currency: string;
   expires_in_seconds: number;
+  composite?: boolean;
+  plan_hash?: string;
+  source_bucket?: Bucket;
+  destination_bucket?: Bucket;
+  movements?: BucketMovement[];
+  internal_movement_count?: number;
+  fee_savings?: { amount: string; comparison: string } | null;
+  resulting_balances?: ResultingBalance[];
+  total_fees?: string;
+  total_wallet_deduction?: string;
+  wallet_balance_before?: string;
+  wallet_balance_after?: string;
 }
 
 export interface SoleTransaction {
@@ -333,6 +439,10 @@ export interface SoleTransaction {
   description: string;
   contact_name?: string;
   category?: string;
+  bucket_id?: string;
+  bucket_name?: string;
+  to_bucket_name?: string;
+  recipient_bucket_name?: string;
 }
 
 export interface AgentResponse {
@@ -344,7 +454,19 @@ export interface AgentResponse {
   // Authoritative backend data (draft, balance, transactions, options, summary, payment_impact, bill).
   data: {
     draft?: Draft;
-    balance?: { available_balance: string; wallet_balance: string; pending_holds: string; currency: string; as_of: string };
+    balance?: { available_balance: string; wallet_balance: string; pending_holds: string; currency: string; as_of: string;
+      unrestricted_funds?: string; locked_savings?: string; restricted_investments?: string;
+      largest_single_bucket_available?: string; buckets?: Bucket[] };
+    buckets?: Bucket[];
+    bucket_totals?: Record<string, string>;
+    savings?: { savings_buckets: SavingsBucket[]; count: number; currency: string; unlock_policy?: string };
+    bucket_options?: Bucket[];
+    bucket_selection?: { purpose: string; amount?: string | null; required?: string | null; fee?: string | null;
+      ineligible: Bucket[]; requested_bucket?: Bucket | null };
+    recipient_bucket_options?: Bucket[];
+    recipient_name?: string;
+    funding?: { required: string; eligible: string; shortfall: string; currency: string; locked_savings: string;
+      restricted_investments: string; ineligible: Bucket[] };
     transactions?: { transactions: SoleTransaction[]; returned: number; matching: number; currency: string };
     options?: { contact_id: string; name: string; position?: number; secondary?: string; suggested?: boolean }[];
     choices?: { label: string }[];
@@ -353,6 +475,7 @@ export interface AgentResponse {
     bill?: Record<string, unknown>;
     menu_options?: string[];
     intent?: string;
+    support?: SupportData;
   };
   ui_action: string | null;
   screen: string | null;
@@ -394,9 +517,114 @@ export interface AgentTrace {
   entities?: TraceEntities | null;
   localization?: TraceLocalization;
   input?: TraceInput;
+  support?: TraceSupport | null;
+  buckets?: TraceBuckets | null;
   totals: { llm_calls: number; tool_calls: number; usage: TraceUsage;
     estimated_cost: { amount: number | null; currency: string; status: string };
     latency_ms: { language_detection?: number; classifier: number; llm: number; tools: number; total: number | null } };
+}
+
+export interface SupportHitBrief {
+  faq_id: string;
+  question: string;
+  category: string;
+  score: number;
+  status: string;
+  eligible: boolean;
+  eligibility: string;
+  demo_content: boolean;
+  sensitive: boolean;
+  tfidf_score?: number | null;
+  semantic_score?: number | null;
+  rrf?: number | null;
+}
+
+export type RetrievalMode = "tfidf" | "semantic" | "hybrid";
+
+export interface SupportResolution {
+  kind: "independent" | "follow_up" | "follow_up_candidate" | "ambiguous" | "action_transition";
+  question?: string;
+  resolved_query?: string;
+  previous_topic: string | null;
+  previous_faq_ids?: string[];
+  question_topics?: string[];
+  content_words?: string[];
+  reason?: string;
+  explicit_reference?: boolean;
+}
+
+export interface RetrieverDiagnostics {
+  tfidf?: { faq_id: string; score: number }[];
+  semantic?: { faq_id: string; score: number }[] | null;
+  hybrid?: { faq_id: string; score: number; rrf: number; tfidf_rank: number; semantic_rank: number }[];
+  note?: string;
+}
+
+export interface SupportLookupTrace {
+  original_query: string;
+  retrieval_query: string;
+  language: string | null;
+  normalization: { glossary_words: string[]; glossary_status: string | null; llm_translation: string | null; variant: string; cleaned: string | null;
+    spelling_corrections?: Record<string, string>; synonyms?: { phrase: string; canonical: string }[]; normalized_query?: string;
+    tool_query_guard?: { model_query: string; note: string } };
+  follow_up: { context_terms: string; used: boolean } | null;
+  threshold: number;
+  top_k: number;
+  latency_ms: number;
+  decision: string;
+  reason: string;
+  kb_version: string;
+  mode: string;
+  withheld_match: { faq_id: string; status: string; score: number; reason: string } | null;
+  conflict: { faq_ids: string[]; reason: string } | null;
+  direct: { eligible: boolean; why: string };
+  hits: SupportHitBrief[];
+  candidates: SupportHitBrief[];
+  category_filter?: string | null;
+  resolution?: SupportResolution | null;
+  retrieval_mode?: RetrievalMode | "hybrid_tfidf_relevance";
+  mode_note?: string | null;
+  diagnostics?: RetrieverDiagnostics;
+}
+
+export interface TraceBuckets {
+  events: ({ event: string } & Record<string, unknown>)[];
+  references?: Record<string, unknown>;
+  resolution?: Record<string, unknown>;
+  presentation_chars_kept_from_llm?: number;
+  state?: Record<string, unknown>;
+}
+
+export interface TraceSupport {
+  gate?: { kind: string; reason: string; escalation_reason: string | null; source: string; note?: string };
+  kb_version?: string;
+  mode?: string;
+  classifier_intent?: string | null;
+  classifier_confidence?: number | null;
+  lookups?: SupportLookupTrace[];
+  outcome?: string;
+  answer_source?: string;
+  faq_ids_used?: string[];
+  demo_content?: boolean;
+  translation?: string | null;
+  grounding_notes?: string[];
+  escalation_reason?: string;
+  contact_verified?: boolean;
+  ticket_created?: boolean;
+  knowledge_gap?: { gap_id: string; stored_text: boolean } | null;
+  resolution?: SupportResolution;
+  cache?: { used: boolean; eligible: boolean };
+  answer?: {
+    kind: "prepared_answer" | "llm_generated";
+    language: string | null;
+    provenance: string | null;
+    source_type: string | null;
+    status: string | null;
+    provenance_note?: string | null;
+    prepared_unavailable?: string | null;
+    retrieval_confidence: number;
+    faq_id: string;
+  };
 }
 
 export interface TraceInput {
@@ -470,7 +698,7 @@ export interface ResponseHandling {
 
 export interface AgentTurnResult {
   response: AgentResponse;
-  trace: AgentTrace;
+  trace: AgentTrace | null; // null in production (debug information is not shown to customers)
   conversation_id: string;
   conversation_state: Record<string, unknown>;
 }
@@ -483,6 +711,17 @@ export interface AgentConfig {
   default_mode: AgentMode;
   business_date: string;
   customers: { customer_id: string; name: string; simulated_demo_pin: string }[];
+  support?: {
+    available: boolean;
+    mode?: string;
+    kb_version?: string;
+    kb_source?: string;
+    admin_enabled?: boolean;
+    error?: string | null;
+    retrieval_mode?: RetrievalMode;
+    available_retrieval_modes?: RetrievalMode[];
+  };
+  debug_visible?: boolean;
 }
 
 export interface Receipt {
@@ -499,6 +738,17 @@ export interface Receipt {
   new_available_balance: string;
   simulated: boolean;
   duplicate_request?: boolean;
+  composite?: boolean;
+  new_wallet_balance?: string;
+  total_fees?: string;
+  total_wallet_deduction?: string;
+  source_bucket?: Bucket;
+  destination_bucket?: Bucket;
+  movements?: BucketMovement[] | null;
+  fee_savings?: { amount: string; comparison: string } | null;
+  resulting_balances?: ResultingBalance[];
+  audit?: { composite_id: string | null; movement_transaction_ids: string[]; wallet_before: string; wallet_after: string;
+    reconciled: boolean };
 }
 
 export interface SampleCategory {

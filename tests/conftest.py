@@ -2,7 +2,24 @@
 
 from __future__ import annotations
 
-import numpy as np
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+# Customer support tests never touch the private knowledge base or the real runtime logs: every run gets a temporary
+# copy of the PUBLIC demo knowledge base and a temporary runtime folder (set before anything reads the settings).
+_SUPPORT_TMP = Path(tempfile.mkdtemp(prefix="sole_support_tests_"))
+shutil.copy(Path(__file__).resolve().parents[1] / "knowledge_base" / "demo" / "sole_faq_public_demo.json",
+            _SUPPORT_TMP / "kb.json")
+os.environ["SUPPORT_KB_PATH"] = str(_SUPPORT_TMP / "kb.json")
+os.environ["SUPPORT_RUNTIME_DIR"] = str(_SUPPORT_TMP / "runtime")
+os.environ["SUPPORT_ACADEMIC_DEMO_MODE"] = "true"
+os.environ["APP_ENV"] = "development"
+# TF-IDF by default (fast, no model); semantic / hybrid tests switch the mode explicitly.
+os.environ["SUPPORT_RETRIEVAL_MODE"] = "tfidf"
+
+import numpy as np  # noqa: E402
 import pytest
 
 from sole_intent.data_loader import get_splits, load_dataset

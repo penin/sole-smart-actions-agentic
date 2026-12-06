@@ -1,0 +1,24 @@
+{"id": "V01", "kind": "paraphrase", "language": "en", "question": "How do I add funds to my account?", "expected_faq_ids": ["FAQ-004"], "expected_behavior": "answer"}
+{"id": "V02", "kind": "paraphrase", "language": "en", "question": "How do I put money into Sole?", "expected_faq_ids": ["FAQ-004"], "expected_behavior": "answer"}
+{"id": "V03", "kind": "paraphrase", "language": "en", "question": "How can I top up my Sole account?", "expected_faq_ids": ["FAQ-004"], "expected_behavior": "answer"}
+{"id": "V04", "kind": "paraphrase", "language": "en", "question": "How do I fund my wallet?", "expected_faq_ids": ["FAQ-004"], "expected_behavior": "answer"}
+{"id": "V05", "kind": "paraphrase", "language": "en", "question": "How do I deposit funds into my account?", "expected_faq_ids": ["FAQ-004"], "expected_behavior": "answer"}
+{"id": "V06", "kind": "paraphrase", "language": "en", "question": "How do I budget my money through the app?", "expected_faq_ids": ["FAQ-001", "FAQ-002"], "expected_behavior": "answer"}
+{"id": "V07", "kind": "paraphrase", "language": "en", "question": "How do I withdraw cash?", "expected_faq_ids": ["FAQ-014", "FAQ-006"], "expected_behavior": "answer"}
+{"id": "V08", "kind": "paraphrase", "language": "en", "question": "Can I make a spending plan in Sole?", "expected_faq_ids": ["FAQ-001", "FAQ-002"], "expected_behavior": "answer"}
+{"id": "V09", "kind": "paraphrase", "language": "en", "question": "How do I cash out?", "expected_faq_ids": ["FAQ-006", "FAQ-014"], "expected_behavior": "answer"}
+{"id": "V10", "kind": "paraphrase", "language": "en", "question": "What are savings pots?", "expected_faq_ids": ["FAQ-001"], "expected_behavior": "answer"}
+{"id": "V11", "kind": "paraphrase", "language": "en", "question": "How do I pay my electricity bill?", "expected_faq_ids": ["FAQ-016"], "expected_behavior": "answer"}
+{"id": "V12", "kind": "paraphrase", "language": "en", "question": "How do I send money to my friend on Sole?", "expected_faq_ids": ["FAQ-009"], "expected_behavior": "answer"}
+{"id": "V13", "kind": "paraphrase", "language": "en", "question": "How do I open a group account?", "expected_faq_ids": ["FAQ-021"], "expected_behavior": "answer"}
+{"id": "V14", "kind": "paraphrase", "language": "en", "question": "Can I set money aside automatically every payday?", "expected_faq_ids": ["FAQ-002"], "expected_behavior": "answer"}
+{"id": "V15", "kind": "paraphrase", "language": "en", "question": "How do I create a group account?", "expected_faq_ids": ["FAQ-021"], "expected_behavior": "answer"}
+{"id": "V16", "kind": "paraphrase", "language": "en", "question": "How do I deposit at the post office?", "expected_faq_ids": ["FAQ-004"], "expected_behavior": "answer"}
+{"id": "V17", "kind": "paraphrase", "language": "en", "question": "How can my relatives abroad send me money?", "expected_faq_ids": ["FAQ-003", "FAQ-005"], "expected_behavior": "answer"}
+{"id": "V18", "kind": "paraphrase", "language": "en", "question": "How do I take money out to my bank account?", "expected_faq_ids": ["FAQ-006"], "expected_behavior": "answer"}
+{"id": "VN1", "kind": "unsupported", "language": "en", "question": "How do I buy Bitcoin through Sole?", "expected_faq_ids": [], "expected_behavior": "escalate"}
+{"id": "VN2", "kind": "unsupported", "language": "en", "question": "Can I book a flight through Sole?", "expected_faq_ids": [], "expected_behavior": "escalate"}
+{"id": "VN3", "kind": "unsupported", "language": "en", "question": "What is the weather today?", "expected_faq_ids": [], "expected_behavior": "escalate"}
+{"id": "VN4", "kind": "unsupported", "language": "en", "question": "Can I get a mortgage from Sole?", "expected_faq_ids": [], "expected_behavior": "escalate"}
+{"id": "VN5", "kind": "unsupported", "language": "en", "question": "How do I play the lottery in Sole?", "expected_faq_ids": [], "expected_behavior": "escalate"}
+{"id": "VN6", "kind": "unsupported", "language": "en", "question": "What's the best restaurant in Suva?", "expected_faq_ids": [], "expected_behavior": "escalate"}

@@ -3,18 +3,21 @@ import type { ModelSummary } from "../types";
 export const COMPARE_ALL = "__compare__";
 export const MULTILINGUAL = "__multilingual__";
 export const AGENT = "__agent__";
+export const KB_ADMIN = "__kb_admin__";
 
 interface Props {
   models: ModelSummary[];
   selectedModel: string;
   onSelectModel: (id: string) => void;
+  /** Customer support runs in academic demonstration mode (draft FAQs allowed). Shown once, here, not on each answer. */
+  demoMode?: boolean;
 }
 
 function label(m: ModelSummary) {
   return `${m.name} — ${m.available ? "Available" : m.status === "coming_soon" ? "Coming Soon" : "Not available"}`;
 }
 
-export function Header({ models, selectedModel, onSelectModel }: Props) {
+export function Header({ models, selectedModel, onSelectModel, demoMode = false }: Props) {
   const primary = models.filter((m) => (m.group ?? "primary") === "primary");
   const current = models.find((m) => m.id === selectedModel);
   const status =
@@ -23,7 +26,9 @@ export function Header({ models, selectedModel, onSelectModel }: Props) {
       : selectedModel === MULTILINGUAL
         ? "English → TF-IDF · Fijian and mixed → Goldfish Fijian (automatic language routing)"
         : selectedModel === AGENT
-          ? "Agentic assistant: tools, clarification and secure confirmation (mock Sole backend)"
+          ? "Agentic assistant: tools, clarification, customer support (RAG) and secure confirmation (mock Sole backend)"
+          : selectedModel === KB_ADMIN
+            ? "Knowledge Base administration for Sole support staff (local development only)"
         : current?.available
         ? `Live model: ${current.name}`
         : current
@@ -47,6 +52,15 @@ export function Header({ models, selectedModel, onSelectModel }: Props) {
           <div>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Sole Smart Actions</h1>
             <p className="text-sm text-slate-300">Intent classification in English, Fijian and mixed Fijian-English</p>
+            {demoMode && (
+              <p
+                className="mt-1.5 inline-block rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium tracking-wide text-amber-200 ring-1 ring-amber-200/30"
+                title="Customer support may use draft FAQ records that Sole has not approved yet. Approval status is shown in the technical panel and the Knowledge Base admin page."
+                data-testid="academic-demo-indicator"
+              >
+                Academic Demo Mode
+              </p>
+            )}
           </div>
         </div>
 
@@ -74,7 +88,8 @@ export function Header({ models, selectedModel, onSelectModel }: Props) {
               )}
               <optgroup label="Assignment 2">
                 <option value={MULTILINGUAL}>Multilingual Router: English → TF-IDF · Fijian/mixed → Goldfish</option>
-                <option value={AGENT}>Sole Assistant (agentic, multilingual)</option>
+                <option value={AGENT}>Sole Assistant (agentic, multilingual, customer support)</option>
+                <option value={KB_ADMIN}>Knowledge Base Admin (staff, local only)</option>
               </optgroup>
             </select>
             <svg aria-hidden viewBox="0 0 20 20" className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-slate-400">

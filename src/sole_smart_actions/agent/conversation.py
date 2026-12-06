@@ -34,15 +34,33 @@ class ConversationState:
     biller_id: str | None = None
     awaiting: str | None = None
     draft: dict | None = None                       # {draft_id, type, version, status, recipient_name, amount, total}
+    support_context: dict | None = None             # last support topic (follow-ups, "can you do it for me?")
+    # Buckets: what is resolved so far for a payment that is not drafted yet, and the options offered to the customer.
+    pending_payment: dict | None = None             # {kind, contact_id | biller_id, amount, destination_bucket_id}
+    source_bucket: dict | None = None               # {bucket_id, name} chosen / named by the customer
+    destination_bucket: dict | None = None          # {bucket_id, name, owner}
+    bucket_candidates: list[dict] = field(default_factory=list)          # offered source / destination buckets
+    bucket_candidates_purpose: str | None = None
+    bucket_candidates_reason: str | None = None     # "eligible" (payment options) | "ambiguous" (several matches)
+    recipient_bucket_candidates: list[dict] = field(default_factory=list)
+    plan_id: str | None = None                      # last backend consolidation plan
     turns: int = 0
 
     def set_draft(self, d: dict) -> None:
         self.draft = {k: d[k] for k in ("draft_id", "type", "version", "status", "recipient_name", "amount", "fee",
                                         "total", "currency")}
+        for k in ("composite", "total_wallet_deduction"):
+            if d.get(k) not in (None, False):
+                self.draft[k] = d[k]
+        for k in ("source_bucket", "destination_bucket"):
+            if d.get(k):
+                self.draft[k] = d[k]["name"]
 
     def clear_task(self) -> None:
         self.intent = self.amount = self.biller_id = self.awaiting = None
         self.contact_candidates, self.selected_contact, self.draft = [], None, None
+        self.pending_payment = self.source_bucket = self.destination_bucket = self.plan_id = None
+        self.bucket_candidates, self.recipient_bucket_candidates, self.bucket_candidates_purpose = [], [], None
 
     def add_history(self, role: str, text: str) -> None:
         self.history.append(Message(role=role, content=text))
@@ -51,13 +69,24 @@ class ConversationState:
     def active(self) -> bool:
         """True while a task is in progress (pending question, candidates or a draft)."""
         return bool(self.awaiting or self.contact_candidates or (self.draft and self.draft.get("status") == "prepared")
-                    or self.amount or self.selected_contact)
+                    or self.amount or self.selected_contact or self.pending_payment or self.bucket_candidates
+                    or self.recipient_bucket_candidates)
 
     def context(self) -> dict:
         """The structured state shown to the agent each turn (no profile data, balances or other customers)."""
         out = {"intent": self.intent, "amount": self.amount, "awaiting": self.awaiting,
                "contact_candidates": [{"option": i + 1, **c} for i, c in enumerate(self.contact_candidates)] or None,
-               "selected_contact": self.selected_contact, "biller_id": self.biller_id, "draft": self.draft}
+               "selected_contact": self.selected_contact, "biller_id": self.biller_id, "draft": self.draft,
+               "support_topic": ({k: self.support_context.get(k) for k in ("topic", "topic_label", "category", "offer",
+                                                                           "entities")}
+                                 if self.support_context else None),
+               "pending_payment": self.pending_payment, "source_bucket": self.source_bucket,
+               "destination_bucket": self.destination_bucket, "plan_id": self.plan_id,
+               "bucket_candidates": [{"option": i + 1, **{k: v for k, v in b.items() if k != "display"}}
+                                     for i, b in enumerate(self.bucket_candidates)] or None,
+               "bucket_candidates_purpose": self.bucket_candidates_purpose if self.bucket_candidates else None,
+               "recipient_bucket_candidates": [{"option": i + 1, **{k: v for k, v in b.items() if k != "display"}}
+                                               for i, b in enumerate(self.recipient_bucket_candidates)] or None}
         return {k: v for k, v in out.items() if v}
 
 

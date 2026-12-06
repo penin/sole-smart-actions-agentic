@@ -50,6 +50,8 @@ class Trace:
     language_ms: float = 0.0
     input: dict = field(default_factory=lambda: {"method": "typed"})
     entities: dict | None = None
+    support: dict | None = None          # customer support (RAG): gate, retrieval, decision, grounding, escalation
+    buckets: dict | None = None          # bucket references, resolution, eligibility, consolidation, drafts
     localization: dict = field(default_factory=lambda: {
         "response_language": None, "template_key": None, "deterministic_template": False, "template_review": None,
         "llm_generated_text": False, "reply_language_detected": None, "normalization_used": False})
@@ -95,6 +97,7 @@ class Trace:
                 "llm_invoked": bool(self.llm_calls), "llm_calls": self.llm_calls, "tool_calls": self.tool_calls,
                 "iterations": self.iterations, "final_response_type": self.final_response_type, "errors": self.errors,
                 "notes": self.notes, "disagreements": self.disagreements, "response_handling": rh,
+                "support": self.support, "buckets": self.buckets,
                 "totals": {"llm_calls": len(self.llm_calls), "tool_calls": len(self.tool_calls), "usage": usage,
                            "estimated_cost": cost,
                            "latency_ms": {"language_detection": round(self.language_ms, 3),

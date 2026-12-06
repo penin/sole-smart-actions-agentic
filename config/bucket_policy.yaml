@@ -1,0 +1,61 @@
+# Deterministic bucket business rules for the MOCK Sole backend (synthetic data only).
+#
+# Every financial permission is decided here, in code, never by the language model. Rules marked UNCONFIRMED are
+# prototype assumptions that need confirmation from Sole (docs/buckets.md, "Business rules requiring confirmation");
+# where a permission is unconfirmed the default is the conservative one (deny). No unconfirmed rule opens an
+# unrestricted path for money.
+version: 1
+
+# category_id -> policy class. Every other known category is "ordinary" (its name describes a purpose; it does not
+# restrict where the money can be spent: prototype assumption, documented). Unknown categories cannot fund anything.
+policy_classes:
+  savings: savings
+  investments: investment
+default_policy_class: ordinary
+default_bucket_category: disposable          # every customer has one; the default P2P destination
+
+savings:
+  lock_until_goal: true
+  # UNCONFIRMED (Q1): does an unlocked Savings bucket lock again when its balance falls below the goal it reached?
+  #   true  = locked whenever balance < goal (conservative default)
+  #   false = stays unlocked once the goal has been reached
+  relock_when_below_goal: true
+  # UNCONFIRMED (Q2): a Savings bucket without a goal amount is treated as locked.
+  locked_without_goal: true
+
+investment:
+  # Investment buckets can only pay these registered biller identifiers (Fijian Holdings Unit Trust today).
+  authorized_billers: [FHUT]
+
+# What each class may do with its funds. Keys: transfer (P2P), bill_payment (ordinary biller),
+# investment_bill_payment (an authorized investment biller), internal_out (move to another own bucket).
+outgoing:
+  ordinary:          {transfer: true,  bill_payment: true,  investment_bill_payment: false, internal_out: true}   # investment_bill_payment: UNCONFIRMED (Q6)
+  savings_unlocked:  {transfer: true,  bill_payment: true,  investment_bill_payment: false, internal_out: true}   # UNCONFIRMED (Q2)
+  savings_locked:    {transfer: false, bill_payment: false, investment_bill_payment: false, internal_out: false}
+  investment:        {transfer: false, bill_payment: false, investment_bill_payment: true,  internal_out: false}
+
+# What each class may receive. p2p = incoming transfer from another Sole customer; internal = from an own bucket.
+incoming:
+  ordinary:   {p2p: true,  internal: true}
+  savings:    {p2p: true,  internal: true}
+  investment: {p2p: false, internal: false}    # UNCONFIRMED (Q3, Q4): conservative default
+
+fees:
+  internal_transfer: "0.00"                    # UNCONFIRMED (Q7): permitted internal bucket transfers are fee-free
+  external_fee_source: source_bucket           # UNCONFIRMED (Q8): the external fee is deducted from the paying bucket
+bucket_limits: {}                              # UNCONFIRMED (Q9): no bucket-specific limits beyond the wallet limits
+
+recipient_visibility:
+  # UNCONFIRMED (Q5): senders see only buckets the recipient marked visible; never balances, goals or history.
+  show_category: true
+  default_destination: disposable
+
+consolidation:
+  enabled: true
+  max_internal_movements: 4                    # a plan needing more movements is not offered
+  # Comparison used for a fee-savings claim: the same payment made as separate payments, one per contributing bucket,
+  # each with its own fee. A saving is shown only when that comparison is itself feasible.
+  savings_comparison: separate_payments
+
+taxonomy_cache_seconds: 3600                   # static presentation metadata only (version-checked)

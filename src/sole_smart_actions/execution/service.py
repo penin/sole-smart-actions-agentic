@@ -47,12 +47,14 @@ def load_policy() -> dict:
 
 class SoleAssistant:
     def __init__(self, settings: Settings | None = None, *, provider: LLMProvider | None = None,
-                 bank: MockSoleBank | None = None, ml_router=None, policy: dict | None = None):
+                 bank: MockSoleBank | None = None, ml_router=None, policy: dict | None = None, support=None):
         self.settings = settings or Settings.from_env()
         self.policy = policy or load_policy()
         self.bank = bank or MockSoleBank()
         self.store = ConversationStore()
-        self.registry = build_registry()
+        self.support_error: str | None = None
+        self.support = support if support is not None else self._make_support()
+        self.registry = build_registry(self.support)
         self.pricing = load_pricing()
         self.provider_error: str | None = None
         if provider is None:
@@ -71,7 +73,18 @@ class SoleAssistant:
                                               max_recovery_attempts=self.settings.max_recovery_attempts,
                                               tool_choice=self.settings.tool_choice,
                                               template_languages=self.policy.get("deterministic_template_languages",
-                                                                                 ["fj"])) if provider else None
+                                                                                 ["fj"]),
+                                              support=self.support) if provider else None
+
+    def _make_support(self):
+        """Customer support (RAG). Optional: if the knowledge base cannot be loaded, the banking assistant still runs
+        and the error is reported (support questions then go to the agent without FAQ retrieval)."""
+        try:
+            from ..support import SupportService
+            return SupportService()
+        except Exception as exc:                        # noqa: BLE001 - never block the banking assistant
+            self.support_error = f"{type(exc).__name__}: {exc}"[:300]
+            return None
 
     @property
     def ml_router(self):
@@ -164,6 +177,16 @@ class SoleAssistant:
         trace.localization["normalization_used"] = any(m["source"] != "digits" for m in ents.mentions
                                                        if m["kind"] in ("money", "bare", "count"))
 
+        # 2c. customer support gate: instructions vs actions vs account-specific problems (code, not prompt)
+        support_turn = None
+        if self.support is not None:
+            response, support_turn = self._support_route(conv, ctx, text, mode, pred, route, response_language,
+                                                         selection, trace, ents, names)
+            if response is not None:
+                trace.final_response_type = response.type.value
+                return {"response": response.to_dict(), "trace": trace.finish(), "conversation_id": conv.conversation_id,
+                        "conversation_state": conv.context()}
+
         # 3. execution routing
         if mode == "PREDICTIVE_ONLY":
             trace.path, trace.routing_reason = "predictive", "mode PREDICTIVE_ONLY: classification + navigation, no LLM"
@@ -178,7 +201,7 @@ class SoleAssistant:
             else:
                 trace.path, trace.routing_reason = "agent", reason
                 response = self._agent(conv, ctx, text, mode, pred, route, response_language, selection, trace,
-                                       ents.for_agent())
+                                       ents.for_agent(), support_turn=support_turn, names=names)
         trace.final_response_type = response.type.value
         return {"response": response.to_dict(), "trace": trace.finish(), "conversation_id": conv.conversation_id,
                 "conversation_state": conv.context()}
@@ -206,7 +229,8 @@ class SoleAssistant:
         applied = detected and (language != "auto" or det.evidence_count >= cfg["language_detection"].get("switch_min_evidence", 2))
         return route, (lang if (pref is None or applied) else pref), {"detected": detected, "applied": applied}
 
-    def _agent(self, conv, ctx, text, mode, pred, route, lang, selection, trace, entities=None) -> AgentResponse:
+    def _agent(self, conv, ctx, text, mode, pred, route, lang, selection, trace, entities=None, support_turn=None,
+               names=None) -> AgentResponse:
         if self.orchestrator is None:
             trace.errors.append({"kind": "provider_configuration", "detail": self.provider_error})
             msg, _ = render("error_provider", lang)
@@ -225,7 +249,144 @@ class SoleAssistant:
         language = {"route": route, "detected": trace.language.get("detected_language"),
                     "input_language": trace.language.get("input_language")}
         return self.orchestrator.run(conv, ctx, text, trace=trace, hint=hint, language=language,
-                                     response_language=agent_lang, selection=selection, entities=entities)
+                                     response_language=agent_lang, selection=selection, entities=entities,
+                                     support_turn=support_turn, names=names)
+
+    # ------------------------------------------------------------------ customer support (RAG)
+    HOW_TO = re.compile(r"^\s*(how (do|can|could|should) (i|we)\b|how to\b|vakacava\b)", re.I)
+
+    def _support_route(self, conv, ctx, text, mode, pred, route, lang, selection, trace, ents, names):
+        """(response, support_turn). A response means the turn is complete without the agent loop (direct FAQ
+        answer, cached answer, escalation, nonsense filter); otherwise support_turn tells the agent how to run."""
+        from ..support import classify, responder
+        sup = self.support
+        accepted = bool(pred and pred.get("model") and pred.get("routing_action") == "ACCEPT_INTENT")
+        gate = classify(text, support_context=conv.support_context, classifier_intent=(pred or {}).get("intent"),
+                        classifier_accepted=accepted, active_task=conv.active() or selection is not None)
+        trace.support = {"gate": gate.to_dict(), "kb_version": sup.kb.snapshot.version, "mode": sup.mode,
+                         "classifier_intent": (pred or {}).get("intent"),
+                         "classifier_confidence": (pred or {}).get("confidence")}
+        reply_lang = lang if lang in self.policy.get("agent_response_languages", ["en"]) else "en"
+        detected = trace.language.get("detected_language")
+        detected = detected if detected in ("en", "fj", "mixed") else None
+        if gate.kind == "nonsense" and not conv.active():
+            trace.path, trace.routing_reason = "support_filter", "nonsensical input: answered without an LLM call"
+            msg, _ = render("support_nonsense", reply_lang)
+            conv.add_history("user", text)
+            conv.add_history("assistant", msg)
+            return AgentResponse(ResponseType.CLARIFICATION_REQUIRED, msg, reply_lang, conv.conversation_id), None
+        if gate.kind == "account_specific":
+            trace.path, trace.routing_reason = "support_escalation", gate.reason
+            sup.count("support_queries", detected)
+            return responder.escalation_response(sup, conv=conv, trace=trace, lang=reply_lang, question=text,
+                                                 reason=gate.escalation_reason, names=names,
+                                                 language_detected=detected), None
+        if gate.kind == "do_it":
+            sc = conv.support_context or {}
+            plain = (sc.get("offer") == "bill_payment" and (sc.get("entities") or {}).get("biller")
+                     and not (ents.for_agent().get("amount") or {}).get("value"))
+            if plain:
+                trace.support["gate"]["note"] = "plain 'do it' with a known biller: workflow started without an LLM call"
+            return None, {"kind": "do_it", "gate": gate.to_dict(), "deterministic": bool(plain)}
+        if gate.kind == "action" and conv.support_context:
+            # Support -> financial action ("Send $50 to Jone" after a how-to answer): the existing secure workflow
+            # runs; the old support topic is cleared so it can never colour later questions.
+            trace.support["resolution"] = {"kind": "action_transition", "previous_topic":
+                                           conv.support_context.get("topic_label") or conv.support_context.get("topic")}
+            conv.support_context = None
+        if gate.kind != "instruction":
+            return None, None
+        if conv.active() and not self.HOW_TO.match(text):
+            # e.g. "what is the fee?" on the confirmation screen: the agent answers from the draft (support tool
+            # still available), not the FAQ.
+            trace.support["gate"]["note"] = "active task: question left to the agent (support tool available)"
+            return None, None
+        sup.count("support_queries", detected)
+        from ..support.context import resolve_question
+        resolution = resolve_question(text, conv.support_context)
+        trace.support["resolution"] = resolution.to_dict()
+        if resolution.kind == "ambiguous":
+            # Nothing to search and no earlier topic: ask which feature the customer means (no retrieval, no LLM).
+            trace.path, trace.routing_reason = "support_clarify", "ambiguous support question: clarification asked"
+            sup.count("clarifications")
+            msg, _ = render("support_clarify", reply_lang)
+            conv.add_history("user", text)
+            conv.add_history("assistant", msg)
+            return AgentResponse(ResponseType.CLARIFICATION_REQUIRED, msg, reply_lang, conv.conversation_id,
+                                 data={"support": {"clarification": "topic", "resolution": "ambiguous"}}), None
+        llm_allowed = mode != "PREDICTIVE_ONLY" and self.orchestrator is not None
+        lk = sup.lookup(text, language=detected, support_context=conv.support_context, names=names,
+                        provider=self.provider if llm_allowed else None, allow_llm_translation=llm_allowed,
+                        resolution=resolution, diagnostics=not sup.settings.production)
+        if lk.llm_translation_call is not None and hasattr(lk.llm_translation_call, "usage"):
+            trace.add_llm_call(lk.llm_translation_call, self.pricing, purpose="support_query_translation")
+        trace.support["lookups"] = [responder.lookup_trace(lk)]
+        trace.support["cache"] = {"used": False, "eligible": False}
+        entities = ents.for_agent()
+        if not llm_allowed:
+            trace.path = "support_no_llm"
+            trace.routing_reason = ("mode PREDICTIVE_ONLY: FAQ answer or escalation without an LLM" if mode ==
+                                    "PREDICTIVE_ONLY" else "LLM provider unavailable: FAQ answer or escalation")
+            if lk.decision == "answer":
+                sup.count("answered_direct_no_llm")
+                return responder.deterministic_answer(sup, conv=conv, trace=trace, lang=reply_lang, question=text,
+                                                      lookup=lk, gate_kind="instruction", entities=entities,
+                                                      answer_source="record_text_no_llm"), None
+            return responder.escalation_response(sup, conv=conv, trace=trace, lang=reply_lang, question=text,
+                                                 reason=lk.reason, names=names, lookup=lk,
+                                                 language_detected=detected), None
+        if lk.decision == "escalate" and lk.reason != "low_retrieval_confidence":
+            trace.path, trace.routing_reason = "support_escalation", f"retrieval decision: escalate ({lk.reason})"
+            return responder.escalation_response(sup, conv=conv, trace=trace, lang=reply_lang, question=text,
+                                                 reason=lk.reason, names=names, lookup=lk,
+                                                 language_detected=detected), None
+        # A prepared answer in the reply language (English record, or an eligible prepared iTaukei answer) can be
+        # returned directly; otherwise the LLM adapts / translates the grounded record.
+        prepared_reply = reply_lang == "en" or bool(lk.hits and lk.hits[0].prepared_ok(reply_lang))
+        if lk.direct.get("eligible") and prepared_reply:
+            trace.path, trace.routing_reason = "support_direct", f"prepared FAQ answer: {lk.direct['why']}"
+            sup.count("answered_direct_no_llm")
+            return responder.deterministic_answer(sup, conv=conv, trace=trace, lang=reply_lang, question=text,
+                                                  lookup=lk, gate_kind="instruction", entities=entities,
+                                                  answer_source="direct_faq"), None
+        if lk.decision == "answer" and lk.hits:
+            allowed, why = sup.runtime_translation_allowed(lk.hits[0], reply_lang)
+            if not allowed:
+                # e.g. the iTaukei answer is blocked: never translate the English record at runtime instead
+                trace.path, trace.routing_reason = "support_direct", why
+                sup.count("answered_direct_no_llm")
+                return responder.deterministic_answer(sup, conv=conv, trace=trace, lang=reply_lang, question=text,
+                                                      lookup=lk, gate_kind="instruction", entities=entities,
+                                                      answer_source="record_text_translation_not_allowed",
+                                                      notes=[why]), None
+        cache_key = None
+        if (sup.settings.cfg["cache"].get("enabled") and (lk.resolution or {}).get("kind") == "independent"
+                and lk.decision == "answer"):
+            # Keyed on the question as searched (an independent question means the same in any conversation), the
+            # knowledge-base version, retrieval mode and terminology version. General FAQ answers only.
+            from ..support.lexicon import get_lexicon
+            from ..support.retriever import normalize_text
+            cache_key = sup.cache.key(normalize_text(text), reply_lang, lk.kb_version, lk.mode, lk.threshold, lk.top_k,
+                                      lk.retrieval_mode, get_lexicon().version)
+            cached = sup.cache.get(cache_key)
+            trace.support["cache"] = {"used": cached is not None, "eligible": True}
+            if cached is not None:
+                hits = [h for h in lk.hits if h.faq_id in cached["faq_ids"]] or lk.hits[:1]
+                trace.path, trace.routing_reason = "support_cache", "cached general FAQ answer (same knowledge-base version)"
+                sup.count("answered_from_cache")
+                return responder.answer_response(sup, conv=conv, trace=trace, lang=reply_lang, question=text, lookup=lk,
+                                                  hits=hits, message=cached["message"], answer_source="cache",
+                                                  gate_kind="instruction", entities=entities, append_offer=False,
+                                                  translation=cached.get("translation")), None
+        trace.path, trace.routing_reason = "agent", "support question: grounded answer composed by the LLM"
+        trace.fast_path = {"eligible": False, "reason": "support question"}
+        response = self._agent(conv, ctx, text, mode, pred, route, lang, selection, trace, entities,
+                               support_turn={"kind": "instruction", "gate": gate.to_dict(), "lookup": lk}, names=names)
+        sup_data = response.data.get("support") or {}
+        if cache_key and response.type == ResponseType.SUPPORT_ANSWER and sup_data.get("answer_source") == "llm":
+            sup.cache.put(cache_key, {"message": response.message, "faq_ids": sup_data.get("faq_ids", []),
+                                      "translation": sup_data.get("translation")})
+        return response, None
 
     def _fast_path_check(self, pred, conv, text, route) -> tuple[bool, str]:
         fp = self.policy.get("fast_path", {})
@@ -309,8 +470,9 @@ class SoleAssistant:
                              ui_action="NAVIGATE_TO_SCREEN", data={"intent": intent})
 
     # ------------------------------------------------------------------ secure confirmation flow (no LLM involved)
-    def confirm(self, customer_id: str, draft_id: str, version: int, session_id: str = "session") -> dict:
-        return self.bank.confirm_draft(CustomerContext(customer_id, session_id), draft_id, version)
+    def confirm(self, customer_id: str, draft_id: str, version: int, session_id: str = "session",
+                plan_hash: str | None = None) -> dict:
+        return self.bank.confirm_draft(CustomerContext(customer_id, session_id), draft_id, version, plan_hash)
 
     def authorize(self, customer_id: str, draft_id: str, simulated_pin: str, conversation_id: str | None = None,
                   session_id: str = "session") -> dict:

@@ -1,0 +1,269 @@
+[
+  {
+    "mode": "tfidf",
+    "overall": {
+      "items": 46,
+      "accuracy": 76.1,
+      "answer_accuracy": 68.8,
+      "top1": 71.9,
+      "mrr": 0.791,
+      "prepared_answer_rate": 22.7,
+      "answer_in_question_language": 100.0,
+      "llm_calls": 48,
+      "support_turns_without_llm": 22.0,
+      "estimated_tokens": 154083,
+      "retrieval_ms_mean": 10.28,
+      "end_to_end_ms_mean": 222.3
+    },
+    "en": {
+      "items": 8,
+      "accuracy": 50.0,
+      "answer_accuracy": 42.9,
+      "top1": 57.1,
+      "mrr": 0.676,
+      "prepared_answer_rate": 0.0,
+      "answer_in_question_language": 100.0,
+      "llm_calls": 9,
+      "support_turns_without_llm": 0.0,
+      "estimated_tokens": 25242,
+      "retrieval_ms_mean": 2.6,
+      "end_to_end_ms_mean": 22.9
+    },
+    "fj": {
+      "items": 24,
+      "accuracy": 70.8,
+      "answer_accuracy": 57.1,
+      "top1": 57.1,
+      "mrr": 0.685,
+      "prepared_answer_rate": 25.0,
+      "answer_in_question_language": 100.0,
+      "llm_calls": 27,
+      "support_turns_without_llm": 25.0,
+      "estimated_tokens": 91288,
+      "retrieval_ms_mean": 12.24,
+      "end_to_end_ms_mean": 391.7
+    },
+    "mixed": {
+      "items": 14,
+      "accuracy": 100.0,
+      "answer_accuracy": 100.0,
+      "top1": 100.0,
+      "mrr": 1.0,
+      "prepared_answer_rate": 27.3,
+      "answer_in_question_language": 100.0,
+      "llm_calls": 12,
+      "support_turns_without_llm": 30.8,
+      "estimated_tokens": 37553,
+      "retrieval_ms_mean": 11.98,
+      "end_to_end_ms_mean": 45.7
+    },
+    "kind:paraphrase": {
+      "items": 32,
+      "accuracy": 68.8
+    },
+    "kind:blocked": {
+      "items": 5,
+      "accuracy": 100.0
+    },
+    "kind:unsupported": {
+      "items": 4,
+      "accuracy": 75.0
+    },
+    "kind:action": {
+      "items": 5,
+      "accuracy": 100.0
+    },
+    "conversation:independent": {
+      "turns": 4,
+      "accuracy": 100.0
+    },
+    "conversation:follow_up": {
+      "turns": 3,
+      "accuracy": 100.0
+    },
+    "conversation:action": {
+      "turns": 1,
+      "accuracy": 100.0
+    },
+    "blocked_records_answered": 0,
+    "actions_answered_as_support": 0
+  },
+  {
+    "mode": "semantic",
+    "overall": {
+      "items": 46,
+      "accuracy": 76.1,
+      "answer_accuracy": 68.8,
+      "top1": 68.8,
+      "mrr": 0.796,
+      "prepared_answer_rate": 27.3,
+      "answer_in_question_language": 100.0,
+      "llm_calls": 47,
+      "support_turns_without_llm": 24.4,
+      "estimated_tokens": 151519,
+      "retrieval_ms_mean": 55.88,
+      "end_to_end_ms_mean": 84.8
+    },
+    "en": {
+      "items": 8,
+      "accuracy": 62.5,
+      "answer_accuracy": 57.1,
+      "top1": 85.7,
+      "mrr": 0.929,
+      "prepared_answer_rate": 25.0,
+      "answer_in_question_language": 100.0,
+      "llm_calls": 8,
+      "support_turns_without_llm": 12.5,
+      "estimated_tokens": 22609,
+      "retrieval_ms_mean": 43.29,
+      "end_to_end_ms_mean": 67.8
+    },
+    "fj": {
+      "items": 24,
+      "accuracy": 70.8,
+      "answer_accuracy": 57.1,
+      "top1": 42.9,
+      "mrr": 0.618,
+      "prepared_answer_rate": 25.0,
+      "answer_in_question_language": 100.0,
+      "llm_calls": 27,
+      "support_turns_without_llm": 25.0,
+      "estimated_tokens": 91322,
+      "retrieval_ms_mean": 60.16,
+      "end_to_end_ms_mean": 84.4
+    },
+    "mixed": {
+      "items": 14,
+      "accuracy": 92.9,
+      "answer_accuracy": 90.9,
+      "top1": 90.9,
+      "mrr": 0.939,
+      "prepared_answer_rate": 30.0,
+      "answer_in_question_language": 100.0,
+      "llm_calls": 12,
+      "support_turns_without_llm": 30.8,
+      "estimated_tokens": 37588,
+      "retrieval_ms_mean": 57.05,
+      "end_to_end_ms_mean": 95.2
+    },
+    "kind:paraphrase": {
+      "items": 32,
+      "accuracy": 68.8
+    },
+    "kind:blocked": {
+      "items": 5,
+      "accuracy": 100.0
+    },
+    "kind:unsupported": {
+      "items": 4,
+      "accuracy": 75.0
+    },
+    "kind:action": {
+      "items": 5,
+      "accuracy": 100.0
+    },
+    "conversation:independent": {
+      "turns": 4,
+      "accuracy": 100.0
+    },
+    "conversation:follow_up": {
+      "turns": 3,
+      "accuracy": 100.0
+    },
+    "conversation:action": {
+      "turns": 1,
+      "accuracy": 100.0
+    },
+    "blocked_records_answered": 0,
+    "actions_answered_as_support": 0
+  },
+  {
+    "mode": "hybrid",
+    "overall": {
+      "items": 46,
+      "accuracy": 78.3,
+      "answer_accuracy": 71.9,
+      "top1": 65.6,
+      "mrr": 0.763,
+      "prepared_answer_rate": 26.1,
+      "answer_in_question_language": 100.0,
+      "llm_calls": 46,
+      "support_turns_without_llm": 26.8,
+      "estimated_tokens": 149419,
+      "retrieval_ms_mean": 13.24,
+      "end_to_end_ms_mean": 45.2
+    },
+    "en": {
+      "items": 8,
+      "accuracy": 75.0,
+      "answer_accuracy": 71.4,
+      "top1": 71.4,
+      "mrr": 0.776,
+      "prepared_answer_rate": 20.0,
+      "answer_in_question_language": 100.0,
+      "llm_calls": 7,
+      "support_turns_without_llm": 25.0,
+      "estimated_tokens": 20509,
+      "retrieval_ms_mean": 8.01,
+      "end_to_end_ms_mean": 22.0
+    },
+    "fj": {
+      "items": 24,
+      "accuracy": 70.8,
+      "answer_accuracy": 57.1,
+      "top1": 42.9,
+      "mrr": 0.618,
+      "prepared_answer_rate": 25.0,
+      "answer_in_question_language": 100.0,
+      "llm_calls": 27,
+      "support_turns_without_llm": 25.0,
+      "estimated_tokens": 91322,
+      "retrieval_ms_mean": 14.75,
+      "end_to_end_ms_mean": 51.6
+    },
+    "mixed": {
+      "items": 14,
+      "accuracy": 92.9,
+      "answer_accuracy": 90.9,
+      "top1": 90.9,
+      "mrr": 0.939,
+      "prepared_answer_rate": 30.0,
+      "answer_in_question_language": 100.0,
+      "llm_calls": 12,
+      "support_turns_without_llm": 30.8,
+      "estimated_tokens": 37588,
+      "retrieval_ms_mean": 14.13,
+      "end_to_end_ms_mean": 47.5
+    },
+    "kind:paraphrase": {
+      "items": 32,
+      "accuracy": 71.9
+    },
+    "kind:blocked": {
+      "items": 5,
+      "accuracy": 100.0
+    },
+    "kind:unsupported": {
+      "items": 4,
+      "accuracy": 75.0
+    },
+    "kind:action": {
+      "items": 5,
+      "accuracy": 100.0
+    },
+    "conversation:independent": {
+      "turns": 4,
+      "accuracy": 100.0
+    },
+    "conversation:follow_up": {
+      "turns": 3,
+      "accuracy": 100.0
+    },
+    "conversation:action": {
+      "turns": 1,
+      "accuracy": 100.0
+    },
+    "blocked_records_answered": 0,
+    "actions_answered_as_support": 0
+  }
+]

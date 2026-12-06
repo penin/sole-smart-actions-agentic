@@ -14,7 +14,10 @@
 #   classifier_model: tfidf | goldfish_fijian
 #   balance_after: "1230.50"            (backend available balance after the turn)
 
-defaults: {review: pending}
+# Buckets (2026-12-06): every payment now needs a source bucket chosen by the customer. When a turn expects a
+# confirmation screen and the assistant first shows the bucket picker, the customer picks `select_source_bucket`
+# (recorded as an extra customer step on that turn; deterministic, no LLM call).
+defaults: {review: pending, select_source_bucket: Disposable}
 
 cases:
   # ---------------------------------------------------------------- 1. balance

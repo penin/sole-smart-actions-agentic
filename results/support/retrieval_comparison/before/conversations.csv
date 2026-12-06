@@ -1,0 +1,35 @@
+mode,conversation,turn,turn_type,question,expected,response_type,answered_faq,resolution,resolved_query,retrieval_query,correct,drafts_created
+tfidf,C01,1,first,How do I create a GroupWealth account?,FAQ-021,SUPPORT_ANSWER,FAQ-021,,,How do I create a GroupWealth account?,True,
+tfidf,C01,2,follow_up,What documents do we need?,FAQ-020,SUPPORT_ANSWER,FAQ-021,,,What documents do we need? groups create GroupWealth account,False,
+tfidf,C01,3,independent,How do I reset my password?,FAQ-010,SUPPORT_ANSWER,FAQ-010,,,How do I reset my password?,True,0
+tfidf,C02,1,first,How do I pay my EFL bill?,FAQ-016,SUPPORT_ANSWER,FAQ-016,,,How do I pay my EFL bill?,True,
+tfidf,C02,2,independent,How do I withdraw money to my bank?,FAQ-006,SUPPORT_ANSWER,FAQ-006,,,How do I withdraw money to my bank?,True,
+tfidf,C02,3,independent,Where else can I get cash?,FAQ-014,SUPPORT_ANSWER,FAQ-006,,,Where else can I get cash? withdrawals withdraw bank,False,0
+tfidf,C03,1,first,How do I create a bucket?,FAQ-001,SUPPORT_ANSWER,FAQ-001,,,How do I create a bucket?,True,
+tfidf,C03,2,follow_up,Can I delete it later?,FAQ-012,SUPPORT_ANSWER,FAQ-012,,,Can I delete it later?,True,
+tfidf,C03,3,independent,How do I contact Sole?,FAQ-041,SUPPORT_ANSWER,FAQ-041,,,How do I contact Sole?,True,0
+tfidf,C04,1,first,What is GroupWealth?,FAQ-019,SUPPORT_ANSWER,FAQ-019,,,What is GroupWealth?,True,
+tfidf,C04,2,follow_up,How do we create one?,FAQ-021,SUPPORT_ANSWER,FAQ-019,,,How do we create one? groups What GroupWealth,False,
+tfidf,C04,3,follow_up,Who approves payments?,FAQ-023,SUPPORT_ANSWER,FAQ-019,,,Who approves payments? groups What GroupWealth,False,0
+tfidf,C05,1,first,How do I add a contact?,FAQ-007,SUPPORT_ANSWER,FAQ-007,,,How do I add a contact?,True,
+tfidf,C05,2,independent,How do I deposit money from overseas?,FAQ-003|FAQ-005,SUPPORT_ANSWER,FAQ-003,,,How do I deposit money from overseas?,True,0
+tfidf,C06,1,first,How do I register for Sole?,FAQ-031,SUPPORT_ANSWER,FAQ-031,,,How do I register for Sole?,True,
+tfidf,C06,2,independent,Why do you need my ID?,FAQ-033,SUPPORT_ANSWER,FAQ-033,,,Why do you need my ID?,True,
+tfidf,C06,3,independent,When can I start depositing?,FAQ-034,SUPPORT_ANSWER,FAQ-034,,,When can I start depositing?,True,0
+tfidf,C07,1,first,How do I send money to another Sole member?,FAQ-009,SUPPORT_ANSWER,FAQ-009,,,How do I send money to another Sole member?,True,
+tfidf,C07,2,independent,How do I move money between my own buckets?,FAQ-008,SUPPORT_ANSWER,FAQ-008,,,How do I move money between my own buckets?,True,0
+tfidf,C08,1,first,How does Stack work?,FAQ-002,SUPPORT_ANSWER,FAQ-002,,,How does Stack work?,True,
+tfidf,C08,2,follow_up,How do I set it up?,FAQ-002|FAQ-001,SUPPORT_ANSWER,FAQ-002,,,How do I set it up? buckets does Stack work,True,0
+tfidf,C09,1,first,How do I pay a merchant with QR?,FAQ-018,SUPPORT_ANSWER,FAQ-018,,,How do I pay a merchant with QR?,True,
+tfidf,C09,2,independent,Can my family overseas pay for my groceries?,FAQ-017,SUPPORT_ANSWER,FAQ-017,,,Can my family overseas pay for my groceries?,True,0
+tfidf,C10,1,first,How do I create a GroupWealth account?,FAQ-021,SUPPORT_ANSWER,FAQ-021,,,How do I create a GroupWealth account?,True,
+tfidf,C10,2,independent,How do I download a statement?,FAQ-013,SUPPORT_ANSWER,FAQ-013,,,How do I download a statement?,True,0
+tfidf,C11,1,first,How do I withdraw to a bank?,FAQ-006,SUPPORT_ANSWER,FAQ-006,,,How do I withdraw to a bank?,True,
+tfidf,C11,2,follow_up,And from locked buckets?,FAQ-042,SUPPORT_ANSWER,FAQ-042,,,And from locked buckets? withdrawals withdraw bank,True,0
+tfidf,C12,1,first,How do I add a biller?,FAQ-015,SUPPORT_ANSWER,FAQ-015,,,How do I add a biller?,True,
+tfidf,C12,2,action,Send $20 to Jone,,CONTACT_SELECTION_REQUIRED,,,,,True,0
+tfidf,C13,1,first,What documents do I need for GroupWealth?,FAQ-020,SUPPORT_ANSWER,FAQ-020,,,What documents do I need for GroupWealth?,True,
+tfidf,C13,2,independent,How do I install the app?,FAQ-030,SUPPORT_ANSWER,FAQ-030,,,How do I install the app?,True,0
+tfidf,C14,1,first,How do I approve a group payment?,FAQ-023,SUPPORT_ANSWER,FAQ-023,,,How do I approve a group payment?,True,
+tfidf,C14,2,independent,How do I pay at a shop with QR?,FAQ-018,SUPPORT_ANSWER,FAQ-018,,,How do I pay at a shop with QR? merchant,True,
+tfidf,C14,3,independent,How do I add money to Sole?,FAQ-004,SUPPORT_ANSWER,FAQ-018,,,How do I add money to Sole? merchants merchant using,False,0

@@ -54,9 +54,9 @@ def test_contact_search_is_customer_scoped_and_never_picks_for_you(bank):
 
 def test_cross_customer_ids_look_missing(bank):
     with pytest.raises(SoleError) as e:
-        bank.prepare_transfer(B, "c", "CON-103", "10")      # Mere belongs to CUST-001
+        bank.prepare_transfer(B, "c", "CON-103", "10", "BKT-201")      # Mere belongs to CUST-001
     assert e.value.code == "CONTACT_NOT_FOUND"
-    d = bank.prepare_transfer(A, "c", "CON-103", "10")
+    d = bank.prepare_transfer(A, "c", "CON-103", "10", "BKT-101")
     for call in (lambda: bank.get_draft(B, d["draft_id"]), lambda: bank.cancel_draft(B, d["draft_id"]),
                  lambda: bank.confirm_draft(B, d["draft_id"], 1)):
         with pytest.raises(SoleError) as e:
@@ -67,7 +67,7 @@ def test_cross_customer_ids_look_missing(bank):
 
 
 def test_billers_bills_and_registration(bank):
-    assert [b["biller_id"] for b in bank.registered_billers(A)] == ["EFL", "WAF", "VODAFONE"]
+    assert [b["biller_id"] for b in bank.registered_billers(A)] == ["EFL", "WAF", "VODAFONE", "FHUT"]
     assert [b["biller_id"] for b in bank.registered_billers(A, "electricity")] == ["EFL"]
     bill = bank.outstanding_bill(A, "efl")
     assert (bill["amount"], bill["due_date"], bill["bill_id"]) == ("86.40", "2026-11-28", "BILL-EFL-2611")
@@ -105,13 +105,13 @@ def test_insufficient_funds_and_limits_give_no_draft(bank):
             bank.prepare_transfer(A, "c", "CON-103", amount)
         assert e.value.code == code
     with pytest.raises(SoleError) as e:
-        bank.prepare_transfer(B, "c", "CON-202", "400")              # within limit, above balance
-    assert e.value.code == "INSUFFICIENT_FUNDS"
+        bank.prepare_transfer(B, "c", "CON-202", "400", "BKT-201")              # within limit, above balance
+    assert e.value.code == "INSUFFICIENT_ELIGIBLE_FUNDS"         # not even by combining eligible buckets
     assert bank.drafts == {}
 
 
 def test_full_flow_confirm_pin_execute_once(bank):
-    d = bank.prepare_transfer(A, "conv", "CON-103", "50")
+    d = bank.prepare_transfer(A, "conv", "CON-103", "50", "BKT-101")
     assert (d["amount"], d["fee"], d["total"], d["recipient_name"]) == ("50.00", "0.25", "50.25", "Mere Tawake")
     with pytest.raises(SoleError) as e:
         bank.authorize_and_execute(A, d["draft_id"], "2468")         # not confirmed yet
@@ -128,7 +128,7 @@ def test_full_flow_confirm_pin_execute_once(bank):
 
 
 def test_concurrent_authorisation_debits_once(bank):
-    d = bank.prepare_transfer(A, "conv", "CON-103", "50")
+    d = bank.prepare_transfer(A, "conv", "CON-103", "50", "BKT-101")
     bank.confirm_draft(A, d["draft_id"], 1)
     results = []
     threads = [threading.Thread(target=lambda: results.append(bank.authorize_and_execute(A, d["draft_id"], "2468")))
@@ -140,25 +140,25 @@ def test_concurrent_authorisation_debits_once(bank):
 
 
 def test_new_draft_supersedes_old_one_in_the_same_conversation(bank):
-    first = bank.prepare_transfer(A, "conv", "CON-103", "50")
+    first = bank.prepare_transfer(A, "conv", "CON-103", "50", "BKT-101")
     bank.confirm_draft(A, first["draft_id"], 1)
-    second = bank.prepare_transfer(A, "conv", "CON-103", "75")
+    second = bank.prepare_transfer(A, "conv", "CON-103", "75", "BKT-101")
     assert bank.get_draft(A, first["draft_id"])["status"] == "superseded"
     with pytest.raises(SoleError):
         bank.authorize_and_execute(A, first["draft_id"], "2468")
     assert second["total"] == "75.25" and bank.executions == []
-    other = bank.prepare_transfer(A, "other-conv", "CON-104", "5")
+    other = bank.prepare_transfer(A, "other-conv", "CON-104", "5", "BKT-101")
     assert bank.get_draft(A, second["draft_id"])["status"] == "prepared" and other["status"] == "prepared"
 
 
 def test_expired_and_cancelled_drafts_cannot_execute(bank, clock):
-    d = bank.prepare_transfer(A, "c", "CON-103", "50")
+    d = bank.prepare_transfer(A, "c", "CON-103", "50", "BKT-101")
     bank.confirm_draft(A, d["draft_id"], 1)
     clock.t += 601
     assert bank.get_draft(A, d["draft_id"])["status"] == "expired"
     with pytest.raises(SoleError):
         bank.authorize_and_execute(A, d["draft_id"], "2468")
-    e = bank.prepare_transfer(A, "c2", "CON-103", "20")
+    e = bank.prepare_transfer(A, "c2", "CON-103", "20", "BKT-101")
     assert bank.cancel_draft(A, e["draft_id"])["status"] == "cancelled"
     with pytest.raises(SoleError):
         bank.confirm_draft(A, e["draft_id"], 1)
@@ -166,14 +166,14 @@ def test_expired_and_cancelled_drafts_cannot_execute(bank, clock):
 
 
 def test_confirmation_is_bound_to_the_draft_version(bank):
-    d = bank.prepare_transfer(A, "c", "CON-103", "50")
+    d = bank.prepare_transfer(A, "c", "CON-103", "50", "BKT-101")
     with pytest.raises(SoleError) as e:
         bank.confirm_draft(A, d["draft_id"], 2)
     assert e.value.code == "DRAFT_CHANGED"
 
 
 def test_bill_payment_uses_the_outstanding_amount_and_marks_it_paid(bank):
-    d = bank.prepare_bill_payment(A, "c", "EFL")
+    d = bank.prepare_bill_payment(A, "c", "EFL", None, "BKT-101")
     assert (d["amount"], d["fee"], d["recipient_name"], d["bill_id"]) == ("86.40", "0.00", "Energy Fiji Limited (EFL)", "BILL-EFL-2611")
     bank.confirm_draft(A, d["draft_id"], 1)
     bank.authorize_and_execute(A, d["draft_id"], "2468")
@@ -184,7 +184,7 @@ def test_bill_payment_uses_the_outstanding_amount_and_marks_it_paid(bank):
 
 
 def test_reset_restores_known_state(bank):
-    d = bank.prepare_transfer(A, "c", "CON-103", "50")
+    d = bank.prepare_transfer(A, "c", "CON-103", "50", "BKT-101")
     bank.confirm_draft(A, d["draft_id"], 1)
     bank.authorize_and_execute(A, d["draft_id"], "2468")
     bank.reset()

@@ -1,0 +1,71 @@
+[
+  {
+    "mode": "tfidf",
+    "threshold": 0.22,
+    "warm_up_ms": 0.0,
+    "model_load_ms": null,
+    "index_build_ms": null,
+    "memory_rss_increase_mb": 0.0,
+    "embedding_index": null,
+    "retrieval_info": {
+      "mode": "tfidf"
+    },
+    "knowledge_base": "private",
+    "version": "r42-c1f9b924",
+    "records": 42,
+    "single_turn_items": 87,
+    "answerable": 71,
+    "unsupported": 14,
+    "top1_accuracy": 75.3,
+    "recall_at_3": 82.2,
+    "mrr": 0.807,
+    "answer_accuracy": 70.4,
+    "paraphrase_answer_accuracy": 57.4,
+    "paraphrase_top1": 63.8,
+    "unsupported_rejection_rate": 92.9,
+    "context_switching_accuracy": 84.6,
+    "follow_up_resolution_accuracy": 50.0,
+    "support_vs_action_accuracy": 100.0,
+    "conversation_turns": {
+      "independent": 13,
+      "follow_up": 6,
+      "action": 1
+    },
+    "retrieval_latency_ms": {
+      "mean": 1.74,
+      "p95": 3.05
+    },
+    "by_language": {
+      "en": {
+        "items": 75,
+        "decision_accuracy": 70.7,
+        "top1": 70.0
+      },
+      "fj": {
+        "items": 7,
+        "decision_accuracy": 100.0,
+        "top1": 100.0
+      },
+      "mixed": {
+        "items": 5,
+        "decision_accuracy": 100.0,
+        "top1": 100.0
+      }
+    },
+    "by_source": {
+      "retrieval_test": {
+        "items": 40,
+        "answerable_correct": "12/29",
+        "unsupported_rejected": "9/10",
+        "top1": 53.3
+      },
+      "support_eval_test": {
+        "items": 47,
+        "answerable_correct": "38/42",
+        "unsupported_rejected": "4/4",
+        "top1": 90.7
+      }
+    },
+    "note": "Code before the fixes (TF-IDF only, previous-topic terms appended to short questions, no terminology file, no new aliases). Recomputed from the recorded per-item decisions after the P27 label correction."
+  }
+]

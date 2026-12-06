@@ -133,7 +133,7 @@ def test_observed_bug_textual_contact_selection_is_rendered_properly(bank):
     def scripted_second(req):
         assert "[The customer selected Jone Ratu (CON-102)" in req.messages[-1].content
         assert '"amount":"20.00"' in req.system and '"selected_contact"' in req.system
-    provider2 = ScriptedProvider([[("prepare_transfer", {"contact_id": "CON-102", "amount": "20"})], None])
+    provider2 = ScriptedProvider([[("prepare_transfer", {"contact_id": "CON-102", "amount": "20", "source_bucket_id": "BKT-101"})], None])
     orch = AgentOrchestrator(provider2, build_registry(), bank)
     trace2 = Trace("t2")
     original = provider2.complete
@@ -171,7 +171,7 @@ def test_json_and_fenced_final_answers(bank, final):
 def test_malformed_after_prepare_navigates_without_a_second_draft(bank):
     resp, trace, provider, _ = turn(bank, [
         [("search_contacts", {"search_term": "Mere"})],
-        [("prepare_transfer", {"contact_id": "CON-103", "amount": "50"})],
+        [("prepare_transfer", {"contact_id": "CON-103", "amount": "50", "source_bucket_id": "BKT-101"})],
         ('respond({"response_type": "NAVIGATE_TO_TRANSFER_CONFIRMATION", "message": "ok", "draft_id": ', []),  # cut off
     ], "Send $50 to Mere")
     assert resp.type.value == "NAVIGATE_TO_TRANSFER_CONFIRMATION" and resp.data["draft"]["total"] == "50.25"
@@ -228,11 +228,11 @@ def test_navigation_to_unusable_drafts_is_rejected(bank, status_change):
     conv = ConversationStore().new("CUST-001")
     clock = {"t": 0}
     if status_change == "other_customer":
-        other = bank.prepare_transfer(CustomerContext("CUST-002"), "c", "CON-202", "5")
+        other = bank.prepare_transfer(CustomerContext("CUST-002"), "c", "CON-202", "5", "BKT-201")
         conv.draft = {"draft_id": other["draft_id"], "type": "transfer", "status": "prepared"}
         draft_id = other["draft_id"]
     else:
-        d = bank.prepare_transfer(A, conv.conversation_id, "CON-103", "50")
+        d = bank.prepare_transfer(A, conv.conversation_id, "CON-103", "50", "BKT-101")
         conv.set_draft(d)
         draft_id = d["draft_id"]
         if status_change == "cancel":
@@ -246,9 +246,9 @@ def test_navigation_to_unusable_drafts_is_rejected(bank, status_change):
 
 def test_repeated_prepare_after_correction_reuses_the_draft(bank):
     resp, trace, _, _ = turn(bank, [
-        [("prepare_transfer", {"contact_id": "CON-103", "amount": "50"})],
+        [("prepare_transfer", {"contact_id": "CON-103", "amount": "50", "source_bucket_id": "BKT-101"})],
         [("respond", {"response_type": "NAVIGATE_TO_TRANSFER_CONFIRMATION", "message": "x", "draft_id": "DRF-WRONG"}),
-         ("prepare_transfer", {"contact_id": "CON-103", "amount": "50"})],
+         ("prepare_transfer", {"contact_id": "CON-103", "amount": "50", "source_bucket_id": "BKT-101"})],
     ], "Send $50 to Mere")
     assert resp.type.value == "NAVIGATE_TO_TRANSFER_CONFIRMATION" and len(bank.drafts) == 1
     assert any(c["duplicate"] for c in trace["tool_calls"])
@@ -257,7 +257,7 @@ def test_repeated_prepare_after_correction_reuses_the_draft(bank):
 def test_plain_text_with_ids_is_cleaned_and_prepared_draft_navigates(bank):
     resp, trace, _, _ = turn(bank, [("I can't find CON-999 but CON-103 is Mere.", [])], "who?")
     assert "CON-" not in resp.message and "Mere Tawake" in resp.message
-    resp, trace, _, _ = turn(bank, [[("prepare_transfer", {"contact_id": "CON-103", "amount": "50"})],
+    resp, trace, _, _ = turn(bank, [[("prepare_transfer", {"contact_id": "CON-103", "amount": "50", "source_bucket_id": "BKT-101"})],
                                     ("Your transfer to Mere is ready.", [])], "Send $50 to Mere")
     assert resp.type.value == "NAVIGATE_TO_TRANSFER_CONFIRMATION"
     assert trace["response_handling"]["upgraded_to_navigation"]
@@ -281,7 +281,7 @@ def test_premature_navigation_gets_an_explicit_correction_and_one_recovery_call(
     provider = ScriptedProvider([
         [("get_outstanding_bill", {"biller_id": "EFL"})],
         [("respond", {"response_type": "NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION", "message": "x", "draft_id": None})],
-        [("prepare_bill_payment", {"biller_id": "EFL"})]])
+        [("prepare_bill_payment", {"biller_id": "EFL", "source_bucket_id": "BKT-101"})]])
     orch = AgentOrchestrator(provider, build_registry(), bank)
     first = provider.complete
     provider.complete = lambda req: first(req) if len(provider.requests) < 3 else respond_with_prepared(req)

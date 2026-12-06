@@ -60,15 +60,26 @@ def create_app(registry: ModelRegistry | None = None, router=None, assistant=Non
             from sole_smart_actions.execution import SoleAssistant
             app.state.assistant = SoleAssistant(ml_router=app.state.router)
         app.state.asr = asr or build_asr()
+        sup = getattr(app.state.assistant, "support", None)
+        if sup is not None:                     # pick up FAQ file changes even when nobody is asking questions
+            sup.kb.start_watcher()
+            if sup.retrieval_mode != "tfidf" and (sup.settings.cfg.get("embeddings") or {}).get("warm_up_on_start", True):
+                # load the embedding model and build the semantic index in the background (TF-IDF answers meanwhile)
+                import threading
+                threading.Thread(target=sup.warm_up, name="support-embeddings-warm-up", daemon=True).start()
         yield
+        if sup is not None:
+            sup.kb.stop_watcher()
 
     app = FastAPI(title="Sole Smart Actions demo API", version="2.0.0", lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-                       allow_methods=["GET", "POST"], allow_headers=["*"])
+                       allow_methods=["GET", "POST", "PUT"], allow_headers=["*"])
     from agent_api import router as agent_router
     app.include_router(agent_router)
     from asr_api import router as asr_router
     app.include_router(asr_router)
+    from support_api import router as support_router
+    app.include_router(support_router)
 
     def get_model(request: Request, model_id: str | None):
         try:

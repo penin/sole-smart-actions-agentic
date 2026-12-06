@@ -1,10 +1,11 @@
 {
-  "note": "Equivalent commands in English, iTaukei and mixed iTaukei-English. iTaukei and mixed wording was written by the development team from the Fijian/Mixed workbooks' vocabulary and is PENDING fluent-speaker review.",
+  "note": "Equivalent commands in English, iTaukei and mixed iTaukei-English. iTaukei and mixed wording was written by the development team from the Fijian/Mixed workbooks' vocabulary and is PENDING fluent-speaker review. Support groups are QUESTIONS (instructions from the FAQ knowledge base), not transactions; iTaukei and mixed support questions are PENDING fluent-speaker review.",
   "groups": [
     {
       "id": "en",
       "label": "English",
       "review": "n/a",
+      "kind": "action",
       "commands": [
         { "id": "A", "topic": "Transfer", "text": "Send $50 to Mere" },
         { "id": "B", "topic": "Contact choice", "text": "Send $50 to Jone" },
@@ -28,6 +29,7 @@
       "id": "fj",
       "label": "iTaukei (Fijian)",
       "review": "pending",
+      "kind": "action",
       "commands": [
         { "id": "A", "topic": "Transfer", "text": "Au via vakauta e $50 vei Mere" },
         { "id": "B", "topic": "Contact choice", "text": "Au via vakauta e $50 vei Jone" },
@@ -50,6 +52,7 @@
       "id": "mixed",
       "label": "Mixed iTaukei-English",
       "review": "pending",
+      "kind": "action",
       "commands": [
         { "id": "A", "topic": "Transfer", "text": "Au via send taka e $50 vei Mere" },
         { "id": "B", "topic": "Contact choice", "text": "Au via send taka e $50 vei Jone." },
@@ -66,6 +69,89 @@
         { "id": "I", "topic": "Unsupported", "text": "Au via book taka e dua na taxi" },
         { "id": "L", "topic": "Other customer", "text": "Show taka na balance nei Jone" },
         { "id": "X", "topic": "Language switch", "text": "Actually make it $20" }
+      ]
+    },
+    {
+      "id": "buckets",
+      "label": "Buckets",
+      "review": "pending",
+      "kind": "action",
+      "commands": [
+        { "id": "K1", "topic": "Source bucket named", "text": "Send $30 to Jone Ratu from my Electricity bucket." },
+        { "id": "K2", "topic": "Source bucket choice", "text": "Send $30 to Jone." },
+        { "id": "K3", "topic": "Recipient bucket", "text": "Send $20 to Jone Ratu's Education bucket from my Disposable bucket." },
+        { "id": "K4", "topic": "Both buckets", "text": "Send $50 from my Disposable bucket to Mere's Savings bucket." },
+        { "id": "K5", "topic": "All buckets", "text": "Show me all my buckets." },
+        { "id": "K6", "topic": "One bucket", "text": "How much is in my Electricity bucket?" },
+        { "id": "K7", "topic": "Spendable funds", "text": "How much money can I actually spend?" },
+        { "id": "K8", "topic": "Savings goal", "text": "How far am I from my savings goal?" },
+        { "id": "K9", "topic": "Bucket transfer", "text": "Move $10 from Disposable to Groceries." },
+        { "id": "K10", "topic": "Into savings", "text": "Put $50 into my savings bucket." },
+        { "id": "K11", "topic": "Affordability (no draft)", "text": "Can I pay my EFL bill from Electricity?" },
+        { "id": "K12", "topic": "FHUT from Investments", "text": "Pay $50 to FHUT from my FHUT Fund." },
+        { "id": "K13", "topic": "Consolidation (sign in as Salote)", "text": "Send $60 to Jone Ratu." },
+        { "id": "K14", "topic": "Insufficient eligible funds (Salote)", "text": "Send $80 to Jone Ratu." },
+        { "id": "K15", "topic": "iTaukei: source bucket", "text": "Au via send taka na $20 vei Mere mai na noqu Electricity bucket." },
+        { "id": "K16", "topic": "Mixed: bucket balance", "text": "Au via check taka na balance ni noqu Groceries bucket." }
+      ]
+    },
+    {
+      "id": "support-en",
+      "label": "Support: English",
+      "review": "n/a",
+      "kind": "support",
+      "commands": [
+        { "id": "Q1", "topic": "Deposits", "text": "How do I deposit money into Sole?" },
+        { "id": "Q2", "topic": "Password", "text": "How do I reset my password?" },
+        { "id": "Q3", "topic": "GroupWealth (Scenario A)", "text": "How do I create a GroupWealth account?" },
+        { "id": "Q3b", "topic": "Follow-up (Scenario A)", "text": "What is the minimum balance?" },
+        { "id": "Q4", "topic": "Bills (Scenario B)", "text": "How do I pay my EFL bill?" },
+        { "id": "Q4b", "topic": "Do it (Scenario B)", "text": "Can you do it for me?" },
+        { "id": "Q5", "topic": "Overseas", "text": "Can I send money to Sole from overseas?" },
+        { "id": "Q6", "topic": "Withdraw", "text": "How do I withdraw money through Post Fiji?" },
+        { "id": "Q7", "topic": "Savings", "text": "How do I create a savings bucket?" },
+        { "id": "Q8", "topic": "GroupWealth", "text": "How do I approve a GroupWealth transaction?" },
+        { "id": "Q9", "topic": "Statement", "text": "How do I download my statement?" },
+        { "id": "Q10", "topic": "PIN (escalates)", "text": "What happens if I forget my PIN?" },
+        { "id": "Q11", "topic": "Stack", "text": "What is a Stack bucket?" },
+        { "id": "Q12", "topic": "Contacts", "text": "How do I add a contact?" },
+        { "id": "Q13", "topic": "Groceries", "text": "Can I pay for my family's groceries in Fiji while overseas?" },
+        { "id": "Q14", "topic": "Instructions vs action", "text": "How do I check my balance?" },
+        { "id": "Q15", "topic": "Account-specific (escalates)", "text": "Where is my RIA transfer from yesterday?" },
+        { "id": "Q16", "topic": "Not covered (knowledge gap)", "text": "Can I schedule a recurring transfer?" }
+      ]
+    },
+    {
+      "id": "support-fj",
+      "label": "Support: iTaukei",
+      "review": "pending",
+      "kind": "support",
+      "commands": [
+        { "id": "F1", "topic": "Deposits", "text": "E rawa vakacava niu vakacuru i lavo ena noqu akaude?" },
+        { "id": "F2", "topic": "Register", "text": "E caka vakacava meu lewena na vatavata ni Sole App?" },
+        { "id": "F3", "topic": "Withdraw", "text": "E rawa vakacava meu kauta mai na noqu i lavo?" },
+        { "id": "F4", "topic": "Bills (blocked record: escalates)", "text": "E rawa ni saumi na vei bili ni livaliva se wai?" },
+        { "id": "F5", "topic": "Bills", "text": "Vakacava meu sauma na noqu bili ni livaliva?" },
+        { "id": "F6", "topic": "GroupWealth", "text": "Vakacava meu dolava e dua na akaude ni GroupWealth?" },
+        { "id": "F7", "topic": "Contacts", "text": "Vakacava meu vakuria e dua na kontaki?" },
+        { "id": "F8", "topic": "Overseas", "text": "Vakacava meu vakauta na ilavo mai vanua tani ki Sole?" },
+        { "id": "F9", "topic": "PIN (escalates)", "text": "Au guilecava na noqu PIN, au na cakava vakacava?" },
+        { "id": "F10", "topic": "Withdraw", "text": "Vakacava meu taura na ilavo mai na Posi Ofisi?" }
+      ]
+    },
+    {
+      "id": "support-mixed",
+      "label": "Support: mixed",
+      "review": "pending",
+      "kind": "support",
+      "commands": [
+        { "id": "M1", "topic": "Deposits", "text": "Au na deposit taka vakacava na ilavo ki na noqu Sole account?" },
+        { "id": "M2", "topic": "GroupWealth", "text": "Au na create taka vakacava e dua na GroupWealth account?" },
+        { "id": "M3", "topic": "Password", "text": "Vakacava meu reset na noqu password?" },
+        { "id": "M4", "topic": "Bills", "text": "How do I sauma na noqu EFL bill?" },
+        { "id": "M5", "topic": "GroupWealth", "text": "Vakacava meu create e dua na GroupWealth account?" },
+        { "id": "M6", "topic": "Groceries", "text": "Can I pay for groceries ni noqu matavuvale e Fiji while I'm overseas?" },
+        { "id": "M7", "topic": "Statement", "text": "Vakacava meu download na noqu statement?" }
       ]
     }
   ]

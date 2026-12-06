@@ -1,0 +1,66 @@
+# Sole bucket taxonomy and presentation metadata (supplied from Sole's database; 43 category/subcategory rows).
+#
+# Single source of truth for bucket categories, subcategories and their visual presentation. The mock backend reads
+# this file; the frontend never maps categories to colours or icons itself (it renders the classes returned with each
+# bucket). Subcategory names are NOT globally unique (Obligations/Wedding vs Special Occasion/Wedding), so every row
+# has a stable composite key "<category_id>.<subcategory_slug>".
+#
+# Production: the same rows would come from Sole's API; the backend caches them by `version` (see bucket_policy.yaml
+# `taxonomy_cache_seconds`). Balances and eligibility are never cached.
+version: "2026-12-06.1"
+source: "Sole database export supplied for MIT 15.071 Assignment 2 (prototype copy)"
+
+rows:
+  - {category: "Tithe", subcategory: "Tithe", background_class: bg-orange, icon_class: bi-percent}
+  - {category: "Savings", subcategory: "General Savings", background_class: bg-green, icon_class: bi-piggy-bank}
+  - {category: "Savings", subcategory: "Bread Crumb Super", background_class: bg-green, icon_class: bi-egg}
+  - {category: "Investments", subcategory: "Investments", background_class: bg-theme, icon_class: bi-bar-chart}
+  - {category: "Rent", subcategory: "Rent", background_class: bg-red, icon_class: bi-house}
+  - {category: "Utilities", subcategory: "Electricity", background_class: bg-orange, icon_class: bi-lightning-charge}
+  - {category: "Utilities", subcategory: "Water", background_class: bg-cyan, icon_class: bi-droplet}
+  - {category: "Utilities", subcategory: "Gas", background_class: bg-indigo, icon_class: bi-recycle}
+  - {category: "Utilities", subcategory: "Phone", background_class: bg-yellow, icon_class: bi-telephone}
+  - {category: "Groceries", subcategory: "Groceries", background_class: bg-pink, icon_class: bi-cart}
+  - {category: "Education", subcategory: "Education", background_class: bg-green, icon_class: bi-layers-half}
+  - {category: "Transportation", subcategory: "Transportation", background_class: bg-blue, icon_class: bi-truck}
+  - {category: "Subscriptions", subcategory: "Internet", background_class: bg-pink, icon_class: bi-wifi}
+  - {category: "Subscriptions", subcategory: "Streaming Services (Eg: Netflix)", background_class: bg-teal, icon_class: bi-tv}
+  - {category: "Subscriptions", subcategory: "Other Services", background_class: bg-teal, icon_class: bi-tv}
+  - {category: "Health", subcategory: "Health", background_class: bg-red, icon_class: bi-bag-plus}
+  - {category: "Obligations", subcategory: "Wedding", background_class: bg-red, icon_class: bi-heart}
+  - {category: "Obligations", subcategory: "Funeral", background_class: bg-indigo, icon_class: bi-people}
+  - {category: "Obligations", subcategory: "Birthday", background_class: bg-orange, icon_class: bi-balloon}
+  - {category: "Obligations", subcategory: "Bride Price", background_class: bg-red, icon_class: bi-heart}
+  - {category: "Children", subcategory: "Children", background_class: bg-green, icon_class: bi-people}
+  - {category: "Holiday", subcategory: "Holiday", background_class: bg-theme, icon_class: bi-sunglasses}
+  - {category: "Entertainment", subcategory: "Entertainment", background_class: bg-pink, icon_class: bi-controller}
+  - {category: "Gifts/Donations", subcategory: "Gifts/Donations", background_class: bg-theme, icon_class: bi-gift}
+  - {category: "Pets", subcategory: "Pets", background_class: bg-blue, icon_class: bi-bucket}
+  - {category: "Personal", subcategory: "Personal", background_class: bg-blue, icon_class: bi-bucket}
+  - {category: "Legal", subcategory: "Legal", background_class: bg-blue, icon_class: bi-building}
+  - {category: "Special Occasion", subcategory: "Wedding", background_class: bg-red, icon_class: bi-heart}
+  - {category: "Special Occasion", subcategory: "Funeral", background_class: bg-indigo, icon_class: bi-people}
+  - {category: "Special Occasion", subcategory: "Birthday", background_class: bg-orange, icon_class: bi-balloon}
+  - {category: "Special Occasion", subcategory: "Other", background_class: bg-indigo, icon_class: bi-people}
+  - {category: "Special Project", subcategory: "Special Project", background_class: bg-cyan, icon_class: bi-card-checklist}
+  - {category: "Business", subcategory: "Business", background_class: bg-blue, icon_class: bi-building}
+  - {category: "Home", subcategory: "Home", background_class: bg-theme, icon_class: bi-house}
+  - {category: "Vehicle", subcategory: "Vehicle", background_class: bg-blue, icon_class: bi-truck}
+  - {category: "Insurance", subcategory: "Insurance", background_class: bg-purple, icon_class: bi-bank}
+  - {category: "Disposable", subcategory: "Disposable", background_class: bg-pink, icon_class: bi-cash-coin}
+  - {category: "Other", subcategory: "Other", background_class: bg-blue, icon_class: bi-bucket}
+  - {category: "Stack", subcategory: "Stack", background_class: bg-green, icon_class: bi-stack}
+  - {category: "Business", subcategory: "Bill Payments", background_class: bg-pink, icon_class: bi-building}
+  - {category: "Business", subcategory: "Payroll", background_class: bg-green, icon_class: bi-building}
+  - {category: "Business", subcategory: "Fees", background_class: bg-orange, icon_class: bi-cash-coin}
+  - {category: "Transportation", subcategory: "Toso Card", background_class: bg-theme, icon_class: bi-credit-card}
+
+# Classes the frontend can render (validated on load and on every bucket response). Anything else -> fallback.
+supported_background_classes: [bg-orange, bg-green, bg-theme, bg-red, bg-cyan, bg-indigo, bg-yellow, bg-pink, bg-blue,
+                               bg-teal, bg-purple, bg-gray]
+supported_icon_classes: [bi-percent, bi-piggy-bank, bi-egg, bi-bar-chart, bi-house, bi-lightning-charge, bi-droplet,
+                         bi-recycle, bi-telephone, bi-cart, bi-layers-half, bi-truck, bi-wifi, bi-tv, bi-bag-plus,
+                         bi-heart, bi-people, bi-balloon, bi-sunglasses, bi-controller, bi-gift, bi-bucket,
+                         bi-building, bi-card-checklist, bi-bank, bi-cash-coin, bi-stack, bi-credit-card, bi-wallet2]
+# Safe generic presentation for a missing / unknown / invalid row.
+fallback_display: {background_class: bg-gray, icon_class: bi-wallet2}

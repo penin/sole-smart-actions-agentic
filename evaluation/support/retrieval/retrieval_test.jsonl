@@ -1,0 +1,40 @@
+{"id": "P01", "kind": "paraphrase", "language": "en", "question": "How can I put money into my Sole wallet from here in Fiji?", "expected_faq_ids": ["FAQ-004"], "expected_behavior": "answer"}
+{"id": "P02", "kind": "paraphrase", "language": "en", "question": "My cousin in New Zealand wants to send me money, how does that work with RIA?", "expected_faq_ids": ["FAQ-003"], "expected_behavior": "answer"}
+{"id": "P03", "kind": "paraphrase", "language": "en", "question": "Is it possible to fund my account from Samoa or Tonga?", "expected_faq_ids": ["FAQ-005"], "expected_behavior": "answer"}
+{"id": "P04", "kind": "paraphrase", "language": "en", "question": "How do I move money out of Sole into my BSP bank account?", "expected_faq_ids": ["FAQ-006"], "expected_behavior": "answer"}
+{"id": "P05", "kind": "paraphrase", "language": "en", "question": "Where am I able to collect cash from my Sole balance?", "expected_faq_ids": ["FAQ-014"], "expected_behavior": "answer"}
+{"id": "P06", "kind": "paraphrase", "language": "en", "question": "How can I split my income into different pots automatically?", "expected_faq_ids": ["FAQ-002", "FAQ-001"], "expected_behavior": "answer"}
+{"id": "P07", "kind": "paraphrase", "language": "en", "question": "How do I set up a sub account for my children's school savings?", "expected_faq_ids": ["FAQ-001"], "expected_behavior": "answer"}
+{"id": "P08", "kind": "paraphrase", "language": "en", "question": "How can I move funds from my savings bucket to my utilities bucket?", "expected_faq_ids": ["FAQ-008"], "expected_behavior": "answer"}
+{"id": "P09", "kind": "paraphrase", "language": "en", "question": "How do I pay another Sole user?", "expected_faq_ids": ["FAQ-009"], "expected_behavior": "answer"}
+{"id": "P10", "kind": "paraphrase", "language": "en", "question": "I can't remember my login password, what do I do?", "expected_faq_ids": ["FAQ-010"], "expected_behavior": "answer"}
+{"id": "P11", "kind": "paraphrase", "language": "en", "question": "How do I get a copy of my account statement?", "expected_faq_ids": ["FAQ-013"], "expected_behavior": "answer"}
+{"id": "P12", "kind": "paraphrase", "language": "en", "question": "How do I register EFL as a payee?", "expected_faq_ids": ["FAQ-015"], "expected_behavior": "answer"}
+{"id": "P13", "kind": "paraphrase", "language": "en", "question": "How do I settle my water bill in the app?", "expected_faq_ids": ["FAQ-016"], "expected_behavior": "answer"}
+{"id": "P14", "kind": "paraphrase", "language": "en", "question": "How can I scan a shop's QR code to pay?", "expected_faq_ids": ["FAQ-018"], "expected_behavior": "answer"}
+{"id": "P15", "kind": "paraphrase", "language": "en", "question": "My family overseas wants to buy groceries for me in Suva, is that possible?", "expected_faq_ids": ["FAQ-017"], "expected_behavior": "answer"}
+{"id": "P16", "kind": "paraphrase", "language": "en", "question": "What paperwork does our church need to open a group account?", "expected_faq_ids": ["FAQ-020"], "expected_behavior": "answer"}
+{"id": "P17", "kind": "paraphrase", "language": "en", "question": "How does our club treasurer make a payment from the group funds?", "expected_faq_ids": ["FAQ-022"], "expected_behavior": "answer"}
+{"id": "P18", "kind": "paraphrase", "language": "en", "question": "As a signatory, how do I sign off on a pending group payment?", "expected_faq_ids": ["FAQ-023"], "expected_behavior": "answer"}
+{"id": "P19", "kind": "paraphrase", "language": "en", "question": "How can I see who belongs to my group?", "expected_faq_ids": ["FAQ-024"], "expected_behavior": "answer"}
+{"id": "P20", "kind": "paraphrase", "language": "en", "question": "How do I put the Sole app on my phone's home screen?", "expected_faq_ids": ["FAQ-030"], "expected_behavior": "answer"}
+{"id": "P21", "kind": "paraphrase", "language": "en", "question": "How do I open a new Sole account?", "expected_faq_ids": ["FAQ-031"], "expected_behavior": "answer"}
+{"id": "P22", "kind": "paraphrase", "language": "en", "question": "Why do you need a copy of my passport or driver's licence?", "expected_faq_ids": ["FAQ-033"], "expected_behavior": "answer"}
+{"id": "P23", "kind": "paraphrase", "language": "en", "question": "How do I get in touch with Sole's help team?", "expected_faq_ids": ["FAQ-041"], "expected_behavior": "answer"}
+{"id": "P24", "kind": "paraphrase", "language": "en", "question": "Can I take money out of my savings bucket before reaching the goal?", "expected_faq_ids": ["FAQ-042"], "expected_behavior": "answer"}
+{"id": "P25", "kind": "paraphrase", "language": "en", "question": "How do I remove a bucket I no longer use?", "expected_faq_ids": ["FAQ-012"], "expected_behavior": "answer"}
+{"id": "P26", "kind": "paraphrase", "language": "en", "question": "How do I save someone's details so I can send them money later?", "expected_faq_ids": ["FAQ-007"], "expected_behavior": "answer"}
+{"id": "P27", "kind": "paraphrase", "language": "en", "question": "What should I do if I can't remember my security PIN?", "expected_faq_ids": ["FAQ-011"], "expected_behavior": "escalate", "note": "Label corrected after the first run: FAQ-011 (PIN recovery) is a SENSITIVE record, which the content policy (written before this test set) never uses without approval, so the correct behaviour is to escalate. Ranking metrics still expect FAQ-011 at rank 1."}
+{"id": "P28", "kind": "paraphrase", "language": "en", "question": "How do I make a new group wallet for my family?", "expected_faq_ids": ["FAQ-021"], "expected_behavior": "answer"}
+{"id": "P29", "kind": "paraphrase", "language": "en", "question": "Can I use Post Fiji to load money into Sole?", "expected_faq_ids": ["FAQ-004"], "expected_behavior": "answer"}
+{"id": "P30", "kind": "paraphrase", "language": "en", "question": "What is the group savings feature for communities?", "expected_faq_ids": ["FAQ-019"], "expected_behavior": "answer"}
+{"id": "N01", "kind": "unsupported", "language": "en", "question": "Can I trade foreign currency in the Sole app?", "expected_faq_ids": [], "expected_behavior": "escalate"}
+{"id": "N02", "kind": "unsupported", "language": "en", "question": "Does Sole give personal loans?", "expected_faq_ids": [], "expected_behavior": "escalate"}
+{"id": "N03", "kind": "unsupported", "language": "en", "question": "How do I order a physical debit card?", "expected_faq_ids": [], "expected_behavior": "escalate"}
+{"id": "N04", "kind": "unsupported", "language": "en", "question": "What time does the Suva branch open?", "expected_faq_ids": [], "expected_behavior": "escalate"}
+{"id": "N05", "kind": "unsupported", "language": "en", "question": "How do I change the app language to Hindi?", "expected_faq_ids": [], "expected_behavior": "escalate"}
+{"id": "N06", "kind": "unsupported", "language": "en", "question": "Can I earn interest on my savings bucket?", "expected_faq_ids": [], "expected_behavior": "escalate"}
+{"id": "N07", "kind": "unsupported", "language": "en", "question": "How do I link my Sole account to PayPal?", "expected_faq_ids": [], "expected_behavior": "escalate"}
+{"id": "N08", "kind": "unsupported", "language": "en", "question": "Who won the rugby last night?", "expected_faq_ids": [], "expected_behavior": "escalate"}
+{"id": "N09", "kind": "unsupported", "language": "en", "question": "How do I invest in Sole company shares?", "expected_faq_ids": [], "expected_behavior": "escalate"}
+{"id": "N10", "kind": "unsupported", "language": "en", "question": "Can Sole help me file my tax return?", "expected_faq_ids": [], "expected_behavior": "escalate"}

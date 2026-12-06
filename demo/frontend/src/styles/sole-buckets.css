@@ -1,0 +1,49 @@
+/*
+ * Sole bucket presentation classes (compatibility stylesheet).
+ *
+ * The backend returns `background_class` / `icon_class` for every bucket (config/bucket_taxonomy.yaml); this file is
+ * the ONLY place those class names get colours, and the frontend never maps categories to colours itself.
+ *
+ * APPROXIMATE COLOURS: Sole's own stylesheet is not available in this repository. The class names (bg-orange,
+ * bg-theme, bi-*) follow Bootstrap 5 / Bootstrap Icons conventions, so Bootstrap 5's default palette is used here as an
+ * approximation. `bg-theme` is mapped to this app's existing navy theme token (--color-navy-700 in index.css), NOT to a
+ * verified Sole value. Replace these values with Sole's stylesheet when it is available; nothing else needs to change.
+ *
+ * Scoped to `.sole-bucket-icon` so the class names never collide with Tailwind utilities.
+ */
+
+.sole-bucket-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  color: #fff;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+.sole-bucket-icon.sole-bucket-icon-sm {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.6rem;
+  font-size: 0.85rem;
+}
+
+/* Bootstrap 5 default palette (approximation, see above). Dark text where white would fail contrast. */
+.sole-bucket-icon.bg-orange { background-color: #fd7e14; color: #1f1300; }
+.sole-bucket-icon.bg-green  { background-color: #198754; }
+.sole-bucket-icon.bg-red    { background-color: #dc3545; }
+.sole-bucket-icon.bg-cyan   { background-color: #0dcaf0; color: #04262d; }
+.sole-bucket-icon.bg-indigo { background-color: #6610f2; }
+.sole-bucket-icon.bg-yellow { background-color: #ffc107; color: #2b2000; }
+.sole-bucket-icon.bg-pink   { background-color: #d63384; }
+.sole-bucket-icon.bg-blue   { background-color: #0d6efd; }
+.sole-bucket-icon.bg-teal   { background-color: #20c997; color: #052b20; }
+.sole-bucket-icon.bg-purple { background-color: #6f42c1; }
+.sole-bucket-icon.bg-theme  { background-color: var(--color-navy-700, #1c3a63); }  /* app theme, not verified Sole */
+.sole-bucket-icon.bg-gray   { background-color: #6c757d; }                         /* generic fallback */
+
+@media (forced-colors: active) {
+  .sole-bucket-icon { border: 1px solid CanvasText; }
+}

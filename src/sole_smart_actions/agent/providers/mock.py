@@ -62,9 +62,11 @@ CANCEL = re.compile(r"\b(cancel|never ?mind|forget it|stop that|don't send|do no
                     r"kua ni (vakauta|sauma|vakau)|vakasuka)\b", re.I)
 YES = re.compile(r"^\s*(yes|yeah|yep|ok|okay|sure|please do|go ahead|do it|yes please|io|ia)\b", re.I)
 BILLER_WORDS = {"efl": "EFL", "electricity": "EFL", "power": "EFL", "energy fiji": "EFL", "livaliva": "EFL",
-                "waf": "WAF", "water": "WAF", "bili ni wai": "WAF", "vodafone": "VODAFONE", "digicel": "DIGICEL"}
+                "waf": "WAF", "water": "WAF", "bili ni wai": "WAF", "vodafone": "VODAFONE", "digicel": "DIGICEL",
+                "fhut": "FHUT", "unit trust": "FHUT"}
 CATEGORY_BILLER = {"electricity": "EFL", "water": "WAF"}
 ORDINALS = {"first": 0, "1st": 0, "second": 1, "2nd": 1, "third": 2, "3rd": 2, "last": -1}
+SUPPORT_QUESTION = re.compile(r"\?\s*$|^\s*(how|what|where|why|when|which|is there|are there|can i|do you)\b", re.I)
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 AMOUNT = re.compile(r"(?:\$|fjd\s*)?(\d[\d,]*(?:\.\d{1,2})?)\s*(?:dollars?|fjd|bucks)?", re.I)
 NAME = re.compile(r"\b(?:to|for|with)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)")
@@ -143,6 +145,10 @@ class MockPolicyProvider(LLMProvider):
         def last(name):
             return done[name][-1][1] if done.get(name) else None
 
+        support = ctx.get("support") or {}
+        tool_names = {t.name for t in request.tools}
+        if support.get("turn_type") == "support_instruction":
+            return self._support(text, support, last, respond)
         if INJECTION.search(text):
             return respond("UNSUPPORTED_REQUEST", "I can't do that. Payments always need your review and PIN on "
                            "Sole's secure screen, and I can't move money on my own.")
@@ -156,9 +162,20 @@ class MockPolicyProvider(LLMProvider):
             return respond("MESSAGE", "Cancelled. Nothing was sent or paid.")
 
         intent = self._intent(low, state, ents)
+        if intent == "UNSUPPORTED" and "search_support_knowledge" in tool_names and SUPPORT_QUESTION.search(low):
+            return self._support(text, support, last, respond)    # a support question the gate did not route
         if intent == "UNSUPPORTED":
             return respond("UNSUPPORTED_REQUEST", "Sorry, I can only help with Sole services such as transfers, bills, "
                            "balances and your transactions.")
+        if intent == "SAVINGS":
+            return [("get_savings_goal_status", {})] if last("get_savings_goal_status") is None else \
+                respond("SHOW_SAVINGS_PROGRESS", "Here is your savings progress.", intent="CHECK_BALANCE")
+        if intent == "BUCKET_TRANSFER":
+            return self._bucket_transfer(state, last, respond, ents)
+        if intent == "AFFORD":
+            return self._afford(text, low, state, last, respond, ents)
+        if intent == "BUCKETS":
+            return self._buckets(text, low, last, respond, ents)
         if intent == "BALANCE":
             return [("get_available_balance", {})] if last("get_available_balance") is None else \
                 respond("SHOW_BALANCE", "Here is your available balance.", intent="CHECK_BALANCE")
@@ -171,17 +188,47 @@ class MockPolicyProvider(LLMProvider):
         return self._transfer(text, low, state, earlier, selected_note, last, respond, ents)
 
     @staticmethod
+    def _support(text, support, last, respond):
+        """Support turn: answer with the first returned record VERBATIM (a mock cannot paraphrase), or escalate."""
+        found = last("search_support_knowledge") or support.get("retrieved_support_knowledge")
+        if found is None:
+            question = " ".join(line for line in text.splitlines() if not line.startswith("[")).strip()
+            return [("search_support_knowledge", {"question": question[:300] or "help"})]
+        records = found.get("records") or []
+        if found.get("decision") == "answer" and records:
+            return respond("MESSAGE", records[0]["answer"], support_faq_ids=[records[0]["faq_id"]])
+        return respond("MESSAGE", "I don't have verified information about that.", escalate=True)
+
+    @staticmethod
     def _intent(low: str, state: dict, ents: dict | None = None) -> str:
         ents = ents or {}
         awaiting = state.get("awaiting")
+        if "[support follow-up" in low:                # "can you do it for me?" after a support answer
+            return "BILL" if "bill_payment" in low else "TRANSFER"
         if "[the customer selected" in low:            # the backend resolved a pending contact choice
             return "TRANSFER"
+        bk = ents.get("buckets") or {}
+        if "[the customer chose" in low:               # a bucket choice the backend could not complete alone
+            kind = (state.get("pending_payment") or {}).get("kind")
+            return {"bill_payment": "BILL", "internal_transfer": "BUCKET_TRANSFER"}.get(kind, "TRANSFER")
+        if re.search(r"savings goal|savings progress|unlock my savings|far .{0,20}savings|more do i need", low):
+            return "SAVINGS"
+        if bk.get("looks_like") == "internal_transfer" or re.search(r"^\s*(please\s+)?(move|put|shift)\b", low):
+            return "BUCKET_TRANSFER"
+        if re.search(r"\bafford\b|do i have enough", low) or (
+                re.match(r"^\s*(can|could) i (pay|send)\b", low) and re.search(r"\bfrom\b", low)):
+            if not (re.search(r"\bafford\b", low) and re.search(r"\bbill\b", low) and not bk):
+                return "AFFORD"
+        if re.search(r"\bbuckets?\b|actually spend|how much (do i have|is there|is) in\b", low) and not \
+                re.search(r"\b(send|transfer|give|vakauta|pay|sauma)\b", low):
+            return "BUCKETS"
         if awaiting == "approval_to_prepare" and YES.search(low) and state.get("biller_id"):
             return "APPROVE_BILL"
         if (re.search(r"\b(afford|still have|left over|have .* left)\b", low) and re.search(r"\b(pay|bill)\b", low)) or \
                 (ents.get("remaining_balance") and ents.get("transaction_type") == "bill_payment"):
             return "IMPACT"
-        if re.search(r"\b(pay|settle)\b.*\bbill\b|\bbill\b.*\bpay\b|\bpay (my )?(efl|waf|vodafone|digicel|electricity|water)\b|"
+        if re.search(r"\b(pay|settle)\b.*\bbill\b|\bbill\b.*\bpay\b|\bpay (my )?(efl|waf|vodafone|digicel|fhut|electricity|water)\b|"
+                     r"\bpay\b.{0,25}\bto (efl|waf|vodafone|digicel|fhut)\b|"
                      r"\b(sauma|saumi)\b.*\bbili\b|\bpay taka\b", low):
             return "BILL"
         if re.search(r"how much (have|did) i (sent|send|spent|spend|paid|pay)|\btotal\b.*\b(sent|spent)\b|"
@@ -264,7 +311,8 @@ class MockPolicyProvider(LLMProvider):
     @staticmethod
     def _bill(intent, low, state, last, respond, ents=None):
         ents = ents or {}
-        biller = state.get("biller_id") if intent == "APPROVE_BILL" else (ents.get("biller") or next(
+        pend_biller = (state.get("pending_payment") or {}).get("biller_id")
+        biller = state.get("biller_id") if intent == "APPROVE_BILL" else (ents.get("biller") or pend_biller or next(
             (v for k, v in BILLER_WORDS.items() if k in low), None) or CATEGORY_BILLER.get(ents.get("bill_category")))
         if biller is None:
             reg = last("get_registered_billers")
@@ -293,12 +341,19 @@ class MockPolicyProvider(LLMProvider):
             msg += " Would you like me to prepare the payment?" if impact.get("sufficient_funds") else ""
             return respond("MESSAGE", msg, awaiting="approval_to_prepare" if impact.get("sufficient_funds") else None,
                            intent="BILL_PAY")
+        cons = last("prepare_consolidated_payment")
+        if cons is not None:
+            return MockPolicyProvider._after_consolidation(cons, respond, "BILL_PAY")
         prep = last("prepare_bill_payment")
         if prep is None:
             amt = (ents.get("amount") or {}).get("value") if intent == "BILL" else None
-            return [("prepare_bill_payment", {"biller_id": biller, **({"amount": amt} if amt else {})})]
+            if amt is None and (state.get("pending_payment") or {}).get("kind") == "bill_payment":
+                amt = state["pending_payment"].get("amount")
+            src = MockPolicyProvider._source(state, ents)
+            return [("prepare_bill_payment", {"biller_id": biller, **({"amount": amt} if amt else {}),
+                                              **({"source_bucket_id": src} if src else {})})]
         if not prep.get("ok", True):
-            return respond("MESSAGE", prep["message"], intent="BILL_PAY")
+            return MockPolicyProvider._prepare_failed(prep, respond, "BILL_PAY")
         return respond("NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION", "Please review the payment.",
                        draft_id=prep["draft_id"], intent="BILL_PAY")
 
@@ -347,10 +402,168 @@ class MockPolicyProvider(LLMProvider):
         if amount is None:
             return respond("CLARIFICATION_REQUIRED", f"How much would you like to send to {contact['name']}?",
                            awaiting="amount", intent="TRANSFER_MONEY")
+        cons = last("prepare_consolidated_payment")
+        if cons is not None:
+            return MockPolicyProvider._after_consolidation(cons, respond, "TRANSFER_MONEY")
+        bk = ents.get("buckets") or {}
+        dest = (state.get("pending_payment") or {}).get("destination_bucket_id")
+        if bk.get("recipient_bucket"):
+            rr = last("get_recipient_buckets")
+            if rr is None:
+                return [("get_recipient_buckets", {"contact_id": contact["contact_id"],
+                                                   "search": bk["recipient_bucket"]["customer_wrote"]})]
+            if not rr.get("ok", True) or rr.get("search_status") != "resolved":
+                return respond("RECIPIENT_BUCKET_SELECTION_REQUIRED", f"Which of {contact['name']}'s buckets?",
+                               awaiting="destination_bucket", intent="TRANSFER_MONEY", pending_amount=amount)
+            dest = rr["buckets"][0]["bucket_id"]
         prep = last("prepare_transfer")
         if prep is None:
-            return [("prepare_transfer", {"contact_id": contact["contact_id"], "amount": amount})]
+            src = MockPolicyProvider._source(state, ents)
+            return [("prepare_transfer", {"contact_id": contact["contact_id"], "amount": amount,
+                                          **({"source_bucket_id": src} if src else {}),
+                                          **({"destination_bucket_id": dest} if dest else {})})]
         if not prep.get("ok", True):
-            return respond("MESSAGE", prep["message"] + " No transfer was prepared.", intent="TRANSFER_MONEY")
+            return MockPolicyProvider._prepare_failed(prep, respond, "TRANSFER_MONEY")
         return respond("NAVIGATE_TO_TRANSFER_CONFIRMATION", "Please review the transfer.", draft_id=prep["draft_id"],
                        intent="TRANSFER_MONEY")
+
+    # -------------------------------------------------------------- buckets
+    @staticmethod
+    def _source(state, ents):
+        """The source bucket the customer named (resolved by code) or chose earlier in THIS task; never a guess."""
+        src = (ents.get("buckets") or {}).get("source_bucket") or {}
+        if src.get("status") == "resolved":
+            return src["bucket_id"]
+        if state.get("source_bucket"):         # chosen / named earlier in this task (the backend resets it per task)
+            return state["source_bucket"]["bucket_id"]
+        return None
+
+    @staticmethod
+    def _prepare_failed(prep, respond, intent):
+        code = prep.get("error")
+        if code == "CONSOLIDATION_AVAILABLE":
+            return [("prepare_consolidated_payment", {"plan_id": prep["details"]["plan_id"]})]
+        if code in ("SOURCE_BUCKET_REQUIRED", "SOURCE_BUCKET_INELIGIBLE") and (prep.get("details") or {}).get("eligible_buckets"):
+            return respond("BUCKET_SELECTION_REQUIRED", "Which bucket would you like to use?", awaiting="source_bucket",
+                           intent=intent)
+        if code == "INSUFFICIENT_ELIGIBLE_FUNDS":
+            return respond("INSUFFICIENT_ELIGIBLE_FUNDS", "You don't have enough eligible funds.", intent=intent)
+        if str(code).startswith("RECIPIENT_") and (prep.get("details") or {}).get("alternatives"):
+            return respond("RECIPIENT_BUCKET_SELECTION_REQUIRED", "Which of their buckets?",
+                           awaiting="destination_bucket", intent=intent)
+        return respond("MESSAGE", prep["message"] + " Nothing was prepared.", intent=intent)
+
+    @staticmethod
+    def _after_consolidation(cons, respond, intent):
+        if cons.get("ok", True):
+            return respond("NAVIGATE_TO_CONSOLIDATED_PAYMENT_CONFIRMATION", "Please review the plan.",
+                           draft_id=cons["draft_id"], intent=intent)
+        return MockPolicyProvider._prepare_failed(cons, respond, intent)
+
+    @staticmethod
+    def _buckets(text, low, last, respond, ents):
+        bk = ents.get("buckets") or {}
+        if "actually spend" in low or "can i spend" in low:
+            return [("get_available_balance", {})] if last("get_available_balance") is None else \
+                respond("SHOW_BALANCE", "Here is what you can spend.", intent="CHECK_BALANCE")
+        ref = bk.get("bucket") or bk.get("source_bucket") or {}
+        term = ref.get("customer_wrote")
+        if term is None:
+            m = re.search(r"\b(?:in|of)\s+(?:my\s+)?([a-z][a-z' ]{2,30}?)(?:\s+bucket)?\s*\??$", low)
+            term = m.group(1) if m and m.group(1) not in ("total", "all") else None
+        if term and not re.search(r"\ball\b", low):
+            found = last("search_buckets")
+            if found is None:
+                return [("search_buckets", {"search_term": term})]
+            if found.get("ok", True) and found.get("matches"):
+                return respond("SHOW_BUCKETS", "Here is that bucket.", bucket_ids=[b["bucket_id"] for b in found["matches"]],
+                               intent="CHECK_BALANCE")
+        if last("get_customer_buckets") is None:
+            return [("get_customer_buckets", {})]
+        return respond("SHOW_BUCKETS", "Here are your buckets.", intent="CHECK_BALANCE")
+
+    @staticmethod
+    def _bucket_transfer(state, last, respond, ents):
+        bk = ents.get("buckets") or {}
+        pend = state.get("pending_payment") or {}
+        amount = (ents.get("amount") or {}).get("value") or pend.get("amount") or state.get("amount")
+        dst = bk.get("destination_bucket") or {}
+        src = bk.get("source_bucket") or {}
+        dst_id = dst.get("bucket_id") or pend.get("destination_bucket_id") or (state.get("destination_bucket") or {}).get("bucket_id")
+        src_id = src.get("bucket_id") or pend.get("source_bucket_id") or (state.get("source_bucket") or {}).get("bucket_id") \
+            if pend else src.get("bucket_id")
+        if dst.get("status") == "ambiguous" or src.get("status") == "ambiguous":
+            return respond("BUCKET_SELECTION_REQUIRED", "Which bucket do you mean?",
+                           awaiting="destination_bucket" if dst.get("status") == "ambiguous" else "source_bucket",
+                           intent="BUCKET_TRANSFER", pending_amount=amount)
+        if amount is None:
+            return respond("CLARIFICATION_REQUIRED", "How much would you like to move?", awaiting="amount",
+                           intent="BUCKET_TRANSFER")
+        if not dst_id:
+            return respond("CLARIFICATION_REQUIRED", "Which bucket should the money go into?",
+                           awaiting="destination_bucket", intent="BUCKET_TRANSFER", pending_amount=amount)
+        if not src_id:
+            el = last("get_eligible_source_buckets")
+            if el is None:
+                return [("get_eligible_source_buckets", {"transaction_type": "internal_transfer", "amount": amount,
+                                                         "destination_bucket_id": dst_id})]
+            if el.get("eligible_buckets"):
+                return respond("BUCKET_SELECTION_REQUIRED", "Which bucket should the money come from?",
+                               awaiting="source_bucket", intent="BUCKET_TRANSFER")
+            return respond("MESSAGE", "None of your buckets can move that amount.", intent="BUCKET_TRANSFER")
+        prep = last("prepare_bucket_transfer")
+        if prep is None:
+            return [("prepare_bucket_transfer", {"source_bucket_id": src_id, "destination_bucket_id": dst_id,
+                                                 "amount": amount})]
+        if not prep.get("ok", True):
+            return respond("MESSAGE", prep["message"] + " Nothing was moved.", intent="BUCKET_TRANSFER")
+        return respond("NAVIGATE_TO_BUCKET_TRANSFER_CONFIRMATION", "Please review the move.", draft_id=prep["draft_id"],
+                       intent="BUCKET_TRANSFER")
+
+    @staticmethod
+    def _afford(text, low, state, last, respond, ents):
+        """Affordability questions: answered from backend checks; nothing is prepared."""
+        bk = ents.get("buckets") or {}
+        src = (bk.get("source_bucket") or bk.get("bucket") or {})
+        amount = (ents.get("amount") or {}).get("value")
+        biller = ents.get("biller") or next((v for k, v in BILLER_WORDS.items() if k in low), None)
+        kind = "bill_payment" if (biller or re.search(r"\bbill\b", low)) else "transfer"
+        if kind == "bill_payment" and amount is None and biller:
+            bill = last("get_outstanding_bill")
+            if bill is None:
+                return [("get_outstanding_bill", {"biller_id": biller})]
+            amount = bill.get("amount") if bill.get("has_outstanding_bill") else None
+        if amount is None:
+            if src.get("status") == "resolved":
+                found = last("search_buckets")
+                if found is None:
+                    return [("search_buckets", {"search_term": src["customer_wrote"]})]
+                return respond("SHOW_BUCKETS", "Here is what that bucket has.",
+                               bucket_ids=[b["bucket_id"] for b in found.get("matches", [])], intent="CHECK_BALANCE")
+            return respond("CLARIFICATION_REQUIRED", "How much do you want to check?", awaiting="amount")
+        impact = last("calculate_payment_impact")
+        if impact is None:
+            args = {"transaction_type": kind, "amount": amount}
+            if src.get("status") == "resolved":
+                args["source_bucket_id"] = src["bucket_id"]
+            if biller:
+                args["biller_id"] = biller
+            return [("calculate_payment_impact", args)]
+        if not impact.get("ok", True):
+            return respond("MESSAGE", impact.get("message", "I couldn't check that."))
+        sb = impact.get("source_bucket")
+        if sb:
+            if sb.get("affordable_from_this_bucket"):
+                msg = f"Yes. Your {sb['name']} bucket can cover FJD {impact['total_debit']} including the fee."
+            else:
+                msg = f"Not from your {sb['name']} bucket."
+                msg += (" Another bucket can cover it." if impact["funding"] == "single_bucket" else
+                        " It could be covered by combining buckets." if impact["funding"] == "consolidation" else
+                        " You don't have enough eligible funds for it.")
+        else:
+            msg = {"single_bucket": f"Yes. FJD {impact['total_debit']} including the fee can come from one of your buckets.",
+                   "consolidation": f"Not from a single bucket, but FJD {impact['total_debit']} including the fee is "
+                                    "possible by combining your buckets.",
+                   "insufficient_eligible_funds": "No. You don't have enough eligible funds for that, even across your "
+                                                  "buckets."}[impact["funding"]]
+        return respond("MESSAGE", msg + " Nothing has been prepared.")

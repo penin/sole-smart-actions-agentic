@@ -30,7 +30,7 @@ def test_requires_a_session(client):
 
 def test_transfer_confirm_authorize_once(client):
     h = sign_in(client)
-    out = client.post("/api/agent/message", json={"text": "Send $50 to Mere"}, headers=h).json()
+    out = client.post("/api/agent/message", json={"text": "Send $50 to Mere from my Disposable bucket"}, headers=h).json()
     resp = out["response"]
     assert resp["type"] == "NAVIGATE_TO_TRANSFER_CONFIRMATION" and resp["ui_action"] == "OPEN_TRANSFER_CONFIRMATION"
     d = resp["data"]["draft"]
@@ -51,7 +51,7 @@ def test_transfer_confirm_authorize_once(client):
 
 def test_other_customers_cannot_touch_a_draft(client):
     h1, h2 = sign_in(client), sign_in(client, "CUST-002")
-    d = client.post("/api/agent/message", json={"text": "Send $50 to Mere"}, headers=h1).json()["response"]["data"]["draft"]
+    d = client.post("/api/agent/message", json={"text": "Send $50 to Mere from my Disposable bucket"}, headers=h1).json()["response"]["data"]["draft"]
     for path, body in [("confirm", {"version": 1}), ("authorize", {"simulated_pin": "1357"}), ("cancel", {})]:
         r = client.post(f"/api/agent/drafts/{d['draft_id']}/{path}", json=body, headers=h2)
         assert r.status_code == 400 and r.json()["detail"]["error"] == "DRAFT_NOT_FOUND"
@@ -64,8 +64,14 @@ def test_contact_selection_round_trip(client):
     ratu = next(o for o in options if o["name"] == "Jone Ratu")
     second = client.post("/api/agent/message", json={"text": "Jone Ratu", "conversation_id": first["conversation_id"],
                                                      "selected_contact_id": ratu["contact_id"]}, headers=h).json()
-    assert second["response"]["data"]["draft"]["recipient_name"] == "Jone Ratu"
-    assert second["response"]["data"]["draft"]["amount"] == "50.00"
+    assert second["response"]["type"] == "BUCKET_SELECTION_REQUIRED"            # buckets: then the source bucket
+    opt = next(o for o in second["response"]["data"]["bucket_options"] if o["name"] == "Disposable")
+    assert opt["display"] == {"background_class": "bg-pink", "icon_class": "bi-cash-coin"}   # from the backend config
+    third = client.post("/api/agent/message", json={"text": "Disposable", "conversation_id": first["conversation_id"],
+                                                    "selected_bucket_id": opt["bucket_id"]}, headers=h).json()
+    d = third["response"]["data"]["draft"]
+    assert d["recipient_name"] == "Jone Ratu" and d["amount"] == "50.00" and d["source_bucket"]["name"] == "Disposable"
+    assert d["destination_bucket"]["default_destination"] is True and "balance" not in d["destination_bucket"]
 
 
 def test_all_modes_selectable_and_validated(client):
@@ -81,3 +87,25 @@ def test_pin_format_is_validated_and_never_echoed(client):
     h = sign_in(client)
     r = client.post("/api/agent/drafts/DRF-X/authorize", json={"simulated_pin": "not-a-pin"}, headers=h)
     assert r.status_code == 422 and "not-a-pin" not in r.text
+
+
+def test_bucket_config_endpoint_is_cacheable_by_version(client):
+    r = client.get("/api/agent/bucket-config")
+    body = r.json()
+    assert r.status_code == 200 and len(body["rows"]) == 43 and r.headers["etag"] == f'"{body["version"]}"'
+    assert "max-age" in r.headers["cache-control"] and "balance" not in json.dumps(body)
+
+
+def test_consolidated_payment_round_trip_and_production_hides_the_audit(client, monkeypatch):
+    h = sign_in(client, "CUST-003")
+    out = client.post("/api/agent/message", json={"text": "Send $60 to Jone Ratu."}, headers=h).json()
+    r = out["response"]
+    assert r["type"] == "NAVIGATE_TO_CONSOLIDATED_PAYMENT_CONFIRMATION" and r["data"]["draft"]["composite"] is True
+    d = r["data"]["draft"]
+    bad = client.post(f"/api/agent/drafts/{d['draft_id']}/confirm", json={"version": 1, "plan_hash": "other"}, headers=h)
+    assert bad.status_code == 400 and bad.json()["detail"]["error"] == "DRAFT_CHANGED"
+    assert client.post(f"/api/agent/drafts/{d['draft_id']}/confirm", json={"version": 1, "plan_hash": d["plan_hash"]},
+                       headers=h).status_code == 200
+    monkeypatch.setenv("APP_ENV", "production")
+    receipt = client.post(f"/api/agent/drafts/{d['draft_id']}/authorize", json={"simulated_pin": "8642"}, headers=h).json()
+    assert receipt["composite"] is True and receipt["total_wallet_deduction"] == "60.25" and "audit" not in receipt

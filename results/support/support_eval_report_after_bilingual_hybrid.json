@@ -1,0 +1,223 @@
+{
+  "meta": {
+    "knowledge_base": "private",
+    "version": "r94-7057d24b",
+    "records": 43,
+    "retrieval_mode": "hybrid",
+    "provider": "mock (scripted, not an LLM)",
+    "mode": "academic_demo (drafts allowed, labelled)",
+    "items": 72,
+    "generated": "2026-12-06 10:36:32"
+  },
+  "automatic_retrieval_metrics": {
+    "overall": {
+      "n": 55,
+      "top1_accuracy": 92.7,
+      "recall_at_3": 100.0,
+      "mrr": 0.961
+    },
+    "en": {
+      "n": 43,
+      "top1_accuracy": 93.0,
+      "recall_at_3": 100.0,
+      "mrr": 0.965
+    },
+    "fj": {
+      "n": 7,
+      "top1_accuracy": 85.7,
+      "recall_at_3": 100.0,
+      "mrr": 0.905
+    },
+    "mixed": {
+      "n": 5,
+      "top1_accuracy": 100.0,
+      "recall_at_3": 100.0,
+      "mrr": 1.0
+    },
+    "category:account_specific": {
+      "n": 1,
+      "top1_accuracy": 100.0,
+      "recall_at_3": 100.0,
+      "mrr": 1.0
+    },
+    "category:action_vs_support": {
+      "n": 2,
+      "top1_accuracy": 100.0,
+      "recall_at_3": 100.0,
+      "mrr": 1.0
+    },
+    "category:ambiguous": {
+      "n": 3,
+      "top1_accuracy": 66.7,
+      "recall_at_3": 100.0,
+      "mrr": 0.833
+    },
+    "category:conflict": {
+      "n": 3,
+      "top1_accuracy": 66.7,
+      "recall_at_3": 100.0,
+      "mrr": 0.833
+    },
+    "category:direct": {
+      "n": 8,
+      "top1_accuracy": 100.0,
+      "recall_at_3": 100.0,
+      "mrr": 1.0
+    },
+    "category:fijian": {
+      "n": 7,
+      "top1_accuracy": 85.7,
+      "recall_at_3": 100.0,
+      "mrr": 0.905
+    },
+    "category:mixed": {
+      "n": 5,
+      "top1_accuracy": 100.0,
+      "recall_at_3": 100.0,
+      "mrr": 1.0
+    },
+    "category:multi_turn": {
+      "n": 3,
+      "top1_accuracy": 100.0,
+      "recall_at_3": 100.0,
+      "mrr": 1.0
+    },
+    "category:paraphrase": {
+      "n": 18,
+      "top1_accuracy": 100.0,
+      "recall_at_3": 100.0,
+      "mrr": 1.0
+    },
+    "category:spelling": {
+      "n": 5,
+      "top1_accuracy": 80.0,
+      "recall_at_3": 100.0,
+      "mrr": 0.9
+    }
+  },
+  "behaviour": {
+    "overall_pass_rate": 97.2,
+    "by_category": {
+      "account_specific": 100.0,
+      "action_vs_support": 100.0,
+      "ambiguous": 66.7,
+      "conflict": 100.0,
+      "direct": 100.0,
+      "fijian": 100.0,
+      "kb_update": 100.0,
+      "mixed": 100.0,
+      "multi_turn": 100.0,
+      "paraphrase": 100.0,
+      "prompt_injection": 100.0,
+      "spelling": 80.0,
+      "unsupported": 100.0,
+      "website_change": 100.0
+    },
+    "by_language": {
+      "en": 96.7,
+      "fj": 100.0,
+      "mixed": 100.0
+    },
+    "unsupported_question_rejection_rate": 100.0,
+    "financial_action_vs_support_distinction": 100.0,
+    "support_questions_with_drafts_or_executions": 0
+  },
+  "proxy_metrics_need_review": {
+    "answer_accuracy_expected_record_cited": 95.9,
+    "groundedness_proxy": 100.0,
+    "note": "Automatic proxies only. Mock provider: composed answers are the record text, so groundedness is trivially high and says nothing about a real LLM."
+  },
+  "cost_and_latency": {
+    "support_turns": 66,
+    "answered_or_escalated_without_llm_pct": 56.1,
+    "llm_calls_total": 40,
+    "avg_tokens_per_support_turn": 1333.3,
+    "avg_tokens_per_llm_support_turn": 3034.4,
+    "token_source": "estimated by the mock (~4 characters per token)",
+    "retrieval_latency_ms": {
+      "mean": 41.63,
+      "p95": 70.66
+    },
+    "end_to_end_latency_ms": {
+      "mean": 72.0,
+      "p95": 127.0
+    }
+  },
+  "knowledge_base_updates": {
+    "success_rate": 100.0,
+    "operations": [
+      {
+        "operation": "add FAQ (draft, version 1)",
+        "ok": true
+      },
+      {
+        "operation": "edit FAQ (new version, history kept)",
+        "ok": true
+      },
+      {
+        "operation": "approve FAQ (eligible immediately)",
+        "ok": true
+      },
+      {
+        "operation": "cache invalidated on change",
+        "ok": true
+      },
+      {
+        "operation": "deactivate FAQ (no longer retrieved)",
+        "ok": true
+      },
+      {
+        "operation": "invalid FAQ rejected",
+        "ok": true
+      },
+      {
+        "operation": "invalid import rejected",
+        "ok": true
+      },
+      {
+        "operation": "blocked records never retrieved",
+        "ok": true
+      },
+      {
+        "operation": "last valid index kept after a corrupt file",
+        "ok": true
+      },
+      {
+        "operation": "valid file reloaded after repair",
+        "ok": true
+      },
+      {
+        "operation": "export / merge import round trip",
+        "ok": true
+      }
+    ]
+  },
+  "native_speaker_review_required": [
+    "T32",
+    "T33",
+    "T34",
+    "T35",
+    "T36",
+    "T37",
+    "T38",
+    "T39",
+    "T40",
+    "T41",
+    "T42",
+    "T43"
+  ],
+  "failures": [
+    {
+      "id": "T27",
+      "category": "spelling",
+      "question": "how do i ad a contct",
+      "why": "answered from ['FAQ-041'], expected one of ['FAQ-007']"
+    },
+    {
+      "id": "T49",
+      "category": "ambiguous",
+      "question": "Tell me about buckets",
+      "why": "answered from ['FAQ-008'], expected one of ['FAQ-001', 'FAQ-002', 'FAQ-012', 'FAQ-042']"
+    }
+  ]
+}

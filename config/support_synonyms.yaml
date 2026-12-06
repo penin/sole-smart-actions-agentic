@@ -1,0 +1,119 @@
+# Sole support terminology: customer wording -> the words Sole's FAQ records use.
+#
+# Sole staff and developers can extend this file without touching code. It is re-read automatically when it changes
+# (no restart), and its version is part of the answer-cache key.
+#
+# synonyms   Each phrase found in a customer question ADDS the canonical term to the retrieval query. The customer's
+#            own words are always kept (nothing is replaced), so the original meaning is preserved and the trace shows
+#            exactly what was added. `not_with` skips the rule when another phrase shows a different meaning
+#            ("top up FHUT" is a bill payment, not a deposit).
+# topics     The subject of a question, used to tell a NEW question from a FOLLOW-UP: a question that names its own
+#            topic is searched on its own; a question without one ("What documents do I need?") may be read with the
+#            previous support topic. `label` is the wording used when a follow-up is rewritten into a standalone
+#            query. Matching is on whole words / phrases, after synonyms are applied.
+# generic    Words that carry no topic on their own ("account", "money", "app"); a question made only of these is too
+#            vague to search without context.
+#
+# Phrases are matched case-insensitively on whole words. Keep entries lower-case.
+
+version: 2
+
+synonyms:
+  - canonical: deposit
+    phrases: [add funds, add money, adding money, top up, top-up, topup, fund my account, fund my wallet, fund my sole,
+              fund account, put money, put money in, put money into, load money, cash in, money into sole, money into my sole]
+    not_with: [fhut, unit trust, airtime, phone credit, data bundle]
+  - canonical: withdraw
+    phrases: [cash out, take money out, take out money, take out, get cash, collect cash, money out]
+  - canonical: transfer send money
+    phrases: [send funds, pay another sole member, pay another sole user, move money to someone]
+  # Sole's website presents buckets ("sub accounts") as the way to budget, so budgeting questions also search buckets.
+  - canonical: budget buckets
+    phrases: [budget, budgets, budgeting, spending plan, manage spending, manage my spending, plan my spending,
+              track my spending]
+  - canonical: savings buckets
+    phrases: [savings pot, savings pots, sub account, sub accounts, sub-account, sub-accounts, savings jar, savings goal]
+  - canonical: stack automatic distribution
+    phrases: [distribute automatically, automatic distribution, automatically distribute, auto distribute]
+  - canonical: groupwealth
+    phrases: [group account, group accounts, group wallet, group savings, community account, church account,
+              club account, family account]
+  - canonical: efl electricity bill
+    phrases: [electricity bill, power bill, light bill, power]
+  - canonical: waf water bill
+    phrases: [water bill]
+  - canonical: contact support
+    phrases: [customer service, customer care, helpdesk, help desk, help team, support team, get in touch, call sole,
+              email sole, speak to someone]
+  - canonical: delete
+    phrases: [remove, erase, close a bucket]
+  - canonical: register
+    phrases: [sign up, signup, open a new sole account, open a sole account, create a sole account]
+  - canonical: login
+    phrases: [log in, sign in, signin]
+  - canonical: mobile number
+    phrases: [phone number]
+  - canonical: merchant
+    phrases: [store, shop, shops, vendor, market vendor]
+  - canonical: download statement
+    phrases: [export, account history]
+  - canonical: fees
+    phrases: [how much does it cost, cost, costs, charge, charges, charged, price]
+
+topics:
+  # iTaukei terms after each English list are a DRAFT written by the development team (fluent-speaker review pending)
+  - label: GroupWealth
+    terms: [groupwealth, group wealth, group, groups, committee, signatory, signatories, constitution, office bearers,
+            ilawalawa, akaude ni ilawalawa]
+  - label: buckets
+    terms: [bucket, buckets, savings buckets, locked buckets,
+            vokete, bulukau]
+  - label: Stack
+    terms: [stack]
+  - label: budgeting
+    terms: [budget, budgets, allocation, allocations, allocate]
+  - label: deposits
+    terms: [deposit, deposits, depositing,
+            vakacuruma, vakacuru, deposit taka]
+  - label: overseas deposits
+    terms: [ria, remittance, remit, overseas, abroad, pacific, samoa, tonga, new zealand, australia,
+            valagi, yanuyanu, pasifika]
+  - label: withdrawals
+    terms: [withdraw, withdrawal, withdrawals, withdrawing, cash,
+            withdraw taka, taura na ilavo, kauta na ilavo, kauta mai nai lavo]
+  - label: transfers
+    terms: [transfer, transfers, send money,
+            vakauta, tosoya]
+  - label: bills
+    terms: [bill, bills, biller, billers, efl, waf, fhut, electricity, water, payee,
+            bili, livaliva, wai]
+  - label: merchant payments
+    terms: [merchant, merchants, qr, groceries,
+            sitoa, dauveivoli, kakana]
+  - label: password
+    terms: [password, login,
+            vosanicuru]
+  - label: PIN
+    terms: [pin]
+  - label: contacts
+    terms: [add a contact, contacts, contact list, payees list,
+            veitaratara, wekani]
+  - label: Sole support
+    terms: [contact support, contact sole, support, help centre]
+  - label: statements
+    terms: [statement, statements, download statement,
+            itukutuku ni akaude, itukutuku ni noqu akaude]
+  - label: registration
+    terms: [register, registration, install, activate, activation, id, identity, identification, verification,
+            passport, licence, license, selfie,
+            rejisita, lewena, vakadinadina, ivola ni vakadinadina]
+  - label: Post Fiji
+    terms: [post fiji, post office]
+
+# iTaukei generic / function words (draft, pending fluent-speaker review) are listed at the end.
+generic: [account, accounts, money, funds, fund, sole, app, application, wallet, phone, use, using, way, ways, set, up,
+          later, now, today, thing, things, something, one, ones, work, works, start, open, make, new, help, add, get,
+          see, find, change, possible, able, else, there, still, first, then, again, same, other, another, own, much,
+          many, long,
+          vakacava, cava, rawa, caka, cakava, au, na, e, ena, ki, mai, vei, noqu, nomu, meu, niu, me, dua, tale, tiko,
+          ilavo, lavo, akaude, sa, se, kei, ni, qo, oqo, via, kila, gadrevi, gadreva, vinakati, rawa ni, taka, vatavata]

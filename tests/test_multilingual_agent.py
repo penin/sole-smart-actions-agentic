@@ -59,12 +59,17 @@ def test_language_summary_reports_every_metric(assistant):
 @needs_weights
 def test_trace_shows_language_entities_templates_and_latency(assistant):
     assistant.reset()
-    t = assistant.handle("CUST-001", "Au via vakauta e lima na dola vei Mere")["trace"]
+    first = assistant.handle("CUST-001", "Au via vakauta e lima na dola vei Mere")
+    t = first["trace"]
     lang = t["language"]
     assert lang["detected_language"] == "fj" and lang["certainty"] == "high" and lang["response_language"] == "fj"
     assert t["classifier"]["model"] == "goldfish_fijian" and t["classifier"]["intent"] == "TRANSFER_MONEY"
     assert t["entities"]["amount"]["value"] == "5.00" and t["entities"]["amount"]["source_text"] == "lima na dola"
-    assert t["localization"]["template_key"] == "transfer_confirmation"
+    assert t["localization"]["template_key"] == "choose_source_bucket_transfer"       # buckets: choose the source
+    opt = next(o for o in first["response"]["data"]["bucket_options"] if o["name"] == "Disposable")
+    chosen = assistant.handle("CUST-001", "Disposable", conversation_id=first["conversation_id"],
+                              selection={"bucket_id": opt["bucket_id"]})["trace"]
+    assert chosen["localization"]["template_key"] == "transfer_confirmation" and chosen["totals"]["llm_calls"] == 0
     assert t["localization"]["template_review"] == "PENDING_FLUENT_SPEAKER_REVIEW"
     assert t["localization"]["normalization_used"] is True
     assert {"language_detection", "classifier", "llm", "tools", "total"} <= set(t["totals"]["latency_ms"])
@@ -77,6 +82,11 @@ def test_short_replies_keep_the_language_and_clear_switches_change_it(assistant)
     b = assistant.handle("CUST-001", "Jone Ratu", conversation_id=a["conversation_id"])
     assert b["response"]["language"] == "fj" and not b["trace"]["language"]["switch"]["applied"]
     assert b["trace"]["language"]["follow_up"] is True
+    assert b["response"]["type"] == "BUCKET_SELECTION_REQUIRED"                # buckets: the customer picks the source
+    opt = next(o for o in b["response"]["data"]["bucket_options"] if o["name"] == "Disposable")
+    b2 = assistant.handle("CUST-001", "Disposable", conversation_id=a["conversation_id"],
+                          selection={"bucket_id": opt["bucket_id"]})
+    assert b2["response"]["language"] == "fj" and b2["response"]["type"] == "NAVIGATE_TO_TRANSFER_CONFIRMATION"
     c = assistant.handle("CUST-001", "Actually make it $20", conversation_id=a["conversation_id"])
     assert c["response"]["language"] == "en" and c["trace"]["language"]["switch"]["applied"]
     assert c["response"]["data"]["draft"]["amount"] == "20.00"          # state survived the language switch
@@ -101,7 +111,7 @@ def test_the_simulated_pin_never_reaches_the_llm():
             return super().complete(request)
 
     a = SoleAssistant(Settings(provider="mock"), provider=Recording())
-    out = a.handle("CUST-001", "Au via vakauta e $20 vei Mere")
+    out = a.handle("CUST-001", "Au via vakauta e $20 vei Mere mai na noqu Disposable bucket")
     d = out["response"]["data"]["draft"]
     a.confirm("CUST-001", d["draft_id"], d["version"])
     a.authorize("CUST-001", d["draft_id"], a.bank.data["CUST-001"]["simulated_pin"], out["conversation_id"])
@@ -116,8 +126,8 @@ def test_a_misread_amount_never_reaches_the_confirmation_screen():
     """The model reads 'dua na drau' (100) as 200: rejected, the model corrects it, the draft is 100."""
     provider = ScriptedProvider([
         [("search_contacts", {"search_term": "Mere"})],
-        [("prepare_transfer", {"contact_id": "CON-103", "amount": "200.00"})],
-        [("prepare_transfer", {"contact_id": "CON-103", "amount": "100.00"})],
+        [("prepare_transfer", {"contact_id": "CON-103", "amount": "200.00", "source_bucket_id": "BKT-101"})],
+        [("prepare_transfer", {"contact_id": "CON-103", "amount": "100.00", "source_bucket_id": "BKT-101"})],
         [("respond", {"response_type": "MESSAGE", "message": "Draft ready."})],
     ])
     a = SoleAssistant(Settings(provider="mock"), provider=provider)
@@ -168,8 +178,8 @@ def test_fijian_templates_cover_every_english_key_with_the_same_placeholders():
 
 def test_templates_only_insert_backend_values():
     msg, fb = render("transfer_confirmation", "fj", currency="FJD", amount="20.00", recipient_name="Jone Ratu",
-                     fee="0.25", total="20.25")
-    assert not fb and "20.00" in msg and "Jone Ratu" in msg and "20.25" in msg
+                     fee="0.25", total="20.25", source_name="My EFL Money", destination_name="Disposable")
+    assert not fb and "20.00" in msg and "Jone Ratu" in msg and "20.25" in msg and "My EFL Money" in msg
     assert period_label({"start_date": "2026-11-17", "end_date": "2026-11-17", "label": "x"}, "fj") == "Tusiti 17 Noveba"
     assert period_label({"label": "last month", "start_date": "2026-10-01", "end_date": "2026-10-31"}, "en") == "Last month"
 
@@ -178,7 +188,7 @@ def test_templates_only_insert_backend_values():
 def test_a_cancel_request_cannot_end_on_the_confirmation_screen():
     """The model re-shows the draft instead of cancelling: rejected; on correction it cancels."""
     a = SoleAssistant(Settings(provider="mock"), provider=MockPolicyProvider())
-    first = a.handle("CUST-001", "Au via vakauta e $30 vei Mere")
+    first = a.handle("CUST-001", "Au via vakauta e $30 vei Mere mai na noqu Disposable bucket")
     draft_id = first["response"]["data"]["draft"]["draft_id"]
     a.orchestrator.provider = ScriptedProvider([
         [("respond", {"response_type": "NAVIGATE_TO_TRANSFER_CONFIRMATION", "message": "", "draft_id": draft_id})],

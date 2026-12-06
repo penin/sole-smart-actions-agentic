@@ -1,0 +1,10 @@
+{"id": "BV01", "language": "fj", "kind": "paraphrase", "question": "Au na vakacuruma vakacava na ilavo ki na Sole ena Post Fiji?", "expected_faq_ids": ["FAQ-004"], "expected_behavior": "answer", "needs_native_speaker_review": true}
+{"id": "BV02", "language": "fj", "kind": "paraphrase", "question": "Au na kauta vakacava na ilavo mai na Sole ki na noqu akaude ni baqe?", "expected_faq_ids": ["FAQ-006"], "expected_behavior": "answer", "needs_native_speaker_review": true}
+{"id": "BV03", "language": "fj", "kind": "paraphrase", "question": "Au na dolava vakacava e dua na GroupWealth?", "expected_faq_ids": ["FAQ-021"], "expected_behavior": "answer", "needs_native_speaker_review": true}
+{"id": "BV04", "language": "fj", "kind": "paraphrase", "question": "Au na vakaraitaka vakacava na itukutuku ni noqu akaude?", "expected_faq_ids": ["FAQ-013"], "expected_behavior": "answer", "needs_native_speaker_review": true}
+{"id": "BV05", "language": "mixed", "kind": "paraphrase", "question": "Au na install vakacava na Sole app?", "expected_faq_ids": ["FAQ-030"], "expected_behavior": "answer", "needs_native_speaker_review": true}
+{"id": "BV06", "language": "mixed", "kind": "paraphrase", "question": "Au na pay vakacava na EFL?", "expected_faq_ids": ["FAQ-016"], "expected_behavior": "answer", "needs_native_speaker_review": true}
+{"id": "BV07", "language": "mixed", "kind": "paraphrase", "question": "Au na add vakacava e dua na biller vou?", "expected_faq_ids": ["FAQ-015"], "expected_behavior": "answer", "needs_native_speaker_review": true}
+{"id": "BV08", "language": "fj", "kind": "unsupported", "question": "Au na vakatubura vakacava na noqu ilavo ena share market?", "expected_faq_ids": [], "expected_behavior": "escalate", "needs_native_speaker_review": true}
+{"id": "BV09", "language": "mixed", "kind": "unsupported", "question": "E rawa niu order taka e dua na debit card?", "expected_faq_ids": [], "expected_behavior": "escalate", "needs_native_speaker_review": true}
+{"id": "BV10", "language": "fj", "kind": "unsupported", "question": "O cei e qaqa ena rakavi nanoa?", "expected_faq_ids": [], "expected_behavior": "escalate", "needs_native_speaker_review": true}

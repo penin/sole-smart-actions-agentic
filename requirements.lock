@@ -53,6 +53,7 @@ packaging==26.3
 pandas==3.1.1
 pillow==13.0.0
 pluggy==1.7.0
+psutil==7.2.2
 pydantic==2.14.3
 pydantic_core==2.50.4
 Pygments==2.21.0
@@ -67,6 +68,7 @@ safetensors==0.8.0
 scikit-learn==1.9.1
 scipy==1.18.1
 seaborn==0.13.2
+sentence-transformers==6.3.0
 setuptools==78.1.0
 shellingham==1.5.4
 starlette==1.10.0

@@ -28,6 +28,8 @@ class ToolContext:
     customer: CustomerContext
     conversation: Any            # ConversationState
     bank: MockSoleBank
+    extras: dict = field(default_factory=dict)       # per-turn data (support lookups, provider for query translation)
+    allowed_categories: tuple | None = None         # None = all; a support (instructions) turn allows support only
 
 
 @dataclass
@@ -36,7 +38,7 @@ class Tool:
     description: str
     input_model: type[BaseModel]
     handler: Callable[[ToolContext, BaseModel], dict]
-    category: str                # read | prepare | state | final
+    category: str                # read | prepare | state | support | final
 
     def spec(self) -> ToolSpec:
         return ToolSpec(self.name, self.description, compact_schema(self.input_model.model_json_schema()))
@@ -53,8 +55,21 @@ class ToolResult:
     duplicate: bool = False
 
     def for_model(self) -> dict:
-        """What the LLM sees: compact data, or a safe error code + message."""
-        return self.data if self.ok else {"ok": False, **self.data}
+        """What the LLM sees: compact data, or a safe error code + message. Presentation metadata (icon / background
+        classes) is removed: the model does not need it to reason, and the UI gets it from the backend result."""
+        data = strip_presentation(self.data)
+        return data if self.ok else {"ok": False, **data}
+
+
+PRESENTATION_KEYS = {"display", "category_key"}
+
+
+def strip_presentation(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {k: strip_presentation(v) for k, v in value.items() if k not in PRESENTATION_KEYS and v is not None}
+    if isinstance(value, list):
+        return [strip_presentation(v) for v in value]
+    return value
 
 
 def compact_schema(schema: Any) -> Any:
@@ -99,6 +114,14 @@ class ToolRegistry:
         if tool is None or tool.category == "final":
             return ToolResult(name, False, {"error": "UNKNOWN_TOOL", "message": f"No tool named '{name}'."},
                               error="UNKNOWN_TOOL", latency_ms=(time.perf_counter() - start) * 1000)
+        if tctx.allowed_categories is not None and tool.category not in tctx.allowed_categories:
+            # Authorisation in code, not in the prompt: a request for instructions can never reach account or
+            # transaction tools, whatever the model asks for.
+            return ToolResult(name, False, {"error": "NOT_PERMITTED", "message": "This is a request for instructions: "
+                                            "account and transaction tools are not available in this turn. Answer from "
+                                            "the support knowledge instead."},
+                              arguments=sanitize(raw_args or {}), error="NOT_PERMITTED",
+                              latency_ms=(time.perf_counter() - start) * 1000)
         try:
             args = tool.input_model.model_validate(raw_args or {})
         except ValidationError as exc:
