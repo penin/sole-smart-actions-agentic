@@ -312,6 +312,11 @@ export type AgentResponseType =
   | "NAVIGATE_TO_BUCKET_TRANSFER_CONFIRMATION"
   | "NAVIGATE_TO_CONSOLIDATED_PAYMENT_CONFIRMATION"
   | "INSUFFICIENT_ELIGIBLE_FUNDS"
+  | "BUDGET_PLAN_PREVIEW"
+  | "BUCKET_CATEGORY_SELECTION_REQUIRED"
+  | "SIMILAR_BUCKETS_FOUND"
+  | "NAVIGATE_TO_BUCKET_CREATION_CONFIRMATION"
+  | "NAVIGATE_TO_BUDGET_SETUP_CONFIRMATION"
   | "ERROR";
 
 /** Presentation metadata for a bucket, always supplied by the backend (never mapped in the frontend). */
@@ -346,6 +351,7 @@ export interface Bucket {
   available_before?: string;
   // selection options
   position?: number;
+  suggested?: boolean;
   reason?: string;
   reason_text?: string;
   match?: string;
@@ -401,7 +407,7 @@ export interface SupportData {
 
 export interface Draft {
   draft_id: string;
-  type: "transfer" | "bill_payment" | "internal_transfer";
+  type: "transfer" | "bill_payment" | "internal_transfer" | "bucket_setup";
   status: string;
   version: number;
   recipient_type: string;
@@ -426,6 +432,100 @@ export interface Draft {
   total_wallet_deduction?: string;
   wallet_balance_before?: string;
   wallet_balance_after?: string;
+  // bucket_setup drafts (bucket creation, create-and-fund, budget setup / funding)
+  setup_kind?: "creation" | "budget";
+  requires_pin?: boolean;
+  money_moves?: boolean;
+  new_buckets?: NewBucketProposal[];
+  allocations?: SetupAllocation[];
+  retained?: (Bucket & { amount: string; purposes: string[] })[];
+  total_allocated?: string;
+  creation_fees?: string;
+}
+
+/** A proposed new bucket (validated by the backend against the taxonomy and creation rules). */
+export interface NewBucketProposal {
+  name: string;
+  category_key: string;
+  category?: string;
+  subcategory?: string;
+  policy_class?: string;
+  display?: BucketDisplay;
+  initial_balance?: string;
+  creation_fee?: string;
+  restrictions?: string;
+  required_fields?: string[];
+  savings_goal?: string;
+  balance_after?: string;
+  ref?: string;
+}
+
+export interface SetupAllocation {
+  to: Bucket & { new?: boolean; ref?: string; locked_before?: boolean; locked_after?: boolean };
+  amount: string;
+  fee: string;
+  purposes: string[];
+  combined_lines?: boolean;
+}
+
+export interface BudgetLineResolution {
+  status: "existing" | "choose" | "new" | "needs_goal" | "needs_category" | "restricted";
+  bucket?: Bucket;
+  candidates?: Bucket[];
+  new_option?: NewBucketProposal | null;
+  proposal?: NewBucketProposal;
+  category_options?: { category_key: string; category: string; subcategory: string; display?: BucketDisplay }[];
+  reason?: string;
+  chosen?: boolean;
+  fundable?: boolean;
+}
+
+export interface BudgetLine {
+  line_id: string;
+  purpose: string;
+  amount: string;
+  frequency: string | null;
+  plan_period_amount: string;
+  normalised_from?: string;
+  resolution: BudgetLineResolution;
+}
+
+export interface BudgetPlanView {
+  plan_id: string;
+  version: number;
+  currency: string;
+  frequency: string | null;
+  period_label: string | null;
+  income: string | null;
+  income_frequency: string | null;
+  lines: BudgetLine[];
+  total_allocated: string;
+  unallocated: string | null;
+  shortfall: string | null;
+  over_budget: boolean;
+  percent_allocated: string | null;
+  normalisation_notes?: string[] | null;
+  annual?: { periods_per_year: number; allocated: string; income?: string; remaining?: string; note: string };
+  counts: { existing: number; new: number; unresolved: number; restricted: number };
+  ready: boolean;
+  actions: { setup_only: boolean; fund_now: boolean; fund_existing: boolean };
+  funding: { total_to_fund: string; existing_only_total: string; suggested_source?: Bucket & { sufficient?: boolean };
+    source_options: Bucket[] };
+}
+
+/** A control on the budget card (validated again by the backend against the current plan version). */
+export interface BudgetOp {
+  plan_id: string;
+  version: number;
+  op: "set" | "remove" | "add" | "set_income" | "choose" | "action";
+  line_id?: string;
+  amount?: string;
+  purpose?: string;
+  bucket_id?: string;
+  goal?: string;
+  category_key?: string;
+  action?: "setup_only" | "fund_now" | "fund_existing";
+  source_bucket_id?: string;
 }
 
 export interface SoleTransaction {
@@ -468,6 +568,12 @@ export interface AgentResponse {
     funding?: { required: string; eligible: string; shortfall: string; currency: string; locked_savings: string;
       restricted_investments: string; ineligible: Bucket[] };
     transactions?: { transactions: SoleTransaction[]; returned: number; matching: number; currency: string };
+    budget?: BudgetPlanView;
+    budget_problem?: { code: string; message?: string; available?: string; required?: string; shortfall?: string;
+      held?: string; balance?: string } | null;
+    similar_buckets?: Bucket[];
+    proposal?: NewBucketProposal | null;
+    category_options?: { category_key: string; category: string; subcategory: string; display?: BucketDisplay }[];
     options?: { contact_id: string; name: string; position?: number; secondary?: string; suggested?: boolean }[];
     choices?: { label: string }[];
     summary?: Record<string, unknown>;
@@ -593,6 +699,8 @@ export interface TraceBuckets {
   resolution?: Record<string, unknown>;
   presentation_chars_kept_from_llm?: number;
   state?: Record<string, unknown>;
+  budget_plan?: { plan_id: string; version: number; income: string | null; cadence: string | null; lines: number };
+  creation_pending?: { stage?: string; name?: string; category_key?: string };
 }
 
 export interface TraceSupport {
@@ -749,6 +857,12 @@ export interface Receipt {
   resulting_balances?: ResultingBalance[];
   audit?: { composite_id: string | null; movement_transaction_ids: string[]; wallet_before: string; wallet_after: string;
     reconciled: boolean };
+  setup_kind?: "creation" | "budget";
+  created_buckets?: Bucket[];
+  allocations?: { to: Bucket; amount: string; fee: string; purposes: string[] }[];
+  retained?: (Bucket & { amount: string })[];
+  total_allocated?: string;
+  pin_used?: boolean;
 }
 
 export interface SampleCategory {

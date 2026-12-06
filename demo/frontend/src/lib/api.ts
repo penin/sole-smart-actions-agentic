@@ -5,6 +5,7 @@ import type {
   AgentConfig,
   AgentMode,
   AgentTurnResult,
+  BudgetOp,
   CompareEntry,
   Draft,
   Receipt,
@@ -96,6 +97,7 @@ export const api = {
       none_of_these?: boolean;
       selected_bucket_id?: string | null;
       selected_recipient_bucket_id?: string | null;
+      budget_op?: BudgetOp | null;
       input_meta?: VoiceMeta | null;
     },
   ) => request<AgentTurnResult>("/api/agent/message", { method: "POST", headers: { "X-Session": token }, body: JSON.stringify(body) }),
@@ -110,6 +112,13 @@ export const api = {
       method: "POST",
       headers: { "X-Session": token },
       body: JSON.stringify({ simulated_pin: pin, conversation_id: conversationId }),
+    }),
+  // Confirmed EMPTY bucket creation only (no money moves); anything that moves money uses agentAuthorize (PIN).
+  agentExecute: (token: string, draftId: string, conversationId: string | null) =>
+    request<Receipt>(`/api/agent/drafts/${encodeURIComponent(draftId)}/execute`, {
+      method: "POST",
+      headers: { "X-Session": token },
+      body: JSON.stringify({ conversation_id: conversationId }),
     }),
   agentCancel: (token: string, draftId: string, conversationId: string | null) =>
     request<Draft>(`/api/agent/drafts/${encodeURIComponent(draftId)}/cancel`, {

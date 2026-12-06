@@ -12,6 +12,7 @@ only: it never executes a transaction and never asks for a PIN.
 
 from __future__ import annotations
 
+import os
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -45,7 +46,11 @@ def build_asr(client=None, settings=None):
                                           rate_per_minute=settings.rate_per_minute))
 
 
-def create_app(registry: ModelRegistry | None = None, router=None, assistant=None, asr=None) -> FastAPI:
+def create_app(registry: ModelRegistry | None = None, router=None, assistant=None, asr=None,
+               integration_settings=None) -> FastAPI:
+    from sole_smart_actions.integration.config import IntegrationSettings
+    settings = integration_settings or IntegrationSettings.from_env()   # fails closed on unsafe configuration
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.registry = registry or build_registry()
@@ -60,6 +65,19 @@ def create_app(registry: ModelRegistry | None = None, router=None, assistant=Non
             from sole_smart_actions.execution import SoleAssistant
             app.state.assistant = SoleAssistant(ml_router=app.state.router)
         app.state.asr = asr or build_asr()
+        from api_v1 import build_integration
+        app.state.integration = build_integration(app.state.assistant, app.state.asr, settings)
+        if os.environ.get("SMART_ACTIONS_PRELOAD_MODELS", "false").lower() in ("1", "true", "yes"):
+            # load the classifiers once at startup (in the background) instead of on the first request
+            import threading
+
+            def _warm():
+                for text, lang in (("check my balance", "en"), ("vakaraitaka na noqu ilavo", "fj")):
+                    try:
+                        app.state.router.predict(text, language=lang)
+                    except Exception:            # noqa: BLE001 - readiness reports model problems
+                        pass
+            threading.Thread(target=_warm, name="model-preload", daemon=True).start()
         sup = getattr(app.state.assistant, "support", None)
         if sup is not None:                     # pick up FAQ file changes even when nobody is asking questions
             sup.kb.start_watcher()
@@ -71,9 +89,27 @@ def create_app(registry: ModelRegistry | None = None, router=None, assistant=Non
         if sup is not None:
             sup.kb.stop_watcher()
 
-    app = FastAPI(title="Sole Smart Actions demo API", version="2.0.0", lifespan=lifespan)
-    app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-                       allow_methods=["GET", "POST", "PUT"], allow_headers=["*"])
+    app = FastAPI(title="Sole Smart Actions API", version="2.1.0", lifespan=lifespan,
+                  description="Versioned integration API for the Sole application under /api/v1 (see "
+                              "docs/integration/SOLE_SMART_ACTIONS_API.md); demo endpoints under /api/*.",
+                  docs_url="/docs" if settings.docs_enabled else None,
+                  redoc_url=None, openapi_url="/openapi.json" if settings.docs_enabled else None)
+    app.state.integration_settings = settings
+    import logging
+    api_log = logging.getLogger("sole_smart_actions.api")          # one structured JSON line per /api/v1 request
+    if not api_log.handlers:
+        h = logging.StreamHandler()
+        h.setFormatter(logging.Formatter("%(asctime)s %(name)s %(message)s"))
+        api_log.addHandler(h)
+        api_log.setLevel(logging.INFO)
+    # Browser access only for explicitly listed development origins; Sole should call this service server-to-server.
+    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
+                       allow_methods=["GET", "POST", "PUT", "DELETE"],
+                       allow_headers=["Authorization", "Content-Type", "X-Session", "X-Correlation-ID",
+                                      "X-Capture-Info", "X-Admin-Token"])
+    from api_v1 import install_error_handlers, router as v1_router, v1_unexpected_error, v1_validation_error
+    app.include_router(v1_router)
+    install_error_handlers(app)
     from agent_api import router as agent_router
     app.include_router(agent_router)
     from asr_api import router as asr_router
@@ -93,6 +129,8 @@ def create_app(registry: ModelRegistry | None = None, router=None, assistant=Non
 
     @app.exception_handler(RequestValidationError)
     async def validation_handler(request: Request, exc: RequestValidationError):
+        if request.url.path.startswith("/api/v1/"):
+            return v1_validation_error(request, exc)
         # Return field + message only; never echo the submitted text back into logs or errors.
         errors = [{"field": ".".join(str(p) for p in e["loc"][1:]), "message": e["msg"]} for e in exc.errors()]
         return JSONResponse(status_code=422, content={"detail": "Invalid request", "errors": errors})
@@ -103,6 +141,8 @@ def create_app(registry: ModelRegistry | None = None, router=None, assistant=Non
 
     @app.exception_handler(Exception)
     async def unexpected_handler(request: Request, exc: Exception):
+        if request.url.path.startswith("/api/v1/"):
+            return v1_unexpected_error(request, exc)
         return JSONResponse(status_code=500, content={"detail": f"Unexpected server error ({type(exc).__name__})"})
 
     @app.get("/api/health")
@@ -246,8 +286,9 @@ if __name__ == "__main__":
 
     import uvicorn
 
-    parser = argparse.ArgumentParser(description="Run the Sole Smart Actions demo API")
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8000)
+    parser = argparse.ArgumentParser(description="Run the Sole Smart Actions API (demo + /api/v1)")
+    parser.add_argument("--host", default=os.environ.get("SMART_ACTIONS_HOST", "127.0.0.1"))   # localhost by default
+    parser.add_argument("--port", type=int, default=int(os.environ.get("SMART_ACTIONS_PORT", "8000")))
     args = parser.parse_args()
-    uvicorn.run(app, host=args.host, port=args.port)
+    # uvicorn handles SIGINT / SIGTERM gracefully: in-flight requests finish, then the lifespan shutdown runs.
+    uvicorn.run(app, host=args.host, port=args.port, timeout_graceful_shutdown=20)

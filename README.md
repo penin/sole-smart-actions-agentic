@@ -99,7 +99,7 @@ UI → language routing → classifier (advisory hint) → execution routing ─
   - `cancel_pending_draft`.
 
   There is no execution tool. Confirmation and simulated authorisation are separate endpoints the agent cannot reach.
-- **Mock Sole backend:** synthetic FJD data for four customers with buckets (contacts include two called Jone; billers
+- **Mock Sole backend:** synthetic FJD data for five customers with buckets (contacts include two called Jone; billers
   EFL, WAF, Vodafone, Digicel and FHUT). Amounts are integer cents. The FJD 0.25 transfer fee and the limits are illustrative. The
   bank resets to a known state.
 - **Providers:** MIT Parley, either OpenAI-compatible (e.g. Llama 4 Maverick) or Anthropic Messages (e.g. Claude
@@ -292,6 +292,52 @@ assistant now works with them (design, rules and open questions: [docs/buckets.m
 - **Tests:** `tests/test_buckets.py` (deterministic), `demo/frontend/src/__tests__/Buckets.test.tsx`, and a small live
   smoke test, `scripts/smoke_buckets_live.py` (results in `results/buckets/live_smoke/`). The planned five-principle
   evaluation additions are in [docs/bucket_evaluation_plan.md](docs/bucket_evaluation_plan.md) (not run yet).
+
+## Budgets and new buckets (Assignment 2, step 7)
+
+Customers can plan their income and create buckets conversationally (design, rules and open questions:
+[docs/budget.md](docs/budget.md)).
+
+- **Plan only:** "I get paid $800 every fortnight. I want to set aside $200 for rent, $100 for groceries ..." gives a
+  budget card (allocated FJD 530.00, unallocated FJD 270.00, 66.25%, stacked bar, yearly estimate) that matches existing
+  buckets, proposes missing ones and asks which Savings bucket to use. Planning figures only: income is never treated
+  as available money, and a cadence never schedules anything.
+- **Edit** by chat ("Make groceries $150", "Remove rent", "Put another $20 towards savings") or on the card; questions
+  ("How much will I have left?") never change the plan.
+- **Set up buckets only** (no money moves; confirmation only) or **Set up and fund now** from a bucket the customer
+  chooses: ONE composite draft, one confirmation and one PIN, executed atomically with full rollback.
+- **Create a bucket:** "Create a Netflix bucket", "I want to save $5,000 for a car", "Create a bucket for investing in
+  FHUT", "Create a groceries bucket and put $50 in it from Disposable". Categories come from the 43-row taxonomy;
+  similar existing buckets are shown first; Savings goals are the customer's own; a second Disposable is refused.
+- **Tools:** 6 new (`get_bucket_categories`, `prepare_bucket_creation`, `prepare_bucket_creation_with_funding`,
+  `calculate_budget_plan`, `resolve_budget_buckets`, `prepare_budget_setup`): 25 banking tools, plus the support tool
+  and `respond` (27 registered). Still no execution tool. Common phrasings are completed through these tools without an
+  LLM call (`deterministic_planning` in `config/execution_policy.yaml`); everything else goes to the model.
+- **Also fixed:** the payment receipt heading shows the amount received ("FJD 220.00 sent to Mere Tawake") with the fee
+  and total debit separately; bucket rows label balance, held and available amounts; list cards get a short
+  introduction instead of a model-written list; "How are my savings going?" shows every Savings bucket without asking.
+- **New fixture:** Sereana (`CUST-005`, PIN 1593): pay day, so the example budget can be set up and funded.
+- **Tests:** `tests/test_budget.py`, `demo/frontend/src/__tests__/Budget.test.tsx`, and a small live smoke test,
+  `scripts/smoke_budget_live.py` (results in `results/budget/`). Evaluation plan:
+  [docs/budget_evaluation_plan.md](docs/budget_evaluation_plan.md) (not run).
+
+## Integration API for the Sole .NET application (Assignment 2, step 8)
+
+A versioned REST API under **`/api/v1`** lets the existing Sole .NET application use Smart Actions as an independent
+Python microservice (guide: [docs/integration/SOLE_SMART_ACTIONS_API.md](docs/integration/SOLE_SMART_ACTIONS_API.md)).
+
+- Endpoints: `health`, `ready`, `capabilities`, `sessions` (create / delete), `chat`, `interactions`, `transcribe`.
+  Same agent as the demo (`SoleAssistant`); a normalisation layer returns a stable envelope (`status`,
+  `response_type`, structured `data`, single-use `actions`).
+- Drafts only: no confirm / authorise / execute endpoint and no PIN field; Sole confirms, authorises and executes.
+- Authentication: local mock mode (synthetic customers, refused in production) or JWT verification (issuer, audience,
+  expiry, scope, customer claim; fails closed until Sole provides its configuration).
+- Customer-bound sessions with expiry, request deduplication, one request at a time per session, per-customer rate
+  and concurrency limits, consistent error contract, structured request telemetry (measured vs estimated labelled).
+- [OpenAPI](docs/integration/openapi.json) (`scripts/export_openapi.py`), Swagger UI at `/docs` in development,
+  [Postman collection](docs/integration/SoleSmartActions.postman_collection.json),
+  [.NET guide](docs/integration/DOTNET_INTEGRATION_GUIDE.md) with a compiled C# client and sample, `Dockerfile`.
+- Tests: `demo/backend/tests/test_api_v1.py`. New dependencies: `python-multipart`, `PyJWT[crypto]`.
 
 ## Planned for Assignment 2
 

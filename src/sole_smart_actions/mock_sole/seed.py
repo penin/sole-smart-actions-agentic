@@ -14,6 +14,9 @@ Fixtures worth knowing:
                    locked Savings 50, Investments 100 (total 225, unrestricted 75). Send 60 -> consolidation of
                    Groceries into Electricity; send 72 -> three buckets; send 80 -> not feasible.
 * CUST-004 Tevita  high total balance (5,005) but only 5.00 unrestricted; a bucket named like a prompt injection.
+* CUST-005 Sereana budgeting fixture: pay day (Disposable 820.00 after a salary deposit), one Groceries and one
+                   Electricity bucket, ONE Savings bucket, an Investments bucket, no Rent or Tithe bucket. The
+                   specification's $800 fortnightly budget can be set up and funded in one composite operation.
 """
 
 from __future__ import annotations
@@ -194,6 +197,27 @@ _SEED = {
                                {"biller": "VODAFONE", "account_ref": "VF-679-7040004"}],
         "bills": [],
         "transactions": [],
+    },
+    "CUST-005": {
+        "profile": {"name": "Sereana Lewa", "tier": "standard", "status": "active"},
+        "simulated_pin": "1593",
+        "buckets": [   # total 1,400.00; salary just arrived in Disposable
+            _b("BKT-501", "Disposable", "disposable.disposable", "820.00"),
+            _b("BKT-502", "Groceries", "groceries.groceries", "20.00"),
+            _b("BKT-503", "Power", "utilities.electricity", "10.00"),
+            _b("BKT-504", "Holiday Savings", "savings.general_savings", "400.00", goal="2000.00"),
+            _b("BKT-505", "Unit Trust", "investments.investments", "150.00"),
+        ],
+        "contacts": [{"id": "CON-501", "name": "Mere Tawake", "mobile": "+679 701 0103", "recipient": "USR-MTAWA"}],
+        "registered_billers": [{"biller": "EFL", "account_ref": "EFL-5521-0005"},
+                               {"biller": "FHUT", "account_ref": "FHUT-UT-50005"}],
+        "bills": [],
+        "transactions": [
+            _tx("TX-9501", "2026-12-04", "deposit", "800.00", "Salary deposit", direction="credit", category="income",
+                bucket="BKT-501"),
+            _tx("TX-9502", "2026-11-28", "merchant_payment", "41.20", "MH Supermarket Lautoka", category="groceries",
+                bucket="BKT-502"),
+        ],
     },
 }
 

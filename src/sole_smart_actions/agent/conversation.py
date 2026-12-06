@@ -44,6 +44,10 @@ class ConversationState:
     bucket_candidates_reason: str | None = None     # "eligible" (payment options) | "ambiguous" (several matches)
     recipient_bucket_candidates: list[dict] = field(default_factory=list)
     plan_id: str | None = None                      # last backend consolidation plan
+    # Budget planning and bucket creation (trusted backend state; the model only sees a compact summary)
+    budget_plan: dict | None = None                 # {plan_id, version, income, lines[...]} (integer cents)
+    creation_pending: dict | None = None            # a bucket creation waiting for the customer (similar / category / goal)
+    setup_pending: dict | None = None               # {kind: creation | budget, action} waiting for a funding bucket
     turns: int = 0
 
     def set_draft(self, d: dict) -> None:
@@ -61,6 +65,10 @@ class ConversationState:
         self.contact_candidates, self.selected_contact, self.draft = [], None, None
         self.pending_payment = self.source_bucket = self.destination_bucket = self.plan_id = None
         self.bucket_candidates, self.recipient_bucket_candidates, self.bucket_candidates_purpose = [], [], None
+        self.creation_pending = self.setup_pending = None
+
+    def clear_planning(self) -> None:
+        self.budget_plan = self.creation_pending = self.setup_pending = None
 
     def add_history(self, role: str, text: str) -> None:
         self.history.append(Message(role=role, content=text))
@@ -70,7 +78,7 @@ class ConversationState:
         """True while a task is in progress (pending question, candidates or a draft)."""
         return bool(self.awaiting or self.contact_candidates or (self.draft and self.draft.get("status") == "prepared")
                     or self.amount or self.selected_contact or self.pending_payment or self.bucket_candidates
-                    or self.recipient_bucket_candidates)
+                    or self.recipient_bucket_candidates or self.budget_plan or self.creation_pending)
 
     def context(self) -> dict:
         """The structured state shown to the agent each turn (no profile data, balances or other customers)."""
@@ -86,8 +94,27 @@ class ConversationState:
                                      for i, b in enumerate(self.bucket_candidates)] or None,
                "bucket_candidates_purpose": self.bucket_candidates_purpose if self.bucket_candidates else None,
                "recipient_bucket_candidates": [{"option": i + 1, **{k: v for k, v in b.items() if k != "display"}}
-                                               for i, b in enumerate(self.recipient_bucket_candidates)] or None}
+                                               for i, b in enumerate(self.recipient_bucket_candidates)] or None,
+               "budget_plan": self._plan_summary(), "creation_pending": ({k: v for k, v in self.creation_pending.items()
+                                                                          if k in ("stage", "name", "category_key",
+                                                                                   "goal", "amount")}
+                                                                         if self.creation_pending else None),
+               "setup_pending": self.setup_pending}
         return {k: v for k, v in out.items() if v}
+
+
+    def _plan_summary(self) -> dict | None:
+        """Compact plan for the model (amounts as text, no presentation metadata, no balances)."""
+        p = self.budget_plan
+        if not p:
+            return None
+        from ..mock_sole.money import fmt
+        inc = p["income"]
+        return {"plan_id": p["plan_id"], "version": p["version"],
+                "income": fmt(inc["amount"]) if inc.get("amount") is not None else None,
+                "income_frequency": inc.get("frequency"),
+                "lines": [{"line_id": ln["line_id"], "purpose": ln["purpose"], "amount": fmt(ln["amount"]),
+                           "frequency": ln.get("frequency"), "choice": ln.get("choice")} for ln in p["lines"]]}
 
 
 class ConversationStore:

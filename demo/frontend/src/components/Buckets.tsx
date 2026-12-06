@@ -52,8 +52,15 @@ export function BucketRow({ b, lang, right }: { b: Bucket; lang: UiLang; right?:
       {right ?? (b.balance !== undefined && (
         <div className="text-right">
           <p className="text-sm font-semibold tabular-nums text-navy-900">{fmtMoney(b.balance, b.currency)}</p>
-          {b.available_balance !== undefined && b.available_balance !== b.balance && (
-            <p className="text-[10px] text-slate-500">{fmtMoney(b.available_balance, b.currency)} {t.available}</p>
+          {b.held !== undefined && Number(b.held) > 0 ? (
+            // gross balance, held amount and available balance are labelled separately (display only)
+            <p className="text-[10px] text-slate-500" data-testid="bucket-held">
+              {t.heldLabel} {fmtMoney(b.held, b.currency)} · {t.availableLabel} {fmtMoney(b.available_balance, b.currency)}
+            </p>
+          ) : (
+            b.available_balance !== undefined && b.available_balance !== b.balance && (
+              <p className="text-[10px] text-slate-500">{fmtMoney(b.available_balance, b.currency)} {t.available}</p>
+            )
           )}
         </div>
       ))}

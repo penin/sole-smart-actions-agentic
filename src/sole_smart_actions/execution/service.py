@@ -74,7 +74,9 @@ class SoleAssistant:
                                               tool_choice=self.settings.tool_choice,
                                               template_languages=self.policy.get("deterministic_template_languages",
                                                                                  ["fj"]),
-                                              support=self.support) if provider else None
+                                              support=self.support,
+                                              planning_shortcuts=bool(self.policy.get("deterministic_planning",
+                                                                                      True))) if provider else None
 
     def _make_support(self):
         """Customer support (RAG). Optional: if the knowledge base cannot be loaded, the banking assistant still runs
@@ -179,7 +181,10 @@ class SoleAssistant:
 
         # 2c. customer support gate: instructions vs actions vs account-specific problems (code, not prompt)
         support_turn = None
-        if self.support is not None:
+        planning = self._planning_turn(conv, text, selection)
+        if planning:
+            trace.notes.append("budget / bucket-creation request: handled by the agent workflow (not the FAQ gate)")
+        if self.support is not None and not planning:
             response, support_turn = self._support_route(conv, ctx, text, mode, pred, route, response_language,
                                                          selection, trace, ents, names)
             if response is not None:
@@ -194,6 +199,8 @@ class SoleAssistant:
         else:
             eligible, reason = (self._fast_path_check(pred, conv, text, route) if mode == "HYBRID_SELECTIVE_LLM"
                                 else (False, f"mode {mode}: agent handles every message"))
+            if planning and eligible:
+                eligible, reason = False, "budget / bucket-creation request: agent workflow"
             trace.fast_path = {"eligible": eligible, "reason": reason}
             if eligible:
                 trace.path, trace.routing_reason = "fast_path", reason
@@ -478,11 +485,40 @@ class SoleAssistant:
                   session_id: str = "session") -> dict:
         ctx = CustomerContext(customer_id, session_id)
         receipt = self.bank.authorize_and_execute(ctx, draft_id, simulated_pin)
-        if conversation_id:
-            conv, _ = self.store.get_or_create(customer_id, conversation_id)
-            if conv.draft and conv.draft.get("draft_id") == draft_id:
-                conv.clear_task()                 # task complete; later messages start fresh
+        self._task_done(customer_id, draft_id, conversation_id, receipt)
         return receipt
+
+    def execute_confirmed(self, customer_id: str, draft_id: str, conversation_id: str | None = None,
+                          session_id: str = "session") -> dict:
+        """Confirmed EMPTY bucket creation (no money moves; no PIN under the configured prototype policy)."""
+        receipt = self.bank.execute_confirmed(CustomerContext(customer_id, session_id), draft_id)
+        self._task_done(customer_id, draft_id, conversation_id, receipt)
+        return receipt
+
+    def _task_done(self, customer_id, draft_id, conversation_id, receipt) -> None:
+        if not conversation_id:
+            return
+        conv, _ = self.store.get_or_create(customer_id, conversation_id)
+        if conv.draft and conv.draft.get("draft_id") == draft_id:
+            conv.clear_task()                     # task complete; later messages start fresh
+            if receipt.get("type") == "bucket_setup":
+                conv.clear_planning()             # an executed plan is never reused for a new task
+
+    def _planning_turn(self, conv, text: str, selection: dict | None) -> bool:
+        """A budget / bucket-creation turn goes to the agent workflow, never to the FAQ gate."""
+        orch = self.orchestrator
+        if orch is None or not orch.planning.enabled:
+            return False
+        from ..agent import planning as pp
+        if (selection or {}).get("budget_op"):
+            return True
+        if conv.setup_pending and (selection or {}).get("bucket_id"):
+            return True
+        if conv.budget_plan and pp.parse_plan_turn(text) is not None:
+            return True
+        if conv.creation_pending and not re.match(r"^\s*(how|what|why|where|when)\b", text or "", re.I):
+            return True
+        return pp.is_planning_message(text) or pp.is_savings_enquiry(text)
 
     def cancel(self, customer_id: str, draft_id: str, conversation_id: str | None = None,
                session_id: str = "session") -> dict:

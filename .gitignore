@@ -130,3 +130,7 @@ knowledge_base/*
 !knowledge_base/demo/
 knowledge_base/demo/*.private.json
 results/support/live/
+
+# .NET example build output
+docs/integration/dotnet/**/bin/
+docs/integration/dotnet/**/obj/

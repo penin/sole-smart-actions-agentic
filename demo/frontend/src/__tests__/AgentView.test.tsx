@@ -138,6 +138,11 @@ describe("AgentView", () => {
     await user.type(within(dialog).getByLabelText("Simulated PIN"), "2468");
     await user.click(within(dialog).getByRole("button", { name: "Authorise" }));
     expect(await screen.findByTestId("receipt")).toHaveTextContent("50.25");
+    // heading = what the recipient receives; the fee and the total debit are shown separately
+    expect(screen.getByTestId("receipt-heading")).toHaveTextContent("FJD 50.00 sent to Mere Tawake");
+    expect(screen.getByTestId("receipt-heading")).not.toHaveTextContent("50.25");
+    expect(screen.getByTestId("receipt-fee-line")).toHaveTextContent("Transaction fee FJD 0.25");
+    expect(screen.getByTestId("receipt-fee-line")).toHaveTextContent("Total debit FJD 50.25");
     expect(authorized).toBe(1);
     expect(within(screen.getByTestId("confirmation-card")).queryByRole("button", { name: "Confirm Transfer" })).not.toBeInTheDocument();
     expect(calls.filter((c) => c.url === "/api/agent/message")).toHaveLength(1);   // the agent never authorises
@@ -253,6 +258,7 @@ describe("multilingual interaction components", () => {
       "iTaukei (Fijian)",
       "Mixed iTaukei-English",
       "Buckets",
+      "Budget & new buckets",
       "Support: English",
       "Support: iTaukei",
       "Support: mixed",

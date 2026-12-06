@@ -35,7 +35,7 @@ from . import buckets as bk
 from .money import CURRENCY, AmountError, fmt, money, to_cents  # noqa: F401  (money re-exported)
 from .seed import BILLERS, build_recipients, build_seed
 
-TRANSFER, BILL_PAYMENT, INTERNAL = "transfer", "bill_payment", "internal_transfer"
+TRANSFER, BILL_PAYMENT, INTERNAL, SETUP = "transfer", "bill_payment", "internal_transfer", "bucket_setup"
 ACTIVE, CONFIRMED, EXECUTED, CANCELLED, SUPERSEDED, EXPIRED, INVALIDATED = (
     "prepared", "confirmed", "executed", "cancelled", "superseded", "expired", "invalidated")
 MAX_RESULTS = 50
@@ -83,6 +83,14 @@ class Draft:
     bill_id: str | None = None
     plan_hash: str = ""
     history: list = field(default_factory=list)
+    # bucket_setup drafts (bucket creation, create-and-fund, budget setup / funding): one composite operation
+    creations: list = field(default_factory=list)     # [{ref, name, category_key, goal}] new buckets (draft-local refs)
+    allocations: list = field(default_factory=list)   # [{to_bucket_id | to_ref, amount, fee, line_ids, purposes}]
+    retained: list = field(default_factory=list)      # [{bucket_id, amount, purposes}] stays in the source (no move)
+    requires_pin: bool = True
+    fingerprint: str = ""                             # balances / buckets the customer reviewed (stale check)
+    plan_ref: dict | None = None                      # {"plan_id", "version"} of the budget plan, if any
+    setup_kind: str | None = None                     # creation | budget
 
     @property
     def composite(self) -> bool:
@@ -99,13 +107,15 @@ class Draft:
     @property
     def wallet_deduction(self) -> int:
         """Total leaving the wallet: internal transfers move money between own buckets (no deduction except fees)."""
-        if self.kind == INTERNAL:
+        if self.kind in (INTERNAL, SETUP):
             return self.fee
         return self.amount + self.fee + self.internal_fees
 
     def compute_hash(self) -> str:
         body = {"c": self.customer_id, "k": self.kind, "a": self.amount, "f": self.fee, "r": self.recipient.get("id"),
-                "s": self.source_bucket_id, "d": self.destination_bucket_id, "m": self.movements, "b": self.bill_id}
+                "s": self.source_bucket_id, "d": self.destination_bucket_id, "m": self.movements, "b": self.bill_id,
+                "cr": self.creations, "al": self.allocations, "rt": self.retained, "fp": self.fingerprint,
+                "pr": self.plan_ref, "pin": self.requires_pin}
         return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()[:24]
 
 
@@ -151,6 +161,7 @@ class MockSoleBank:
             self.executions: list[dict] = []          # ledger of executed drafts (audit)
             self.idempotency: dict[str, str] = {}     # idempotency key -> receipt id
             self._tx_counter = itertools.count(5001)
+            self._bucket_counter = itertools.count(1)
             self._fault = None
 
     @staticmethod
@@ -899,6 +910,9 @@ class MockSoleBank:
                "amount": fmt(d.amount), "fee": fmt(d.fee), "total": fmt(d.total), "currency": CURRENCY,
                "expires_in_seconds": max(0, int(d.expires_at - self.clock())), "composite": d.composite,
                "plan_hash": d.plan_hash}
+        if d.kind == SETUP:
+            out.update(requires_pin=d.requires_pin, setup_kind=d.setup_kind)
+            return {**out, **self._setup_view(c, d)} if c else out
         if not c or not d.source_bucket_id:
             return out
         after = {b["bucket_id"]: b["balance"] for b in c["buckets"]}
@@ -1003,6 +1017,8 @@ class MockSoleBank:
             key = f"{d.id}:{d.plan_hash}"
             if key in self.idempotency:
                 return {**d.receipt, "duplicate_request": True}
+            if d.kind == SETUP:
+                return self._execute_setup(ctx, c, d, key)
             return self._execute(ctx, c, d, key)
 
     def _execute(self, ctx, c, d: Draft, key: str) -> dict:
@@ -1131,6 +1147,404 @@ class MockSoleBank:
         return {"id": tx_id, "date": self.today.isoformat(), "type": kind, "amount": fmt(amount), "fee": fmt(fee),
                 "direction": direction, "description": description, "contact_id": None, "biller": None,
                 "category": None, "bucket_id": bucket_id, "to_bucket_id": to_bucket_id, "composite_id": composite_id}
+
+    # ------------------------------------------------------------------ bucket creation and budget setup (composite)
+    def creation_rules(self) -> dict:
+        cr = self.bucket_cfg.policy.get("creation", {})
+        return {"name_max_length": int(cr.get("name_max_length", 40)),
+                "max_buckets_per_customer": int(cr.get("max_buckets_per_customer", 20)),
+                "creation_fee": fmt(to_cents(cr.get("creation_fee", "0.00"))),
+                "pin_required_for_empty_creation": bool(cr.get("pin_required_for_empty_creation", False)),
+                "savings_goal_required": bool(cr.get("savings_goal_required", True)),
+                "system_categories": list(cr.get("system_categories", ["disposable"])),
+                "internal_transfer_fee": fmt(self.policy.internal_fee()),
+                "assumptions": "prototype values pending Sole confirmation (docs/budget.md)"}
+
+    def bucket_categories(self, ctx, search: str | None = None, limit: int = 8) -> dict:
+        """Authoritative taxonomy rows, optionally filtered by the customer's purpose (keeps the LLM context small)."""
+        from . import budget as bg
+        self._customer(ctx)
+        rows = list(self.bucket_cfg.rows.values())
+        cls = None
+        if search:
+            cls = bg.classify_purpose(search, self.bucket_cfg)
+            if cls["keys"]:
+                rows = [self.bucket_cfg.rows[k] for k in cls["keys"]]
+            else:
+                words = set(bk._norm_tokens(search))
+                rows = [r for r in rows
+                        if words & (set(bk._norm_tokens(r["category"])) | set(bk._norm_tokens(r["subcategory"])))]
+        out = []
+        for r in rows[: int(limit)]:
+            pc = self.policy.policy_class({"subcategory_id": r["key"], "category_id": r["category_id"]})
+            creatable = r["category_id"] not in self.creation_rules()["system_categories"]
+            out.append({"category_key": r["key"], "category": r["category"], "subcategory": r["subcategory"],
+                        "policy_class": pc, "creatable": creatable, "display": r["display"],
+                        "required_fields": ["name", "category_key"] + (["savings_goal"] if pc == "savings" else []),
+                        "restrictions": bg.restriction_text(pc, self.bucket_cfg)})
+        return {"taxonomy_version": self.bucket_cfg.version, "searched_for": safe_name(search) if search else None,
+                "match_status": cls["status"] if cls else None, "categories": out, "count": len(out),
+                "total_rows": len(self.bucket_cfg.rows), "creation_rules": self.creation_rules(),
+                "note": ("Several categories fit: ask the customer which one; never pick." if cls and cls["status"] ==
+                         "ambiguous" else "No category fits: ask the customer what the bucket is for." if cls and
+                         cls["status"] == "not_found" else None)}
+
+    def similar_buckets(self, ctx, name: str | None, category_key: str | None) -> list[dict]:
+        """Existing buckets that look like the proposed one (same subcategory, or a similar name)."""
+        c = self._customer(ctx)
+        out = []
+        for b in c["buckets"]:
+            same_cat = bool(category_key) and b.get("subcategory_id") == category_key
+            hit = bk.search_buckets([b], self.bucket_cfg, name) if name else []
+            close = bool(hit) and hit[0]["score"] >= 85
+            if same_cat or close:
+                out.append({**self.bucket_view(b), "similar_because": "same category" if same_cat else "similar name"})
+        return out
+
+    def _validate_creation(self, c, cr: dict, pending_new: int) -> dict:
+        from . import budget as bg
+        rules = self.creation_rules()
+        key = str(cr.get("category_key") or "")
+        row = self.bucket_cfg.row(key)
+        if row is None:
+            raise SoleError(bg.INVALID_CATEGORY, "That is not one of Sole's bucket categories.", category_key=key or None)
+        if row["category_id"] in rules["system_categories"]:
+            raise SoleError(bg.DUPLICATE_DISPOSABLE, "Every customer has exactly one Disposable bucket; another one "
+                            "cannot be created.")
+        raw = str(cr.get("name") or "")
+        name = safe_name(raw)
+        if (not raw.strip() or not re.search(r"[A-Za-z]", name)
+                or len(re.sub(r"\s+", " ", raw).strip()) > rules["name_max_length"]):
+            raise SoleError("INVALID_NAME", f"Bucket names need a letter and at most {rules['name_max_length']} "
+                            "characters.", max_length=rules["name_max_length"])
+        if name.lower() == "disposable":
+            raise SoleError(bg.DUPLICATE_DISPOSABLE, "The name Disposable is reserved for the system Disposable bucket.")
+        if len(c["buckets"]) + pending_new + 1 > rules["max_buckets_per_customer"]:
+            raise SoleError("BUCKET_LIMIT_REACHED", f"You can have at most {rules['max_buckets_per_customer']} buckets "
+                            "in this prototype.", limit=rules["max_buckets_per_customer"])
+        pc = self.policy.policy_class({"subcategory_id": key, "category_id": row["category_id"]})
+        goal = cr.get("goal")
+        gcents = None
+        if goal not in (None, ""):
+            try:
+                gcents = to_cents(goal)
+            except AmountError:
+                raise SoleError(bg.GOAL_REQUIRED, "The savings goal is not a valid amount.") from None
+            if pc != "savings":
+                raise SoleError("GOAL_NOT_APPLICABLE", "Only Savings buckets have a savings goal.")
+            maximum = to_cents(self.bucket_cfg.policy.get("creation", {}).get("savings_goal_max", "1000000.00"))
+            if gcents <= 0 or gcents > maximum:
+                raise SoleError(bg.GOAL_REQUIRED, "The savings goal must be a positive amount within the limit.")
+        if pc == "savings" and gcents is None and rules["savings_goal_required"]:
+            raise SoleError(bg.GOAL_REQUIRED, "A new Savings bucket needs a savings goal amount from the customer "
+                            "(never assume one). A contribution is not a goal.")
+        return {"ref": cr["ref"], "name": name, "category_key": key, "category_id": row["category_id"],
+                "goal": gcents, "policy_class": pc}
+
+    def _setup_fingerprint(self, c, source_id, dest_ids) -> str:
+        ids = [i for i in [source_id, *dest_ids] if i]
+        body = {"n": len(c["buckets"]), "names": sorted(b["name"].lower() for b in c["buckets"]),
+                "b": {b["bucket_id"]: [b["balance"], b.get("held", 0), b.get("status")] for b in c["buckets"]
+                      if b["bucket_id"] in ids}}
+        return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()[:16]
+
+    def prepare_bucket_setup(self, ctx, conversation_id: str, *, creations: list[dict] | None = None,
+                             allocations: list[dict] | None = None, source_bucket_id: str | None = None,
+                             plan_ref: dict | None = None, setup_kind: str = "creation") -> dict:
+        """ONE composite draft: new buckets (draft-local refs NEW-1 ...), allocations from one source bucket into new or
+        existing buckets, and amounts that simply stay in the source (retained). Everything is validated here; nothing
+        is created or moved until the customer confirms (and enters the PIN when money moves)."""
+        from . import budget as bg
+        with self._lock:
+            c = self._customer(ctx)
+            creations, allocations = list(creations or []), list(allocations or [])
+            if not creations and not allocations:
+                raise SoleError("NO_CHANGES_NEEDED", "There is nothing to create or move.")
+            valid = []
+            for i, cr in enumerate(creations):
+                cr = {**cr, "ref": cr.get("ref") or f"NEW-{i + 1}"}
+                v = self._validate_creation(c, cr, len(valid))
+                if any(x["name"].lower() == v["name"].lower() for x in valid):
+                    raise SoleError("DUPLICATE_NAME_IN_PLAN", f"Two new buckets would both be called {v['name']}.")
+                valid.append(v)
+            refs = {v["ref"]: v for v in valid}
+            fee_alloc = self.policy.internal_fee()
+            creation_fee = to_cents(self.bucket_cfg.policy.get("creation", {}).get("creation_fee", "0.00"))
+            src = None
+            moves, retained, dest_ids = [], [], []
+            if allocations:
+                if not source_bucket_id:
+                    raise SoleError("SOURCE_BUCKET_REQUIRED", "Ask the customer which bucket the money should come "
+                                    "from (Disposable may be suggested, never assumed).",
+                                    eligible_buckets=self._setup_sources(c, allocations))
+                src = self._bucket(c, source_bucket_id)
+                ok, why = self.policy.can_fund(src, "internal_out")
+                if not ok:
+                    raise SoleError(bg.RESTRICTED_SOURCE, f"Money can't come from {src['name']}: "
+                                    f"{bk.REASON_TEXT.get(why, why)}.", requested_bucket=self._compact(src), reason=why,
+                                    eligible_buckets=self._setup_sources(c, allocations))
+                merged: dict = {}
+                for a in allocations:
+                    cents = self._amount(a.get("amount"))
+                    target = a.get("to_ref") or a.get("to_bucket_id")
+                    if a.get("to_ref"):
+                        v = refs.get(a["to_ref"])
+                        if v is None:
+                            raise SoleError(bg.INVALID_DESTINATION, "An allocation points at a bucket that is not part "
+                                            "of this setup.")
+                        ok, why = self.policy.can_receive({"subcategory_id": v["category_key"],
+                                                           "category_id": v["category_id"]}, "internal")
+                        if not ok:
+                            raise SoleError(bg.INVALID_DESTINATION, f"Money can't be added to a new {v['name']} bucket: "
+                                            f"{bk.REASON_TEXT.get(why, why)}.", reason=why, destination=v["name"])
+                    else:
+                        dst = self._bucket(c, a.get("to_bucket_id"))
+                        if dst["bucket_id"] == src["bucket_id"]:
+                            # the source is also a destination: the money simply stays (not an internal transfer)
+                            m = merged.setdefault(("retain", dst["bucket_id"]),
+                                                  {"bucket_id": dst["bucket_id"], "amount": 0, "purposes": []})
+                            m["amount"] += cents
+                            m["purposes"] += a.get("purposes") or []
+                            continue
+                        ok, why = self.policy.can_receive(dst, "internal")
+                        if not ok:
+                            raise SoleError(bg.INVALID_DESTINATION, f"Money can't be added to {dst['name']}: "
+                                            f"{bk.REASON_TEXT.get(why, why)}.", reason=why, destination=dst["name"])
+                        dest_ids.append(dst["bucket_id"])
+                    m = merged.setdefault(("move", target), {("to_ref" if a.get("to_ref") else "to_bucket_id"): target,
+                                                             "amount": 0, "fee": fee_alloc, "line_ids": [],
+                                                             "purposes": []})
+                    m["amount"] += cents             # several lines into one bucket: aggregated transparently
+                    m["line_ids"] += a.get("line_ids") or []
+                    m["purposes"] += a.get("purposes") or []
+                moves = [m for (k, _), m in merged.items() if k == "move"]
+                retained = [m for (k, _), m in merged.items() if k == "retain"]
+                need = sum(m["amount"] + m["fee"] for m in moves) + creation_fee * len(valid)
+                if self._avail(src) < need:
+                    raise SoleError(bg.INSUFFICIENT_AVAILABLE_FUNDS, f"{src['name']} has {fmt(self._avail(src))} "
+                                    f"available (after holds) but this needs {fmt(need)}. Expected income is not "
+                                    "available money; nothing is consolidated or funded in part automatically.",
+                                    available=fmt(self._avail(src)), required=fmt(need),
+                                    shortfall=fmt(need - self._avail(src)), source_bucket=self._compact(src),
+                                    held=fmt(src.get("held", 0)), balance=fmt(src["balance"]))
+            total = sum(m["amount"] for m in moves)
+            fees = sum(m["fee"] for m in moves) + creation_fee * len(valid)
+            rules = self.creation_rules()
+            requires_pin = bool(moves) or fees > 0 or rules["pin_required_for_empty_creation"]
+            label = valid[0]["name"] if setup_kind == "creation" and len(valid) == 1 else "Budget setup"
+            return self._new_draft(ctx, conversation_id, kind=SETUP, amount=total, fee=fees,
+                                   recipient={"type": "setup", "id": (plan_ref or {}).get("plan_id") or "SETUP",
+                                              "name": label},
+                                   source_bucket_id=src["bucket_id"] if src else None,
+                                   creations=[{k: v[k] for k in ("ref", "name", "category_key", "goal")} for v in valid],
+                                   allocations=moves, retained=retained, requires_pin=requires_pin,
+                                   fingerprint=self._setup_fingerprint(c, src["bucket_id"] if src else None, dest_ids),
+                                   plan_ref=plan_ref, setup_kind=setup_kind)
+
+    def _setup_sources(self, c, allocations) -> list[dict]:
+        """Buckets that could fund the allocations alone (never selected automatically; Disposable listed first)."""
+        need = sum(self._amount(a.get("amount")) for a in allocations)
+        dests = {a.get("to_bucket_id") for a in allocations if a.get("to_bucket_id")}
+        out = []
+        for b in sorted(c["buckets"], key=lambda b: (b.get("category_id") != "disposable", -self._avail(b))):
+            ok, _ = self.policy.can_fund(b, "internal_out")
+            if ok and b["bucket_id"] not in dests and self._avail(b) >= need:
+                out.append({**self.bucket_view(b), "suggested": b.get("category_id") == "disposable"})
+        return out
+
+    def setup_source_options(self, ctx, need_cents: int, exclude: set | None = None) -> dict:
+        """Possible funding buckets for a setup (eligible = can move money out and has enough available)."""
+        c = self._customer(ctx)
+        exclude = exclude or set()
+        rows, short = [], []
+        for b in sorted(c["buckets"], key=lambda b: (b.get("category_id") != "disposable", -self._avail(b))):
+            ok, _ = self.policy.can_fund(b, "internal_out")
+            if not ok or b["bucket_id"] in exclude:
+                continue
+            v = {**self.bucket_view(b), "suggested": b.get("category_id") == "disposable"}
+            (rows if self._avail(b) >= need_cents else short).append(v)
+        return {"eligible": rows, "insufficient": short, "required": fmt(need_cents)}
+
+    def _setup_view(self, c, d: Draft) -> dict:
+        """Confirmation details for a setup draft: every creation, allocation, fee and projected balance."""
+        from . import budget as bg
+        own = {b["bucket_id"]: b for b in c["buckets"]}
+        new = {}
+        for cr in d.creations:
+            p = bg.proposal(cr["name"], cr["category_key"], self.bucket_cfg, self.policy, cr.get("goal"))
+            new[cr["ref"]] = {**p, "ref": cr["ref"], "balance_after": "0.00"}
+        after = {i: b["balance"] for i, b in own.items()}
+        for m in d.allocations:
+            if d.source_bucket_id:
+                after[d.source_bucket_id] -= m["amount"] + m["fee"]
+            if m.get("to_ref"):
+                new[m["to_ref"]]["balance_after"] = fmt(to_cents(new[m["to_ref"]]["balance_after"]) + m["amount"])
+            else:
+                after[m["to_bucket_id"]] += m["amount"]
+        creation_fees = to_cents(self.bucket_cfg.policy.get("creation", {}).get("creation_fee", "0.00")) * len(d.creations)
+        if d.source_bucket_id and creation_fees:
+            after[d.source_bucket_id] -= creation_fees
+
+        def lock_after(b, bal):
+            return self.policy.is_locked({**b, "balance": bal})
+        rows = []
+        for m in d.allocations:
+            if m.get("to_ref"):
+                n = new[m["to_ref"]]
+                goal = to_cents(n["savings_goal"]) if n.get("savings_goal") else None
+                to = {"name": n["name"], "ref": m["to_ref"], "new": True, "display": n["display"],
+                      "category": n["category"], "subcategory": n["subcategory"], "balance_before": "0.00",
+                      "balance_after": fmt(m["amount"]), "locked_before": n["policy_class"] == "savings",
+                      "locked_after": n["policy_class"] == "savings" and (goal is None or m["amount"] < goal)}
+            else:
+                b = own[m["to_bucket_id"]]
+                to = {**self._compact(b), "new": False, "balance_before": fmt(b["balance"]),
+                      "balance_after": fmt(after[b["bucket_id"]]), "locked_before": self.policy.is_locked(b),
+                      "locked_after": lock_after(b, after[b["bucket_id"]])}
+            rows.append({"to": to, "amount": fmt(m["amount"]), "fee": fmt(m["fee"]), "purposes": m.get("purposes") or [],
+                         "combined_lines": len(m.get("line_ids") or []) > 1})
+        out = {"setup_kind": d.setup_kind, "requires_pin": d.requires_pin,
+               "new_buckets": list(new.values()), "allocations": rows,
+               "retained": [{**self._compact(own[r["bucket_id"]]), "amount": fmt(r["amount"]), "purposes": r["purposes"],
+                             "note": "stays in this bucket (no transfer needed)"} for r in d.retained],
+               "total_allocated": fmt(d.amount), "total_fees": fmt(d.fee), "creation_fees": fmt(creation_fees),
+               "wallet_balance_before": fmt(self.wallet_total(c)),
+               "wallet_balance_after": fmt(self.wallet_total(c) - d.wallet_deduction),
+               "total_wallet_deduction": fmt(d.wallet_deduction), "plan_ref": d.plan_ref,
+               "money_moves": bool(d.allocations)}
+        if d.source_bucket_id:
+            s = own.get(d.source_bucket_id)
+            if s is not None:
+                out["source_bucket"] = {**self._compact(s), "balance_before": fmt(s["balance"]),
+                                        "held": fmt(s.get("held", 0)), "available_before": fmt(self._avail(s)),
+                                        "balance_after": fmt(after[s["bucket_id"]]),
+                                        "available_after": fmt(after[s["bucket_id"]] - s.get("held", 0)),
+                                        "locked_after": lock_after(s, after[s["bucket_id"]])}
+        return out
+
+    def invalidate_draft(self, ctx, draft_id, reason: str = "plan changed") -> bool:
+        with self._lock:
+            d = self.drafts.get(str(draft_id))
+            if d is None or d.customer_id != ctx.customer_id or d.status not in (ACTIVE, CONFIRMED):
+                return False
+            d.status = INVALIDATED
+            d.history.append({"invalidated": reason})
+            return True
+
+    def execute_confirmed(self, ctx, draft_id) -> dict:
+        """A confirmed draft that moves no money and needs no PIN under the configured policy (empty bucket creation).
+        Anything that moves money is refused here: it must go through the PIN."""
+        with self._lock:
+            d = self._owned_draft(ctx, draft_id)
+            if d.status == EXECUTED:
+                return {**d.receipt, "duplicate_request": True}
+            if d.kind != SETUP or d.requires_pin or d.allocations or d.fee:
+                raise SoleError("PIN_REQUIRED", "This needs your PIN.")
+            if d.status != CONFIRMED or d.confirmed_version != d.version:
+                raise SoleError("CONFIRMATION_REQUIRED", "Please review and confirm first.")
+            if d.compute_hash() != d.plan_hash:
+                d.status = INVALIDATED
+                raise SoleError("PLAN_INTEGRITY_FAILED", "The details changed after you reviewed them. Nothing was "
+                                "created; please review again.")
+            key = f"{d.id}:{d.plan_hash}"
+            if key in self.idempotency:
+                return {**d.receipt, "duplicate_request": True}
+            return self._execute_setup(ctx, self._customer(ctx), d, key, pin_used=False)
+
+    def _execute_setup(self, ctx, c, d: Draft, key: str, pin_used: bool = True) -> dict:
+        from . import budget as bg
+        if d.expires_at <= self.clock():
+            d.status = EXPIRED
+            raise SoleError(bg.DRAFT_EXPIRED, "This review has expired. Nothing was created or moved.")
+        dest_ids = [m["to_bucket_id"] for m in d.allocations if m.get("to_bucket_id")]
+        if self._setup_fingerprint(c, d.source_bucket_id, dest_ids) != d.fingerprint:
+            d.status = INVALIDATED                   # balances / buckets changed since review: review again
+            raise SoleError(bg.PLAN_CHANGED, "Your balances or buckets changed after you reviewed this. Nothing was "
+                            "created or moved; please review it again.")
+        snapshot = (deepcopy(c["buckets"]), len(c["transactions"]))
+        wallet_before = self.wallet_total(c)
+        composite_id = f"CTX-{next(self._tx_counter)}"
+        created, rows = {}, []
+        try:
+            for i, cr in enumerate(d.creations):               # 1. revalidate and create every new bucket
+                v = self._validate_creation(c, {**cr, "goal": fmt(cr["goal"]) if cr.get("goal") else None}, 0)
+                bid = f"BKT-N{next(self._bucket_counter):03d}"
+                b = {"bucket_id": bid, "name": v["name"], "subcategory_id": v["category_key"],
+                     "category_id": v["category_id"], "balance": 0, "held": 0, "goal": v["goal"], "status": "active",
+                     "created": self.today.isoformat(), "goal_reached": False, "created_by": composite_id}
+                c["buckets"].append(b)
+                created[cr["ref"]] = b
+                if self._fault == "creation" and i == len(d.creations) - 1:
+                    raise SoleError("EXECUTION_FAILED", "Simulated failure after creating a bucket.")
+            own = {b["bucket_id"]: b for b in c["buckets"]}
+            src = own.get(d.source_bucket_id) if d.source_bucket_id else None
+            if d.allocations and src is None:
+                raise SoleError("BUCKET_NOT_FOUND", "The funding bucket is no longer available.")
+            for k, m in enumerate(d.allocations):               # 2. allocations, each revalidated
+                dst = created.get(m["to_ref"]) if m.get("to_ref") else own.get(m.get("to_bucket_id"))
+                if dst is None:
+                    raise SoleError("BUCKET_NOT_FOUND", "A bucket in the plan is no longer available.")
+                why = self._source_ok(c, src, INTERNAL, m["amount"], m["fee"])
+                if why is not None:
+                    raise SoleError(bg.INSUFFICIENT_AVAILABLE_FUNDS if why == bk.INSUFFICIENT_FUNDS
+                                    else bg.RESTRICTED_SOURCE,
+                                    "The funding bucket can no longer fund this. Nothing was created or moved.", reason=why)
+                ok, why = self.policy.can_receive(dst, "internal")
+                if not ok:
+                    raise SoleError(bg.INVALID_DESTINATION, f"{dst['name']} can no longer receive money.", reason=why)
+                self._mark_goal(src)
+                src["balance"] -= m["amount"] + m["fee"]
+                dst["balance"] += m["amount"]
+                self._mark_goal(dst)                             # reaching the goal unlocks a Savings bucket
+                rows.append(self._row(f"TX-{next(self._tx_counter)}", INTERNAL, m["amount"], m["fee"], "internal",
+                                      f"{src['name']} to {dst['name']} (allocation)", src["bucket_id"], dst["bucket_id"],
+                                      composite_id))
+                if self._fault == "allocation" and k == len(d.allocations) - 1:
+                    raise SoleError("EXECUTION_FAILED", "Simulated failure during an allocation.")
+            cfee = to_cents(self.bucket_cfg.policy.get("creation", {}).get("creation_fee", "0.00")) * len(d.creations)
+            if cfee:
+                if src is None:
+                    raise SoleError("SOURCE_BUCKET_REQUIRED", "A creation fee needs a funding bucket.")
+                src["balance"] -= cfee
+            if any(b["balance"] < 0 for b in c["buckets"]):      # 3. accounting invariants before commit
+                raise SoleError("EXECUTION_FAILED", "A bucket would become negative. Nothing was created or moved.")
+            if wallet_before - self.wallet_total(c) != d.wallet_deduction:
+                raise SoleError("RECONCILIATION_FAILED", "The balances did not reconcile. Nothing was created or moved.")
+            if sum(1 for b in c["buckets"] if b.get("category_id") == "disposable") != 1:
+                raise SoleError(bg.DUPLICATE_DISPOSABLE, "Exactly one Disposable bucket is required.")
+        except SoleError:
+            c["buckets"][:] = snapshot[0]                         # rollback: creations, balances and ledger rows
+            del c["transactions"][snapshot[1]:]
+            raise
+        c["transactions"].extend(rows)
+        d.status = EXECUTED
+        own = {b["bucket_id"]: b for b in c["buckets"]}
+        receipt = {"receipt_id": f"RCPT-{composite_id}", "transaction_id": composite_id, "draft_id": d.id,
+                   "type": SETUP, "setup_kind": d.setup_kind, "recipient_name": d.recipient["name"],
+                   "amount": fmt(d.amount), "fee": fmt(d.fee), "total": fmt(d.amount + d.fee), "currency": CURRENCY,
+                   "date": self.today.isoformat(), "simulated": True, "composite": True, "pin_used": pin_used,
+                   "created_buckets": [self.bucket_view(b) for b in created.values()],
+                   "allocations": [{"to": self._compact(created.get(m.get("to_ref")) or own[m["to_bucket_id"]]),
+                                    "amount": fmt(m["amount"]), "fee": fmt(m["fee"]), "purposes": m.get("purposes") or []}
+                                   for m in d.allocations],
+                   "retained": [{**self._compact(own[r["bucket_id"]]), "amount": fmt(r["amount"])} for r in d.retained],
+                   "total_allocated": fmt(d.amount), "total_fees": fmt(d.fee),
+                   "total_wallet_deduction": fmt(d.wallet_deduction),
+                   "new_wallet_balance": fmt(self.wallet_total(c)),
+                   "new_available_balance": fmt(self.wallet_total(c) - sum(b.get("held", 0) for b in c["buckets"])),
+                   "resulting_balances": [{**self._compact(b), "after": fmt(b["balance"])} for b in
+                                          ([own[d.source_bucket_id]] if d.source_bucket_id else []) +
+                                          [created.get(m.get("to_ref")) or own[m["to_bucket_id"]] for m in d.allocations]],
+                   "audit": {"composite_id": composite_id, "movement_transaction_ids": [r["id"] for r in rows],
+                             "created_bucket_ids": [b["bucket_id"] for b in created.values()],
+                             "wallet_before": fmt(wallet_before), "wallet_after": fmt(self.wallet_total(c)),
+                             "reconciled": True}}
+        d.receipt = receipt
+        self.idempotency[key] = receipt["receipt_id"]
+        self.executions.append({"draft_id": d.id, "transaction_id": composite_id, "customer_id": ctx.customer_id,
+                                "composite_id": composite_id, "movements": [r["id"] for r in rows],
+                                "created": [b["bucket_id"] for b in created.values()]})
+        return dict(receipt)
 
     # ------------------------------------------------------------------ diagnostics
     def reconciliation(self, customer_id: str) -> dict:

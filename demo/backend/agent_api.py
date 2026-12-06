@@ -69,6 +69,7 @@ class Turn(BaseModel):
     none_of_these: bool = False                      # the customer rejected every offered contact
     selected_bucket_id: str | None = Field(None, max_length=20)             # a clicked source bucket option
     selected_recipient_bucket_id: str | None = Field(None, max_length=20)   # a clicked recipient bucket option
+    budget_op: BudgetOp | None = None                # a control on the budget plan card
     input_meta: VoiceMeta | None = None              # typed or voice (diagnostics only)
 
     @field_validator("text")
@@ -77,6 +78,22 @@ class Turn(BaseModel):
         if not v.strip():
             raise ValueError("text must not be empty")
         return v
+
+
+class BudgetOp(BaseModel):
+    """A control on the budget card. Validated again by the backend against the current plan version."""
+    model_config = {"extra": "forbid"}
+    plan_id: str = Field(..., max_length=20)
+    version: int = Field(..., ge=1)
+    op: Literal["set", "remove", "add", "set_income", "choose", "action"]
+    line_id: str | None = Field(None, max_length=6)
+    amount: str | None = Field(None, max_length=15)
+    purpose: str | None = Field(None, max_length=40)
+    bucket_id: str | None = Field(None, max_length=20)
+    goal: str | None = Field(None, max_length=15)
+    category_key: str | None = Field(None, max_length=60)
+    action: Literal["setup_only", "fund_now", "fund_existing"] | None = None
+    source_bucket_id: str | None = Field(None, max_length=20)
 
 
 class Confirm(BaseModel):
@@ -105,6 +122,15 @@ def _customer(token: str | None) -> str:
     return cid
 
 
+def _mock_only(request: Request) -> None:
+    """The demo's simulated sign-in, confirmation, PIN and execution exist only for the standalone academic demo:
+    refused unless the mock backend and mock authentication are configured outside production."""
+    st = getattr(request.app.state, "integration_settings", None)
+    if st is not None and not st.mock_execution_allowed():
+        raise HTTPException(403, {"error": "MOCK_EXECUTION_DISABLED",
+                                  "message": "Simulated execution is only available in the mock demo environment."})
+
+
 def _sole(fn):
     try:
         return fn()
@@ -129,6 +155,7 @@ def config(request: Request):
 
 @router.post("/session")
 def sign_in(body: SignIn, request: Request):
+    _mock_only(request)
     a = _assistant(request)
     if body.customer_id not in a.bank.data:
         raise HTTPException(404, "Unknown demo customer.")
@@ -166,6 +193,7 @@ def message(body: Turn, request: Request, x_session: str | None = Header(None)):
                  else {"none_of_these": True} if body.none_of_these
                  else {"bucket_id": body.selected_bucket_id} if body.selected_bucket_id
                  else {"recipient_bucket_id": body.selected_recipient_bucket_id} if body.selected_recipient_bucket_id
+                 else {"budget_op": body.budget_op.model_dump(exclude_none=True)} if body.budget_op
                  else None)
     try:
         out = a.handle(cid, body.text, conversation_id=body.conversation_id, mode=body.mode, language=body.language,
@@ -183,6 +211,7 @@ def message(body: Turn, request: Request, x_session: str | None = Header(None)):
 
 @router.post("/drafts/{draft_id}/confirm")
 def confirm(draft_id: str, body: Confirm, request: Request, x_session: str | None = Header(None)):
+    _mock_only(request)
     a = _assistant(request)
     cid = _customer(x_session)
     return _sole(lambda: a.confirm(cid, draft_id, body.version, plan_hash=body.plan_hash))
@@ -190,11 +219,24 @@ def confirm(draft_id: str, body: Confirm, request: Request, x_session: str | Non
 
 @router.post("/drafts/{draft_id}/authorize")
 def authorize(draft_id: str, body: Authorize, request: Request, x_session: str | None = Header(None)):
+    _mock_only(request)
     a = _assistant(request)
     cid = _customer(x_session)
     receipt = _sole(lambda: a.authorize(cid, draft_id, body.simulated_pin, body.conversation_id))
     if _production():
         receipt = {k: v for k, v in receipt.items() if k != "audit"}     # accounting audit: diagnostics only
+    return receipt
+
+
+@router.post("/drafts/{draft_id}/execute")
+def execute(draft_id: str, body: Cancel, request: Request, x_session: str | None = Header(None)):
+    """Confirmed empty bucket creation only (no money moves). Anything that moves money needs the PIN endpoint."""
+    _mock_only(request)
+    a = _assistant(request)
+    cid = _customer(x_session)
+    receipt = _sole(lambda: a.execute_confirmed(cid, draft_id, body.conversation_id))
+    if _production():
+        receipt = {k: v for k, v in receipt.items() if k != "audit"}
     return receipt
 
 

@@ -483,9 +483,20 @@ function BucketRows({ b }: { b: TraceBuckets }) {
           </ul>
         </Row>
       )}
+      {b.budget_plan && (
+        <Row label="Budget plan" testid="tech-budget-plan">
+          {b.budget_plan.plan_id} v{b.budget_plan.version} · income {b.budget_plan.income ?? "not stated"}
+          {b.budget_plan.cadence ? ` / ${b.budget_plan.cadence}` : ""} · {b.budget_plan.lines} line(s) · planning figures only
+        </Row>
+      )}
+      {b.creation_pending && (
+        <Row label="Bucket creation" testid="tech-creation">
+          waiting for: {b.creation_pending.stage} · {b.creation_pending.name ?? "?"} ({b.creation_pending.category_key ?? "category ?"})
+        </Row>
+      )}
       {typeof b.presentation_chars_kept_from_llm === "number" && b.presentation_chars_kept_from_llm > 0 && (
         <Row label="Context parsimony" testid="tech-bucket-parsimony">
-          {b.presentation_chars_kept_from_llm} characters of presentation metadata kept out of the LLM context (≈{Math.round(b.presentation_chars_kept_from_llm / 4)} tokens)
+          {b.presentation_chars_kept_from_llm} characters of presentation metadata kept out of the LLM context (≈{Math.round(b.presentation_chars_kept_from_llm / 4)} tokens, estimate; not billed savings)
         </Row>
       )}
     </>

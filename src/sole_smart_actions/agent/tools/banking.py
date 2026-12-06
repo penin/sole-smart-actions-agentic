@@ -154,9 +154,12 @@ RESPONSE_TYPES = ["MESSAGE", "CLARIFICATION_REQUIRED", "CONTACT_SELECTION_REQUIR
                   "NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION", "SHOW_TRANSACTIONS", "SHOW_BALANCE", "UNSUPPORTED_REQUEST",
                   "SHOW_BUCKETS", "BUCKET_SELECTION_REQUIRED", "RECIPIENT_BUCKET_SELECTION_REQUIRED",
                   "SHOW_SAVINGS_PROGRESS", "NAVIGATE_TO_BUCKET_TRANSFER_CONFIRMATION",
-                  "NAVIGATE_TO_CONSOLIDATED_PAYMENT_CONFIRMATION", "INSUFFICIENT_ELIGIBLE_FUNDS"]
+                  "NAVIGATE_TO_CONSOLIDATED_PAYMENT_CONFIRMATION", "INSUFFICIENT_ELIGIBLE_FUNDS",
+                  "BUDGET_PLAN_PREVIEW", "BUCKET_CATEGORY_SELECTION_REQUIRED", "SIMILAR_BUCKETS_FOUND",
+                  "NAVIGATE_TO_BUCKET_CREATION_CONFIRMATION", "NAVIGATE_TO_BUDGET_SETUP_CONFIRMATION"]
 AWAITING = ["amount", "recipient", "contact_selection", "biller", "approval_to_prepare", "date_range", "other",
-            "source_bucket", "destination_bucket"]
+            "source_bucket", "destination_bucket", "budget_choice", "savings_goal", "category", "similar_choice",
+            "setup_source", "budget_action"]
 
 
 class Respond(Strict):
@@ -474,6 +477,8 @@ def build_registry(support=None) -> ToolRegistry:
          prepare_consolidated_payment, "prepare"),
     ]:
         r.register(Tool(name, desc, model, fn, cat))
+    from .planning_tools import register_planning_tools
+    register_planning_tools(r)
     if support is not None:
         from .support import register_support_tool
         register_support_tool(r, support)

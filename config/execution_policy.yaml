@@ -14,6 +14,10 @@ agent_response_languages: [en, fj]
 # cancellation, affordability, totals, clarification questions) always come from templates filled with backend values,
 # never from model-written text. English keeps the established behaviour (model text, audited).
 deterministic_template_languages: [fj]
+# Budget plans and bucket creation: requests the advisory parser reads with confidence (agent/planning.py) are
+# completed through the same validated tools without an LLM call; everything else goes to the model. Set false to
+# send every planning message to the LLM (e.g. to compare the two in an evaluation).
+deterministic_planning: true
 
 fast_path:
   enabled: true

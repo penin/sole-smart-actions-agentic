@@ -109,3 +109,57 @@ def test_consolidated_payment_round_trip_and_production_hides_the_audit(client, 
     monkeypatch.setenv("APP_ENV", "production")
     receipt = client.post(f"/api/agent/drafts/{d['draft_id']}/authorize", json={"simulated_pin": "8642"}, headers=h).json()
     assert receipt["composite"] is True and receipt["total_wallet_deduction"] == "60.25" and "audit" not in receipt
+
+
+SALARY = ("I get paid $800 every fortnight. I want to set aside $200 for rent, $100 for groceries, $50 for electricity, "
+          "$80 for tithe and $100 for savings.")
+
+
+def test_budget_card_controls_and_one_pin_funding_round_trip(client):
+    h = sign_in(client, "CUST-005")
+    out = client.post("/api/agent/message", json={"text": SALARY}, headers=h).json()
+    r, conv = out["response"], out["conversation_id"]
+    assert r["type"] == "BUDGET_PLAN_PREVIEW" and r["ui_action"] == "SHOW_BUDGET_PLAN"
+    b = r["data"]["budget"]
+    op = {"plan_id": b["plan_id"], "version": b["version"], "op": "set", "line_id": "L2", "amount": "150"}
+    out = client.post("/api/agent/message", json={"text": "groceries: FJD 150.00", "conversation_id": conv,
+                                                  "budget_op": op}, headers=h).json()
+    b = out["response"]["data"]["budget"]
+    assert b["total_allocated"] == "580.00" and b["version"] == op["version"] + 1
+    bad = client.post("/api/agent/message", json={"text": "x", "conversation_id": conv,
+                                                  "budget_op": {**op, "op": "delete_everything"}}, headers=h)
+    assert bad.status_code == 422                                   # unknown operations are rejected by the schema
+    act = {"plan_id": b["plan_id"], "version": b["version"], "op": "action", "action": "fund_now",
+           "source_bucket_id": "BKT-501"}
+    out = client.post("/api/agent/message", json={"text": "Set up and fund now", "conversation_id": conv,
+                                                  "budget_op": act}, headers=h).json()
+    r = out["response"]
+    assert r["type"] == "NAVIGATE_TO_BUDGET_SETUP_CONFIRMATION" and r["ui_action"] == "OPEN_BUDGET_SETUP_CONFIRMATION"
+    d = r["data"]["draft"]
+    assert d["requires_pin"] is True and d["total_allocated"] == "580.00"
+    no_pin = client.post(f"/api/agent/drafts/{d['draft_id']}/execute", json={}, headers=h)
+    assert no_pin.status_code == 400 and no_pin.json()["detail"]["error"] == "PIN_REQUIRED"
+    assert client.post(f"/api/agent/drafts/{d['draft_id']}/confirm", json={"version": d["version"],
+                                                                           "plan_hash": d["plan_hash"]},
+                       headers=h).status_code == 200
+    no_pin = client.post(f"/api/agent/drafts/{d['draft_id']}/execute", json={}, headers=h)
+    assert no_pin.status_code == 400 and no_pin.json()["detail"]["error"] == "PIN_REQUIRED"
+    rc = client.post(f"/api/agent/drafts/{d['draft_id']}/authorize", json={"simulated_pin": "1593",
+                                                                           "conversation_id": conv}, headers=h).json()
+    assert rc["type"] == "bucket_setup" and {b["name"] for b in rc["created_buckets"]} == {"Rent", "Tithe"}
+    assert rc["new_wallet_balance"] == "1400.00" and rc["audit"]["reconciled"]
+
+
+def test_empty_bucket_creation_needs_confirmation_only(client):
+    h = sign_in(client)
+    out = client.post("/api/agent/message", json={"text": "Create a Netflix bucket"}, headers=h).json()
+    d = out["response"]["data"]["draft"]
+    assert out["response"]["type"] == "NAVIGATE_TO_BUCKET_CREATION_CONFIRMATION" and d["requires_pin"] is False
+    early = client.post(f"/api/agent/drafts/{d['draft_id']}/execute", json={}, headers=h)
+    assert early.status_code == 400 and early.json()["detail"]["error"] == "CONFIRMATION_REQUIRED"
+    client.post(f"/api/agent/drafts/{d['draft_id']}/confirm", json={"version": d["version"]}, headers=h)
+    other = client.post(f"/api/agent/drafts/{d['draft_id']}/execute", json={}, headers=sign_in(client, "CUST-002"))
+    assert other.status_code == 400 and other.json()["detail"]["error"] == "DRAFT_NOT_FOUND"
+    rc = client.post(f"/api/agent/drafts/{d['draft_id']}/execute", json={"conversation_id": out["conversation_id"]},
+                     headers=h).json()
+    assert rc["created_buckets"][0]["name"] == "Netflix" and rc["pin_used"] is False and rc["total_fees"] == "0.00"

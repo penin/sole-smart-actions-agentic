@@ -686,7 +686,9 @@ def test_bucket_config_endpoint_shape(bank):
 def test_registry_reports_the_final_tool_count():
     from sole_smart_actions.agent.tools import build_registry
     names = set(build_registry().tools) - {"respond"}
-    assert len(names) == 19 and {"get_customer_buckets", "search_buckets", "get_eligible_source_buckets",
+    assert len(names) == 25 and {"get_bucket_categories", "prepare_bucket_creation",  # +6 planning tools
+                                 "prepare_bucket_creation_with_funding", "calculate_budget_plan",
+                                 "resolve_budget_buckets", "prepare_budget_setup"} <= names and {"get_customer_buckets", "search_buckets", "get_eligible_source_buckets",
                                  "get_savings_goal_status", "prepare_bucket_transfer", "get_recipient_buckets",
                                  "get_consolidation_options", "prepare_consolidated_payment"} <= names
     assert not any(n.startswith(("execute", "authorize", "debit")) for n in names)

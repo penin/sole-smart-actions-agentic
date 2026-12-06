@@ -1,0 +1,29 @@
+{
+  "provider": {
+    "provider": "parley",
+    "model": "llama-4-maverick-17b",
+    "mock": false
+  },
+  "scenarios_run": 2,
+  "scenarios_passed": 2,
+  "by_mode": {
+    "shortcuts": {
+      "run": 0,
+      "passed": 0
+    },
+    "llm": {
+      "run": 2,
+      "passed": 2
+    }
+  },
+  "turns_run": 2,
+  "turns_passed": 2,
+  "llm_calls": 8,
+  "llm_call_budget": 12,
+  "skipped": [],
+  "input_tokens": 86161,
+  "output_tokens": 392,
+  "estimated_cost_usd": 0.017565,
+  "turns_without_llm": 0,
+  "wall_seconds": 13.5
+}

@@ -59,3 +59,31 @@ consolidation:
   savings_comparison: separate_payments
 
 taxonomy_cache_seconds: 3600                   # static presentation metadata only (version-checked)
+
+# ---------------------------------------------------------------- conversational bucket creation (prototype rules)
+# Production creation rules are NOT known; every value below is a configurable prototype assumption (docs/budget.md).
+creation:
+  enabled: true
+  name_max_length: 40                          # UNCONFIRMED (Q11): Sole's bucket-name limit
+  max_buckets_per_customer: 20                 # UNCONFIRMED (Q12): Sole's bucket limit
+  creation_fee: "0.00"                         # UNCONFIRMED (Q13): no fee for creating a bucket
+  # UNCONFIRMED (Q14): creating an EMPTY bucket needs an explicit confirmation but no PIN (prototype default). Any
+  # creation that moves money always needs one confirmation and one PIN, whatever this says.
+  pin_required_for_empty_creation: false
+  system_categories: [disposable]              # exactly one per customer; never created, renamed or duplicated
+  savings_goal_required: true                  # UNCONFIRMED (Q15): a new Savings bucket needs a positive goal
+  savings_goal_max: "1000000.00"
+  # A Savings or Investment bucket is created only when the customer's own words ask for one (never inferred from a
+  # vague request): these cue words must appear in the request.
+  restricted_class_cues:
+    savings: [save, saving, savings, goal, maroroi, vakamareqeta]
+    investment: [invest, investing, investment, investments, fhut, unit trust, shares]
+
+# ---------------------------------------------------------------- budget planning (planning figures only)
+budget:
+  frequencies: {weekly: 52, fortnightly: 26, monthly: 12, annual: 1}   # periods per year (fortnightly != 2x monthly)
+  max_lines: 15
+  max_amount: "1000000.00"
+  # Mixed cadences are normalised through the year: amount x periods(line) / periods(plan), rounded half-up to the
+  # cent. Funding "now" moves the plan-period amounts shown on the card (never a future income).
+  rounding: half_up_cents

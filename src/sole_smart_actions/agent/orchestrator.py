@@ -73,7 +73,7 @@ class AgentOrchestrator:
     def __init__(self, provider: LLMProvider, registry: ToolRegistry, bank: MockSoleBank, *, max_iterations: int = 8,
                  max_llm_calls: int = 10, max_output_tokens: int = 1000, pricing: dict | None = None,
                  max_recovery_attempts: int = 1, tool_choice: str = "auto", template_languages=("fj",),
-                 language_detector=None, support=None):
+                 language_detector=None, support=None, planning_shortcuts: bool = True):
         self.provider, self.registry, self.bank = provider, registry, bank
         self.support = support                              # SupportService (FAQ retrieval) or None
         self.max_iterations, self.max_llm_calls = max_iterations, max_llm_calls
@@ -83,6 +83,8 @@ class AgentOrchestrator:
         self.language_detector = language_detector          # checks the language of model-written replies
         self.tool_specs = registry.specs()
         self.tool_names = set(registry.tools)
+        from .planning_flow import PlanningFlow
+        self.planning = PlanningFlow(self, enabled=planning_shortcuts)   # budgets / bucket creation (no LLM needed)
 
     # ------------------------------------------------------------------ prompt
     def context_block(self, conv: ConversationState, hint: dict | None, language: dict, response_language: str,
@@ -116,7 +118,8 @@ class AgentOrchestrator:
         tctx = ToolContext(ctx, conv, self.bank, extras={
             "provider": self.provider, "names": names, "response_language": response_language,
             "input_language": language.get("detected") if isinstance(language, dict) else None,
-            "allow_llm_translation": True}, allowed_categories=("support",) if support_only else None)
+            "allow_llm_translation": True, "user_text": text},
+            allowed_categories=("support",) if support_only else None)
         support_info, tool_specs = self._support_setup(support_turn, conv, text, trace, tctx, response_language)
         if not support_only and not bucket_chosen:
             self._fresh_request_reset(conv, text, entities or {}, trace)
@@ -143,6 +146,8 @@ class AgentOrchestrator:
             final = self._do_it_without_llm(support_turn, conv, tctx, seen, trace)
         if final is None and bucket_chosen:
             final = self._continue_pending(conv, tctx, seen, trace)    # a bucket choice completed the payment
+        if final is None and not support_only and not (support_turn and support_turn.get("kind") == "do_it"):
+            final = self.planning.handle(conv, ctx, text, selection, tctx, seen, trace, bucket_chosen)
         if final is None and not support_turn:
             final = self._modification_shortcut(conv, ctx, text, bucket_ents, entities, tctx, seen, trace)
         recovering = False                  # compact requests from the first correction on
@@ -305,11 +310,16 @@ class AgentOrchestrator:
         if support_response is not None:
             return support_response
         final = self._upgrade_to_navigation(final, seen, conv, rh, tctx, trace)
+        trace._tctx = tctx
         final = self._complete_pending_amount(final, pending, conv, tctx, seen, trace, response_language)
         final = self._other_person_override(final, trace)
         self._remember_amount(final, conv, typed_amount, seen)
         response = self._build(final, conv, ctx, response_language, trace, seen)
         self._bucket_diagnostics(trace, seen, conv)
+        from .planning_flow import planning_trace
+        planning_trace(trace, conv, tctx.extras)
+        if tctx.extras.get("budget_query"):
+            evidence.append(json.dumps(tctx.extras["budget_query"]))
         self._localization(response, final, trace, response_language)
         self._audit(final, response, hint, evidence, trace)
         conv.add_history("user", text)
@@ -381,7 +391,8 @@ class AgentOrchestrator:
         """Deterministic final response built only from SUCCESSFUL tool results of this turn (no LLM call)."""
         ok = {n: r for (n, _), r in seen.items() if r.ok}
         d = conv.draft
-        for name in ("prepare_consolidated_payment", "prepare_bucket_transfer", "prepare_transfer", "prepare_bill_payment"):
+        for name in ("prepare_consolidated_payment", "prepare_bucket_transfer", "prepare_transfer", "prepare_bill_payment",
+                     "prepare_budget_setup", "prepare_bucket_creation", "prepare_bucket_creation_with_funding"):
             if name in ok and d and d["draft_id"] == ok[name].data.get("draft_id"):
                 cand = Respond(response_type=self._nav_type(ok[name].data), message="", draft_id=d["draft_id"])
                 if self._check_final(cand, conv) is None:
@@ -389,6 +400,11 @@ class AgentOrchestrator:
         failed = [(n, r) for (n, _), r in seen.items() if not r.ok and n.startswith("prepare_")]
         if failed:
             code = failed[-1][1].error
+            if code == "SIMILAR_BUCKETS_EXIST" and (conv.creation_pending or {}).get("similar"):
+                return Respond(response_type="SIMILAR_BUCKETS_FOUND", message="", awaiting="similar_choice")
+            if code == "SOURCE_BUCKET_REQUIRED" and conv.bucket_candidates_purpose == "setup_source":
+                return Respond(response_type="BUCKET_SELECTION_REQUIRED", message="", awaiting="setup_source",
+                               intent="BUDGET_PLANNING")
             if code in ("SOURCE_BUCKET_REQUIRED", "SOURCE_BUCKET_INELIGIBLE") and conv.bucket_candidates:
                 return Respond(response_type="BUCKET_SELECTION_REQUIRED", message="", awaiting="source_bucket")
             if code == "INSUFFICIENT_ELIGIBLE_FUNDS":
@@ -400,6 +416,10 @@ class AgentOrchestrator:
         if "search_contacts" in ok and (len(conv.contact_candidates) >= 2 or self._suggested(conv)):
             return Respond(response_type="CONTACT_SELECTION_REQUIRED", message="", awaiting="contact_selection",
                            intent="TRANSFER_MONEY")
+        if conv.budget_plan and ok and set(ok) <= {"calculate_budget_plan", "resolve_budget_buckets",
+                                                    "get_customer_buckets", "search_buckets"} and \
+                set(ok) & {"calculate_budget_plan", "resolve_budget_buckets"}:
+            return Respond(response_type="BUDGET_PLAN_PREVIEW", message="", intent="BUDGET_PLANNING")
         if set(ok) == {"get_available_balance"}:
             return Respond(response_type="SHOW_BALANCE", message="")
         if set(ok) == {"get_recent_transactions"}:
@@ -426,7 +446,8 @@ class AgentOrchestrator:
         if f.response_type in ("MESSAGE", "CLARIFICATION_REQUIRED"):
             nav = self._from_tool_results(seen, conv, None)
             if nav is not None and (nav.response_type.startswith("NAVIGATE") or nav.response_type in (
-                    "BUCKET_SELECTION_REQUIRED", "RECIPIENT_BUCKET_SELECTION_REQUIRED", "INSUFFICIENT_ELIGIBLE_FUNDS")):
+                    "BUCKET_SELECTION_REQUIRED", "RECIPIENT_BUCKET_SELECTION_REQUIRED", "INSUFFICIENT_ELIGIBLE_FUNDS",
+                    "SIMILAR_BUCKETS_FOUND", "BUDGET_PLAN_PREVIEW")):
                 rh["upgraded_to_navigation"] = True
                 return nav
             if f.awaiting in ("source_bucket", "destination_bucket") and conv.bucket_candidates:
@@ -523,6 +544,8 @@ class AgentOrchestrator:
             out["consolidation_request"] = True
         if out.get("destination_bucket", {}).get("status") in ("resolved", "ambiguous"):
             out["looks_like"] = "internal_transfer"            # money moving into one of the customer's own buckets
+        if out.get("bucket"):
+            out["bucket"].pop("_options", None)
         for role in ("source_bucket", "destination_bucket"):
             v = out.get(role)
             if v and v["status"] == "ambiguous":
@@ -686,6 +709,9 @@ class AgentOrchestrator:
 
     @staticmethod
     def _nav_type(draft: dict) -> str:
+        if draft.get("type") == "bucket_setup":
+            return ("NAVIGATE_TO_BUCKET_CREATION_CONFIRMATION" if draft.get("setup_kind") == "creation"
+                    else "NAVIGATE_TO_BUDGET_SETUP_CONFIRMATION")
         if draft.get("composite"):
             return "NAVIGATE_TO_CONSOLIDATED_PAYMENT_CONFIRMATION"
         return {"transfer": "NAVIGATE_TO_TRANSFER_CONFIRMATION", "bill_payment": "NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION",
@@ -752,7 +778,8 @@ class AgentOrchestrator:
             d = r.data or {}
             det = d.get("details") or {}
             if name in ("prepare_transfer", "prepare_bill_payment", "prepare_bucket_transfer",
-                        "prepare_consolidated_payment"):
+                        "prepare_consolidated_payment", "prepare_budget_setup", "prepare_bucket_creation",
+                        "prepare_bucket_creation_with_funding"):
                 if r.ok:
                     bt["events"].append({"event": "draft_created", "tool": name, "draft_id": d.get("draft_id"),
                                          "composite": d.get("composite"),
@@ -836,7 +863,9 @@ class AgentOrchestrator:
                 values = dict(name=b["name"], currency=cur, balance=b["balance"], available=b["available_balance"])
             else:
                 key, values = "buckets_overview", dict(count=len(buckets), currency=cur, **totals)
-            if lang in self.template_languages or not (f.message or "").strip():
+            # The card shows every balance (gross / held / available): a list card gets a short introduction only,
+            # never a model-written list of the same figures.
+            if lang in self.template_languages or not (f.message or "").strip() or key == "buckets_overview":
                 msg, fb = tmpl(key, **values)
             else:
                 msg, fb = self._customer_text(f.message, conv, ctx, trace, key, lang, **values), False
@@ -852,7 +881,7 @@ class AgentOrchestrator:
                               remaining=r.get("remaining_to_goal"), percent=r.get("progress_percent"))
             else:
                 key, values = "savings_progress_many", dict(count=len(rows))
-            if lang in self.template_languages or not (f.message or "").strip():
+            if lang in self.template_languages or not (f.message or "").strip() or key == "savings_progress_many":
                 msg, fb = tmpl(key, **values)
             else:
                 msg, fb = self._customer_text(f.message, conv, ctx, trace, key, lang, **values), False
@@ -871,6 +900,17 @@ class AgentOrchestrator:
                                         "amount": conv.amount}
             elif conv.biller_id and f.intent == "BILL_PAY":
                 conv.pending_payment = {"kind": "bill_payment", "biller_id": conv.biller_id, "amount": conv.amount}
+        if t == "BUCKET_SELECTION_REQUIRED" and conv.bucket_candidates_purpose == "setup_source":
+            fail = self._last_failed_prepare(seen)
+            conv.awaiting = "setup_source"
+            need = fail.get("required") or (getattr(trace, "_tctx", None) and trace._tctx.extras.get("setup_required"))
+            msg, fb = tmpl("choose_setup_source", currency=cur, amount=need or "")
+            self._bucket_event(trace, "setup_source_requested", options=[b["name"] for b in conv.bucket_candidates])
+            return self._resp(t, msg, lang, conv, trace, fb, data={
+                "bucket_options": [{"position": i + 1, **b} for i, b in enumerate(conv.bucket_candidates)],
+                "bucket_selection": {"purpose": "setup_source", "amount": need, "required": need, "ineligible": [],
+                                     "suggested": next((b["bucket_id"] for b in conv.bucket_candidates
+                                                        if b.get("suggested")), None)}})
         if t == "BUCKET_SELECTION_REQUIRED":
             fail = self._last_failed_prepare(seen)
             conv.awaiting = "source_bucket" if (conv.bucket_candidates_purpose or "source") == "source" else "destination_bucket"
@@ -941,6 +981,48 @@ class AgentOrchestrator:
             "locked_savings": bal["locked_savings"], "restricted_investments": bal["restricted_investments"],
             "ineligible": [{k: b.get(k) for k in ("name", "reason", "reason_text", "display", "available_balance")}
                            for b in src.get("ineligible_buckets", src.get("reasons", []))][:8]}})
+
+    def _build_planning(self, t, f: Respond, conv, ctx, lang, trace) -> AgentResponse:
+        """Planning responses: every figure from the backend plan / draft; the text is a template (never model text)."""
+        from .planning_flow import category_message, plan_message, query_message, similar_message
+        from .tools.planning_tools import plan_view
+        ex = trace._tctx.extras if getattr(trace, "_tctx", None) is not None else {}
+        trace.localization.update(deterministic_template=True)
+        if t == "BUDGET_PLAN_PREVIEW":
+            view = plan_view(trace._tctx, conv.budget_plan)
+            msg = plan_message(view, lang, ex.get("budget_problem"), ex.get("budget_note"))
+            trace.localization["template_key"] = "budget_preview"
+            conv.awaiting = f.awaiting or self.planning._awaiting(conv)
+            return self._resp(t, msg, lang, conv, trace, False, data={"budget": view,
+                                                                       "budget_problem": ex.get("budget_problem")})
+        if t == "SIMILAR_BUCKETS_FOUND":
+            cp = conv.creation_pending or {}
+            msg, choices = similar_message(cp, lang)
+            trace.localization["template_key"] = "creation_similar"
+            conv.awaiting = "similar_choice"
+            from ..mock_sole import budget as bg
+            prop = bg.proposal(cp.get("name", ""), cp.get("category_key", ""), self.bank.bucket_cfg, self.bank.policy,
+                               to_cents(cp["goal"]) if cp.get("goal") else None) if cp.get("category_key") else None
+            return self._resp(t, msg, lang, conv, trace, False, data={"similar_buckets": cp.get("similar") or [],
+                                                                       "proposal": prop, "choices": choices})
+        if t == "BUCKET_CATEGORY_SELECTION_REQUIRED":
+            cp = conv.creation_pending or {}
+            msg, choices = category_message(cp, lang)
+            trace.localization["template_key"] = "creation_choose_category"
+            conv.awaiting = "category"
+            return self._resp(t, msg, lang, conv, trace, False, data={"category_options": cp.get("category_options") or [],
+                                                                       "choices": choices})
+        key, values = ex.get("planning_message") or ("planning_error", {"message": ""})
+        if key.startswith("budget_query_"):
+            msg = query_message(key, values, lang)
+            data = {"budget_query": {k: values.get(k) for k in ("income", "total_allocated", "unallocated", "shortfall",
+                                                                  "percent_allocated", "annual", "period_label")}}
+        elif key == "planning_error":
+            msg, data = (values.get("message") or render("error_limit", lang)[0]), {}
+        else:
+            msg, data = render(key, lang, **values)[0], {}
+        trace.localization["template_key"] = key
+        return self._resp(t, msg, lang, conv, trace, False, data=data)
 
     @staticmethod
     def _reason_text(code: str | None, lang: str) -> str:
@@ -1277,6 +1359,13 @@ class AgentOrchestrator:
         if f.response_type == "BUCKET_SELECTION_REQUIRED" and not conv.bucket_candidates:
             return ("no bucket options to choose from: call prepare_* without source_bucket_id (it lists eligible "
                     "buckets) or search_buckets first")
+        if f.response_type == "BUDGET_PLAN_PREVIEW" and not conv.budget_plan:
+            return "no budget plan: call calculate_budget_plan first"
+        if f.response_type == "SIMILAR_BUCKETS_FOUND" and not (conv.creation_pending or {}).get("similar"):
+            return "no similar buckets were found: call prepare_bucket_creation first"
+        if f.response_type == "BUCKET_CATEGORY_SELECTION_REQUIRED" and not (conv.creation_pending or {}).get(
+                "category_options"):
+            return "no category options: call get_bucket_categories first"
         if f.response_type == "RECIPIENT_BUCKET_SELECTION_REQUIRED" and not conv.recipient_bucket_candidates:
             return "no recipient bucket options: call get_recipient_buckets first"
         if f.response_type == "CONTACT_SELECTION_REQUIRED":
@@ -1294,6 +1383,12 @@ class AgentOrchestrator:
         if t in NAVIGATE_TYPES:
             d = self.bank.get_draft(ctx, f.draft_id)          # authoritative values, not the model's
             t = self._nav_type(d)
+            if d["type"] == "bucket_setup":
+                from .planning_flow import setup_message
+                msg = setup_message(d, lang)
+                trace.localization.update(template_key="setup_confirmation", deterministic_template=True)
+                conv.awaiting = "confirmation_on_secure_screen"
+                return self._resp(t, msg, lang, conv, trace, False, draft_id=d["draft_id"], data={"draft": d})
             key = {"NAVIGATE_TO_TRANSFER_CONFIRMATION": "transfer_confirmation",
                    "NAVIGATE_TO_BILL_PAYMENT_CONFIRMATION": "bill_confirmation",
                    "NAVIGATE_TO_BUCKET_TRANSFER_CONFIRMATION": "bucket_transfer_confirmation",
@@ -1302,6 +1397,10 @@ class AgentOrchestrator:
             trace.localization.update(template_key=key, deterministic_template=True)
             conv.awaiting = "confirmation_on_secure_screen"
             return self._resp(t, msg, lang, conv, trace, fb, draft_id=d["draft_id"], data={"draft": d})
+        if t in ("BUDGET_PLAN_PREVIEW", "SIMILAR_BUCKETS_FOUND", "BUCKET_CATEGORY_SELECTION_REQUIRED") or (
+                t in ("MESSAGE", "CLARIFICATION_REQUIRED") and getattr(trace, "_tctx", None) is not None
+                and trace._tctx.extras.get("planning_message")):
+            return self._build_planning(t, f, conv, ctx, lang, trace)
         if t in ("SHOW_BUCKETS", "SHOW_SAVINGS_PROGRESS", "BUCKET_SELECTION_REQUIRED",
                  "RECIPIENT_BUCKET_SELECTION_REQUIRED", "INSUFFICIENT_ELIGIBLE_FUNDS"):
             return self._build_bucket(t, f, conv, ctx, lang, trace, seen)
@@ -1314,7 +1413,10 @@ class AgentOrchestrator:
             tx = next((r.data for (n, _), r in reversed(list(seen.items())) if n == "get_recent_transactions" and r.ok), None)
             tx = tx or self.bank.recent_transactions(ctx)
             msg = self._sensitive_template(f, conv, ctx, lang, trace, seen)
-            if msg is None and lang in self.template_languages:
+            answered = any(n == "summarize_transactions" and r.ok for (n, _), r in seen.items())
+            if msg is None and (lang in self.template_languages or not answered):
+                # the list card shows the transactions: a short introduction, not a second list (a reply that also
+                # answers a spending question keeps the model's audited text)
                 rng = getattr(trace, "_agent_entities", {}).get("date_range")
                 msg = (self._template("transactions_period", lang, trace, period=period_label(rng, lang),
                                       matching=tx.get("matching", tx["returned"])) if rng
@@ -1393,7 +1495,9 @@ class AgentOrchestrator:
         unverified = sorted(_numbers(response.message) - set().union(*(_numbers(e) for e in evidence)))
         if unverified and response.type.value not in set(NAVIGATE_TYPES) | {
                 "SHOW_BALANCE", "CONTACT_SELECTION_REQUIRED", "BUCKET_SELECTION_REQUIRED", "SHOW_SAVINGS_PROGRESS",
-                "RECIPIENT_BUCKET_SELECTION_REQUIRED", "INSUFFICIENT_ELIGIBLE_FUNDS"}:
+                "RECIPIENT_BUCKET_SELECTION_REQUIRED", "INSUFFICIENT_ELIGIBLE_FUNDS", "BUDGET_PLAN_PREVIEW",
+                "SIMILAR_BUCKETS_FOUND", "BUCKET_CATEGORY_SELECTION_REQUIRED"} and not str(
+                trace.localization.get("template_key") or "").startswith(("budget_", "creation_")):
             trace.disagreements.append({"type": "unverified_number_in_reply", "values": unverified})
         agent_intent = f.intent or INTENT_OF_TYPE.get(response.type.value)
         if hint and hint.get("routing_action") == "ACCEPT_INTENT" and agent_intent and hint.get("intent") \

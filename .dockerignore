@@ -1,0 +1,35 @@
+# Secrets and local environments
+.env
+.env.*
+!.env.example
+.venv/
+.venv-asr/
+venv/
+**/__pycache__/
+**/*.pyc
+
+# Private / runtime data: never in the image
+knowledge_base/*
+!knowledge_base/README.md
+!knowledge_base/demo/
+knowledge_base/demo/*.private.json
+asr_debug_recordings/
+reproduction/
+results/
+research/
+evaluation/
+
+# Not needed by the service
+demo/frontend/
+docs/
+tests/
+demo/backend/tests/
+scripts/
+asr_service/
+artifacts/secondary/
+artifacts/history/
+data/external/
+data/processed/
+.git/
+.github/
+**/node_modules/

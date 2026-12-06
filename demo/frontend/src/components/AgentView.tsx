@@ -4,8 +4,9 @@ import { api, ApiError } from "../lib/api";
 import { localiseError, UI, uiLang, type UiLang } from "../lib/i18n";
 import type { AudioRecorder, RecordingSupport } from "../lib/recorder";
 import { useVoiceInput, type Transcriber, type VoiceResult } from "../lib/useVoiceInput";
-import type { AgentConfig, AgentMode, AgentResponse, AgentTrace, AgentTurnResult, AsrStatus, Bucket, Draft, Receipt, VoiceMeta } from "../types";
+import type { AgentConfig, AgentMode, AgentResponse, AgentTrace, AgentTurnResult, AsrStatus, Bucket, BudgetOp, Draft, Receipt, VoiceMeta } from "../types";
 import { BucketList, BucketPicker, DraftBucketDetails, fmtMoney, ReceiptBuckets, SavingsProgress } from "./Buckets";
+import { BudgetPlanCard, SetupConfirmationCard, SetupReceipt } from "./Budget";
 import { RetrievalModeSelector } from "./RetrievalModeSelector";
 import { TechnicalPanel } from "./TechnicalPanel";
 import { MicButton, VoiceStatus } from "./VoiceInput";
@@ -180,14 +181,18 @@ function PinDialog({ demoPin, lang, onSubmit, onClose, error }: { demoPin: strin
 function AssistantBubble({
   r,
   liveDraftId,
+  livePlan,
   onPick,
   onPickBucket,
   onChoose,
   onConfirm,
   onCancel,
+  onBudgetOp,
 }: {
   r: AgentResponse;
   liveDraftId: string | null;
+  livePlan: { plan_id: string; version: number } | null;
+  onBudgetOp: (op: BudgetOp, label: string) => void;
   onPick: (id: string, name: string) => void;
   onPickBucket: (b: Bucket, recipient: boolean) => void;
   onChoose: (label: string) => void;
@@ -296,7 +301,21 @@ function AssistantBubble({
           </div>
         </dl>
       )}
-      {r.data.draft && r.type.startsWith("NAVIGATE_TO_") && (
+      {r.data.budget && r.type === "BUDGET_PLAN_PREVIEW" && (
+        <BudgetPlanCard
+          key={`${r.data.budget.plan_id}-${r.data.budget.version}`}
+          plan={r.data.budget}
+          live={!!livePlan && livePlan.plan_id === r.data.budget.plan_id && livePlan.version === r.data.budget.version}
+          lang={lang}
+          problem={r.data.budget_problem}
+          onOp={(op, label) => r.data.budget && onBudgetOp({ ...op, plan_id: r.data.budget.plan_id, version: r.data.budget.version }, label)}
+        />
+      )}
+      {r.data.similar_buckets && r.data.similar_buckets.length > 0 && <BucketList buckets={r.data.similar_buckets} lang={lang} />}
+      {r.data.draft && r.type.startsWith("NAVIGATE_TO_") && r.data.draft.type === "bucket_setup" && (
+        <SetupConfirmationCard draft={r.data.draft} live={r.data.draft.draft_id === liveDraftId} lang={lang} onConfirm={onConfirm} onCancel={onCancel} />
+      )}
+      {r.data.draft && r.type.startsWith("NAVIGATE_TO_") && r.data.draft.type !== "bucket_setup" && (
         <ConfirmationCard draft={r.data.draft} live={r.data.draft.draft_id === liveDraftId} lang={lang} onConfirm={onConfirm} onCancel={onCancel} />
       )}
       {r.data.balance && (
@@ -351,6 +370,7 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
   const [entries, setEntries] = useState<Entry[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [liveDraftId, setLiveDraftId] = useState<string | null>(null);
+  const [livePlan, setLivePlan] = useState<{ plan_id: string; version: number } | null>(null);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [showTech, setShowTech] = useState(true);
@@ -456,6 +476,7 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
     setEntries([]);
     setConversationId(null);
     setLiveDraftId(null);
+    setLivePlan(null);
     setTrace(null);
     setLang("en");
   }, [customer]);
@@ -465,7 +486,7 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
   }, [entries]);
 
   const send = useCallback(
-    async (text: string, selected?: { id: string; name: string; kind?: "contact" | "bucket" | "recipient_bucket" }) => {
+    async (text: string, selected?: { id: string; name: string; kind?: "contact" | "bucket" | "recipient_bucket" | "budget_op"; op?: BudgetOp }) => {
       if (!token || !text.trim()) return;
       voice.reset(); // a recording in progress is discarded; only the submitted text is used
       const meta = selected ? null : voiceMeta;
@@ -483,6 +504,7 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
           selected_contact_id: selected && (selected.kind ?? "contact") === "contact" && selected.id !== NONE_OF_THESE ? selected.id : null,
           selected_bucket_id: selected?.kind === "bucket" ? selected.id : null,
           selected_recipient_bucket_id: selected?.kind === "recipient_bucket" ? selected.id : null,
+          budget_op: selected?.kind === "budget_op" ? selected.op ?? null : null,
           none_of_these: selected?.id === NONE_OF_THESE || undefined,
           input_meta: meta ? { ...meta, edited: (meta.raw_transcript ?? "").trim() !== text.trim() } : null,
         });
@@ -492,6 +514,9 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
         const d = r.response.data.draft;
         if (d) setLiveDraftId(d.draft_id);
         else if (r.conversation_state && !("draft" in r.conversation_state)) setLiveDraftId(null);
+        const b = r.response.data.budget;
+        if (b) setLivePlan({ plan_id: b.plan_id, version: b.version });
+        else if (r.conversation_state && !("budget_plan" in r.conversation_state)) setLivePlan(null);
         setEntries((e) => [...e, { kind: "assistant", result: r }]);
       } catch (e) {
         setError(e instanceof ApiError ? e.message : "The assistant did not answer");
@@ -506,6 +531,13 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
     if (!token) return;
     try {
       await api.agentConfirm(token, d.draft_id, d.version, d.plan_hash);
+      if (d.type === "bucket_setup" && d.requires_pin === false) {
+        // empty bucket creation: no money moves, confirmation only (prototype policy, enforced by the backend)
+        const receipt = await api.agentExecute(token, d.draft_id, conversationId);
+        setLiveDraftId(null);
+        setEntries((e) => [...e, { kind: "receipt", receipt, lang }]);
+        return;
+      }
       setPinError(null);
       setPinFor(d);
     } catch (e) {
@@ -541,6 +573,7 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
     setEntries([]);
     setConversationId(null);
     setLiveDraftId(null);
+    setLivePlan(null);
     setTrace(null);
     setLang("en");
     if (config) {
@@ -592,7 +625,7 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
             </span>
             <span className="text-slate-500">Mock Sole backend · synthetic data · today {config?.business_date}</span>
             <span className="flex-1" />
-            <button type="button" onClick={() => { setEntries([]); setConversationId(null); setLiveDraftId(null); setTrace(null); setLang("en"); }} className="rounded-lg border border-slate-300 px-2.5 py-1 font-medium">
+            <button type="button" onClick={() => { setEntries([]); setConversationId(null); setLiveDraftId(null); setLivePlan(null); setTrace(null); setLang("en"); }} className="rounded-lg border border-slate-300 px-2.5 py-1 font-medium">
               New conversation
             </button>
             <button type="button" onClick={() => void reset()} className="rounded-lg border border-slate-300 px-2.5 py-1 font-medium">
@@ -627,6 +660,8 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
                     onChoose={(label) => void send(label)}
                     onConfirm={(d) => void confirm(d)}
                     onCancel={(d) => void cancel(d)}
+                    livePlan={livePlan}
+                    onBudgetOp={(op, label) => void send(label, { id: op.plan_id, name: label, kind: "budget_op", op })}
                   />
                 </div>
               ) : e.kind === "receipt" ? (
@@ -635,19 +670,28 @@ export function AgentView({ voiceHooks = {} }: { voiceHooks?: VoiceTestHooks } =
                     {UI[e.lang].receipt}
                     {e.receipt.duplicate_request ? ` · ${UI[e.lang].duplicate}` : ""}
                   </p>
-                  <p className="mt-1 font-semibold text-navy-900">
-                    <Money v={e.receipt.total} c={e.receipt.currency} /> {UI[e.lang].to} {e.receipt.recipient_name}
-                  </p>
-                  <p className="text-xs text-slate-600">
-                    {UI[e.lang].amount} {e.receipt.amount} + {UI[e.lang].feeShort} {e.receipt.fee} · {e.receipt.receipt_id} · {UI[e.lang].newBalance}{" "}
-                    {e.receipt.new_available_balance}
-                  </p>
-                  {e.receipt.composite && e.receipt.total_wallet_deduction && (
-                    <p className="text-xs text-slate-600">
-                      {UI[e.lang].walletDeduction}: {e.receipt.total_wallet_deduction}
-                    </p>
+                  {e.receipt.type === "bucket_setup" ? (
+                    <SetupReceipt receipt={e.receipt} lang={e.lang} />
+                  ) : (
+                    <>
+                      {/* heading: the amount the recipient receives; the fee and the total debit are shown separately */}
+                      <p className="mt-1 font-semibold text-navy-900" data-testid="receipt-heading">
+                        <Money v={e.receipt.amount} c={e.receipt.currency} />{" "}
+                        {e.receipt.type === "transfer" ? UI[e.lang].sentTo : e.receipt.type === "internal_transfer" ? UI[e.lang].movedTo : UI[e.lang].paidTo}{" "}
+                        {e.receipt.recipient_name}
+                      </p>
+                      <p className="text-xs text-slate-600" data-testid="receipt-fee-line">
+                        {UI[e.lang].fee} {fmtMoney(e.receipt.fee, e.receipt.currency)} · {UI[e.lang].totalDebitLabel} {fmtMoney(e.receipt.total, e.receipt.currency)} · {e.receipt.receipt_id} · {UI[e.lang].newBalance}{" "}
+                        {e.receipt.new_available_balance}
+                      </p>
+                      {e.receipt.composite && e.receipt.total_wallet_deduction && (
+                        <p className="text-xs text-slate-600">
+                          {UI[e.lang].walletDeduction}: {e.receipt.total_wallet_deduction}
+                        </p>
+                      )}
+                      <ReceiptBuckets receipt={e.receipt} lang={e.lang} />
+                    </>
                   )}
-                  <ReceiptBuckets receipt={e.receipt} lang={e.lang} />
                 </div>
               ) : (
                 <p key={i} className="self-center text-xs text-slate-500">
